@@ -53,19 +53,24 @@ export function TemporalResultCard({
   onRelaunch?: () => void; relaunchDisabled?: boolean; children?: ReactNode;
 }) {
   const profile = gameProfile(game.id);
-  const targetClock = temporal.proposedClock?.formatted ?? new Date(temporal.launchedAt + 76_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const targetLabel = temporal.proposedClock ? "Heure estimée par les données" : "Heure cible de consultation";
+  const targetClock = temporal.proposedClock?.formatted ?? "—";
+  const targetLabel = temporal.proposedClock ? "Heure estimée par les données" : "Heure cible non calculable";
+  const completedClock = processingMs != null
+    ? new Date(temporal.launchedAt + processingMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    : "—";
   return <section className={`pw-v4-result pw-v4-result-compact pw-analysis-result ${profile.accentClass}`} aria-live="polite">
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
       <div className="pw-analysis-result-title"><span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span><h2>{resultHeadline}</h2>{resultDetail && <p>{resultDetail}</p>}</div>
-      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.proposedClock ? temporal.label : "Repère de consultation"}</span>
+      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.proposedClock ? temporal.label : "Non prédictible"}</span>
     </header>
     <div className="pw-analysis-primary">
       <div className="pw-analysis-time"><span><Clock3 size={14}/> {targetLabel}</span><strong>{targetClock}</strong></div>
       <div className="pw-analysis-multiplier"><span><Target size={14}/> {multiplierLabel}</span><strong>{multiplierValue || "—"}</strong></div>
     </div>
     <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{temporal.launchedClock.formatted}</strong></div>
+    <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
+    {processingMs != null && <div className="pw-analysis-launch-time"><span>Durée du traitement</span><strong>{Math.round(processingMs)} ms</strong></div>}
     {children}
     {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14}/> Relancer l’analyse</button>}
   </section>;
