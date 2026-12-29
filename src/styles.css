@@ -4191,3 +4191,13 @@ html, body {
  .pw-mines-tile { border-radius:7px; }
  .pw-mines-result-meta { flex-direction:column; }
 }
+
+
+.pw-analysis-tower-result { display:grid; gap:5px; margin-top:14px; }
+.pw-analysis-tower-floor { display:grid; grid-template-columns:38px minmax(0,1fr) 52px; align-items:center; gap:8px; padding:6px 8px; border:1px solid var(--border); border-radius:9px; background:var(--background); }
+.pw-analysis-tower-floor > strong { color:var(--muted-foreground); font:700 10px var(--mono-font); }
+.pw-analysis-tower-floor > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.pw-analysis-tower-floor > div i { display:block; aspect-ratio:2.1; border-radius:5px; background:linear-gradient(145deg,#2879b7,#15517f); border:1px solid #ffffff20; }
+.pw-analysis-tower-floor > span { text-align:right; color:var(--primary); font:700 11px var(--mono-font); }
+.pw-analysis-tower-floor.is-target { border-color:var(--primary); background:color-mix(in oklab,var(--primary) 8%,var(--background)); }
+.pw-analysis-tower-floor.is-target > strong { color:var(--primary); }
