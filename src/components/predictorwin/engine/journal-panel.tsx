@@ -24,6 +24,8 @@ interface JournalAnalysisOutput {
   report: JournalReport;
   temporal: TemporalAssessment;
   processingMs: number;
+  analysisId: string;
+  completedAt: number;
 }
 
 export function JournalPanel({
@@ -62,6 +64,7 @@ export function JournalPanel({
     setOutput(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
+    const analysisId = crypto.randomUUID();
 
     setStage("data");
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
@@ -88,17 +91,18 @@ export function JournalPanel({
     });
 
     await waitForAnalysisDuration(launchedAt);
+    const completedAt = Date.now();
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(report.processingMs, t1 - t0);
 
-    setOutput({ report, temporal, processingMs });
+    setOutput({ report, temporal, processingMs, analysisId, completedAt });
     setStage("done");
 
     void data
       .recordRun(
         report.n,
         {
-          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
+          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
           simulation: false,
@@ -224,6 +228,7 @@ export function JournalPanel({
       {output && (
         <TemporalResultCard
           game={game}
+          analysisId={output.analysisId}
           temporal={output.temporal}
           resultHeadline={`Retour ${num(output.report.meanReturn * 100, 1)} %`}
           resultDetail={`${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %)`}
