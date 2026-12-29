@@ -4285,3 +4285,56 @@ html, body {
 .pw-mines-select-board button:disabled { opacity:.55; cursor:not-allowed; }
 .pw-mines-select-board button:focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
 .pw-mines-select-board button.is-reference { background:linear-gradient(145deg,#385d16,#1d390b); border-color:var(--primary); }
+
+
+/* Mines selector: explicit visible 5x5 touch grid (mobile and desktop). */
+.pw-mines-analysis .pw-mines-select-board {
+  display:grid !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  width:min(100%,390px);
+  min-width:0;
+  grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+  grid-auto-rows:1fr;
+  gap:clamp(5px,1.5vw,9px);
+  margin:12px auto 0;
+  padding:clamp(8px,2vw,12px);
+  overflow:visible;
+}
+.pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile {
+  display:grid !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  place-items:center;
+  width:100%;
+  min-width:0;
+  min-height:clamp(42px,10vw,68px);
+  aspect-ratio:1 / 1;
+  padding:0;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:clamp(7px,2vw,11px);
+  background:linear-gradient(145deg,#2879b7,#15517f);
+  font-weight:800;
+  font-size:clamp(12px,3vw,16px);
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile.is-reference {
+  color:#eaffbd;
+  border:2px solid var(--primary);
+  background:linear-gradient(145deg,#385d16,#1d390b);
+  box-shadow:inset 0 0 0 1px var(--primary),0 0 10px color-mix(in srgb,var(--primary) 30%,transparent);
+}
+.pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile:disabled {
+  opacity:.42 !important;
+  cursor:not-allowed;
+}
+.pw-mines-cell-number { line-height:1; font-variant-numeric:tabular-nums; pointer-events:none; }
+.pw-mines-selection-head { width:100%; min-width:0; }
+.pw-mines-selection-head > span { white-space:nowrap; }
+@media(max-width:380px) {
+  .pw-mines-analysis .pw-mines-select-board { gap:4px; padding:7px; }
+  .pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile { min-height:0; }
+}
