@@ -8,6 +8,7 @@ import {
   analyzeCrash,
   autoCotes,
   simulateCrash,
+  MIN_RELIABLE_ROUNDS,
   type AutoCotes,
   type CrashReport,
 } from "@/lib/engine/crash";
@@ -44,19 +45,19 @@ export function CrashModule({ game }: { game: GameDef }) {
   const roundSeconds = game.defaultRoundSeconds;
   const split = 0.5;
   const [stage, setStage] = useState<PipelineStage>("idle");
-  const [simulation, setSimulation] = useState(false);
   const [output, setOutput] = useState<CrashAnalysisOutput | null>(null);
+  // Use observed rounds only when the sample is large enough; otherwise always provide
+  // a clearly labelled model simulation instead of an empty result.
+  const simulation = data.loading || data.rounds.length < MIN_RELIABLE_ROUNDS;
 
   const simulatedRounds = useMemo(
-    () =>
-      simulation ? simulateCrash(120, game.rtp ?? 0.97, 20261229, Date.now(), roundSeconds) : [],
+    () => simulation ? simulateCrash(120, game.rtp ?? 0.97, 20261229, Date.now(), roundSeconds) : [],
     [simulation, game.rtp, roundSeconds],
   );
   const rounds = useMemo(
-    () =>
-      simulation
-        ? simulatedRounds
-        : data.rounds.map((round) => ({ value: round.value, at: round.at })),
+    () => simulation
+      ? simulatedRounds
+      : data.rounds.map((round) => ({ value: round.value, at: round.at })),
     [simulation, simulatedRounds, data.rounds],
   );
 
@@ -105,21 +106,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       fresh.n,
       simulation,
     );
-    // Sans historique, afficher le calcul du modèle RTP et de la cadence de secours,
-    // en le distinguant explicitement d'une estimation issue de données observées.
-    const temporal = fresh.n === 0 && !simulation
-      ? {
-          ...assessedTemporal,
-          label: "En attente de données",
-          reason: "",
-          proposedAt: null,
-          proposedClock: null,
-          slotStartClock: null,
-          slotEndClock: null,
-          slotLabel: "",
-          offsetSeconds: null,
-        }
-      : assessedTemporal;
+    const temporal = assessedTemporal;
 
     await waitForAnalysisDuration(launchedAt);
     const completedAt = Date.now();
@@ -142,13 +129,11 @@ export function CrashModule({ game }: { game: GameDef }) {
           cadenceMesuree: fresh.window.cadenceMeasured,
           simulation,
         },
-        simulation,
+        false,
       )
       .then(
         () =>
-          toast.success(
-            simulation ? "Analyse d’entraînement terminée (non enregistrée)" : "Analyse enregistrée",
-          ),
+          toast.success(simulation ? "Simulation calculée et enregistrée dans votre historique" : "Analyse enregistrée"),
         () => toast.error("Analyse terminée, mais elle n’a pas pu être enregistrée."),
       );
   };
