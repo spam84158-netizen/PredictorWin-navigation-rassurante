@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ShieldCheck, X, LogOut, ClipboardList, Ticket, BookOpen } from "lucide-react";
+import { Menu, ShieldCheck, X, LogOut, Ticket, BookOpen } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -74,7 +74,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/formation" onClick={close}><BookOpen size={16}/> Guide de démarrage</Link>
           {user && <Link to="/inscription" onClick={close}><Ticket size={16}/> Liens et codes promo</Link>}
-          {admin && <Link to="/admin" onClick={close}><ClipboardList size={16}/> Administration</Link>}
           {user && <button type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</button>}
         </nav>}
         <div className="header-actions">
