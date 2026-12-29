@@ -11,9 +11,11 @@ import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 import { SignInControl } from "./auth-controls";
 import { SocialIcons } from "./logos";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 
 export function Layout({ children, minimal = false }: { children: ReactNode; minimal?: boolean }) {
   const { user } = useAccount();
+  const admin = isPredictorWinAdmin(user?.email);
   const query = useQueryClient();
   const readOnboarding = useServerFn(getOnboarding);
   const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 10000 });
