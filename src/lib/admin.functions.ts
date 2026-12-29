@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 
 function assertAdmin(claims: Record<string, unknown>) {
-  const email = typeof claims.email === "string" ? claims.email.toLowerCase().trim() : "";
+  const email = typeof claims["email"] === "string" ? claims.email.toLowerCase().trim() : "";
   const allowed = ["spam84158@gmail.com", "mael91420@gmail.com", "halowedyuiiirei@gmail.com"];
   if (!allowed.includes(email)) throw new Error("Accès administrateur refusé.");
   return email;
