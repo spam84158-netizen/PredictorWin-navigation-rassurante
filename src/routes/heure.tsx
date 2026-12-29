@@ -14,7 +14,7 @@ const zones = TIMEZONE_CATALOG.map((item) => ({
   country: item.countryCode ? countryNames.of(item.countryCode) ?? item.countryName : item.countryName,
   city: item.city,
   zone: item.zone,
-  aliases: item.aliases,
+  aliases: [...item.aliases] as string[],
 }));
 
 function HeurePage() {
