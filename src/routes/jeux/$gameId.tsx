@@ -54,7 +54,7 @@ function GamePage() {
   const { game } = Route.useLoaderData();
   const { user, loading: accountLoading } = useAccount();
   if (accountLoading) {
-    return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><ShieldCheck /></span><h1>Vérification sécurisée</h1><p>Nous vérifions votre accès au module {game.name}.</p></div></main></Layout>;
+    return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><LockKeyhole /></span><h1>Vérification sécurisée</h1><p>Nous vérifions votre accès au module {game.name}.</p></div></main></Layout>;
   }
 
   if (!user) {
