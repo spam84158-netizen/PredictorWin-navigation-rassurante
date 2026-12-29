@@ -55,6 +55,8 @@ describe("Mines interactive 5x5 selector", () => {
     fireEvent.click(screen.getByRole("button", { name: /lancer l’analyse/i }));
     const result = await screen.findByTestId("mines-result-grid");
     expect(within(result).getAllByText(/\d+/)).toHaveLength(25);
+    expect(result.querySelectorAll(".is-proposed")).toHaveLength(1);
+    expect(screen.getByText("SIMULATION déterministe")).toBeInTheDocument();
     expect(screen.getByText(/Probabilité théorique/)).toBeInTheDocument();
   });
 
