@@ -128,7 +128,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       .recordRun(
         fresh.n,
         {
-          resume: `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`, launchedAt, targetAt: temporal.proposedAt ?? launchedAt + 76_000, heureCible: new Date(temporal.proposedAt ?? launchedAt + 76_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }), heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "repere_de_consultation_non_predictif",
+          resume: `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`, launchedAt, targetAt: temporal.proposedAt ?? null, heureCible: temporal.proposedAt ? new Date(temporal.proposedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : null, heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "aucune_estimation_disponible",
           cible: cotes.target,
           assurance: cotes.safety,
           coteAuto: true,
