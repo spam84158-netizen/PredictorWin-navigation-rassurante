@@ -33,7 +33,8 @@ export function MinesModule({ game }: { game: GameDef }) {
     const chosen = new Set<number>();
     let cursor = seed % GRID_SIZE;
     while (chosen.size < Math.min(3, GRID_SIZE - mineCount)) { chosen.add(cursor); cursor = (cursor + 7) % GRID_SIZE; }
-    setReferenceCells([...chosen].sort((a, b) => a - b));
+    const selectedCells = [...chosen].sort((a, b) => a - b);
+    setReferenceCells(selectedCells);
     setStage("data");
     await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
     setStage("history");
