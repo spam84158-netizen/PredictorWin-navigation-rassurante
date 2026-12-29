@@ -138,6 +138,8 @@ export function TemporalResultCard({
   dataUsed,
   qualityScore,
   qualityLabel,
+  processingMs,
+  simulation = false,
   onRelaunch,
   relaunchDisabled = false,
   children,
@@ -151,6 +153,8 @@ export function TemporalResultCard({
   dataUsed?: string;
   qualityScore?: number;
   qualityLabel?: string;
+  processingMs?: number;
+  simulation?: boolean;
   onRelaunch?: () => void;
   relaunchDisabled?: boolean;
   children?: ReactNode;
@@ -169,6 +173,7 @@ export function TemporalResultCard({
         <div className="pw-v4-head-badges">
           <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.label}</span>
           {qualityLabel && <span className="pw-v4-quality-badge">{qualityLabel}{qualityScore != null ? ` · ${Math.round(qualityScore)} %` : ""}</span>}
+          {simulation && <span className="pw-v4-status-badge">Entraînement</span>}
         </div>
       </header>
 
@@ -188,7 +193,7 @@ export function TemporalResultCard({
         <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || "—"}</strong></div>
       </section>
 
-      {dataUsed && <p className="pw-v4-data-source"><Database size={13} /> Données utilisées : {dataUsed}</p>}
+      {(dataUsed || processingMs != null) && <p className="pw-v4-data-source"><Database size={13} />{dataUsed && <> Données utilisées : {dataUsed}</>}{processingMs != null && <> · Traitement mesuré : {(processingMs / 1000).toFixed(2).replace(".", ",")} s</>}</p>}
       {children && <section className="pw-v4-result-section pw-v4-result-extra"><h3><Activity size={15} /> Détails de l’analyse</h3>{children}</section>}
       {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer l’analyse</button>}
     </section>
