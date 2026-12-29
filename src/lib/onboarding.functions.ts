@@ -21,7 +21,7 @@ export const getOnboarding = createServerFn({ method: "GET" })
     const proofRows = proofs.data ?? [];
     const withPreviews = await Promise.all(proofRows.map(async (proof) => {
       const { data: signed } = await context.supabase.storage.from("proofs").createSignedUrl(proof.file_path, 60 * 60);
-      return { ...proof, preview_url: signed?.signedUrl ?? null };
+      return { ...proof, preview_url: signed?.signedUrl ?? null, preview_error: signed ? null : "URL signée indisponible" };
     }));
     return { profile: profile.error ? null : profile.data, proofs: withPreviews, notifications: notifications.data ?? [] };
   });
