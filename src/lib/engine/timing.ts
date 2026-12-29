@@ -104,6 +104,25 @@ export function assessCrashTemporal(
   simulation: boolean,
 ): TemporalAssessment {
   const launchedClock = splitClockMs(launchedAt);
+  if (simulation) {
+    return {
+      status: "unavailable",
+      label: "Simulation · horaire non prédictible",
+      reason: `Le scénario de ${game.name} est simulé à partir d'un modèle statistique. Il ne fournit aucune heure réelle de prochain événement.`,
+      launchedAt,
+      launchedClock,
+      proposedAt: null,
+      proposedClock: null,
+      slotStartClock: null,
+      slotEndClock: null,
+      slotLabel: "Aucune heure cible issue de données réelles",
+      cadenceSeconds: win.cadenceSeconds,
+      cadenceMeasured: false,
+      offsetSeconds: null,
+      exposure: null,
+      overlaps3to6Min: false,
+    };
+  }
   const startOffset = (win.startAt - launchedAt) / 1000;
   const midOffset = (win.midAt - launchedAt) / 1000;
   const endOffset = (win.endAt - launchedAt) / 1000;
