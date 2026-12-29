@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 
-// Le lien de parrainage reste disponible, mais ne conditionne plus l'accès aux jeux.
+// Contrôle serveur du déblocage de la formation : 15 inscriptions confirmées, avec exemption admin.
 export const getReferralStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
