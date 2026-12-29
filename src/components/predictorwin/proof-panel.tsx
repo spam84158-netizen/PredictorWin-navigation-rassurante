@@ -122,6 +122,7 @@ export function ProofPanel({ userId }: { userId: string }) {
     </section>
     {rejected && <section className="notice proof-review-notice"><p><strong>Preuve refusée.</strong> Consultez le motif communiqué par l’équipe, puis envoyez une nouvelle preuve.</p></section>}
     {approved && <section className="notice approval-notice"><ShieldCheck size={18}/><p><strong>Votre inscription a été approuvée.</strong> Votre accès est maintenant ouvert.</p></section>}
+    {query.data.notifications?.map((notification: { id: string; title: string; body: string; created_at: string }) => <section className="notice proof-review-notice" key={notification.id} aria-live="polite"><div><strong>{notification.title}</strong><p>{notification.body}</p><small>{new Date(notification.created_at).toLocaleString("fr-FR")}</small></div></section>)}
     {query.data?.proofs?.length ? <section className="panel proof-history"><h3>Historique de vérification</h3>{query.data.proofs.slice(0,3).map(p => <div className="proof-item" key={p.id}><span>{p.original_name}<small> · {new Date(p.created_at).toLocaleDateString("fr-FR")}</small></span><span className="status-badge">{p.status === "approved" ? "Approuvée" : p.status === "rejected" ? "Refusée" : "En traitement"}</span></div>)}</section> : null}
   </>;
 }
