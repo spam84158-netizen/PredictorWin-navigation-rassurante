@@ -71,8 +71,8 @@ function Analyses() {
         {user && !approved && (
           <section className="prediction-config">
             <span className="section-kicker">ACCÈS PROTÉGÉ</span>
-            <h2>{access.isPending ? "Vérification de votre inscription…" : access.isError ? "Statut indisponible" : access.data?.status === "pending" ? "Votre preuve est en attente de validation." : access.data?.status === "rejected" ? "Votre preuve doit être corrigée." : "Terminez votre inscription pour accéder à l’historique."}</h2>
-            <p>Les moteurs et l’historique s’ouvrent après approbation de votre dernière preuve.</p>
+            <h2>{access.isPending ? "Vérification de votre inscription…" : access.isError ? "Statut indisponible" : "Votre espace est disponible."}</h2>
+            <p>Votre compte connecté donne accès aux modules et à votre historique.</p>
             {access.isError ? <button className="primary-button" onClick={() => void access.refetch()}>Réessayer</button> : <Link className="primary-button" to="/inscription">Ouvrir mon inscription <ArrowUpRight size={16} /></Link>}
           </section>
         )}
@@ -94,7 +94,7 @@ function Analyses() {
                   </SignInControl>
                 </div>
               ) : !approved ? (
-                <p className="rounds-empty">Votre historique sera disponible après validation de votre inscription.</p>
+                <p className="rounds-empty">Votre historique est disponible dès que votre compte est connecté.</p>
               ) : runs.isPending ? (
                 <p role="status" className="rounds-empty">Chargement de vos analyses…</p>
               ) : runs.isError ? (
