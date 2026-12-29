@@ -123,6 +123,26 @@ export function assessCrashTemporal(
       overlaps3to6Min: false,
     };
   }
+  if (realRoundsCount < 20) {
+    return {
+      status: "unavailable",
+      label: "Échantillon insuffisant",
+      reason: `Seulement ${realRoundsCount} tour(s) réel(s) horodaté(s) disponible(s). Il en faut au moins 20 avant d'interpréter une fenêtre statistique. Aucun horaire n’est inventé.`,
+      launchedAt,
+      launchedClock,
+      proposedAt: null,
+      proposedClock: null,
+      slotStartClock: null,
+      slotEndClock: null,
+      slotLabel: "Non calculable · 20 tours réels minimum",
+      cadenceSeconds: win.cadenceSeconds,
+      cadenceMeasured: win.cadenceMeasured,
+      offsetSeconds: null,
+      exposure: null,
+      overlaps3to6Min: false,
+    };
+  }
+
   const startOffset = (win.startAt - launchedAt) / 1000;
   const midOffset = (win.midAt - launchedAt) / 1000;
   const endOffset = (win.endAt - launchedAt) / 1000;
