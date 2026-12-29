@@ -79,10 +79,12 @@ export function MinesModule({ game }: { game: GameDef }) {
             </div>
 
             <div className="pw-v4-fields-grid pw-v4-clock-grid">
-              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure du calcul</small><strong className="pw-v4-mono">{formatClock(completedAt)}</strong></div>
-              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute</small><strong className="pw-v4-mono">{new Date(completedAt).getMinutes().toString().padStart(2, "0")}</strong></div>
-              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{new Date(completedAt).getSeconds().toString().padStart(2, "0")}</strong></div>
+              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure estimée du jeu</small><strong className="pw-v4-mono">Indisponible</strong></div>
+              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute estimée</small><strong className="pw-v4-mono">—</strong></div>
+              <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde estimée</small><strong className="pw-v4-mono">—</strong></div>
             </div>
+            <p className="pw-v4-reference-time"><span>Analyse lancée à</span><strong className="pw-v4-mono">{formatClock(launchedAt)}</strong></p>
+            <p className="pw-v4-reference-time"><span>Traitement terminé à</span><strong className="pw-v4-mono">{formatClock(completedAt)}</strong></p>
 
             <figure className="pw-mines-board-reference">
               <img
