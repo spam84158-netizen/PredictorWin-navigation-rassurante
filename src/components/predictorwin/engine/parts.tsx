@@ -395,8 +395,7 @@ export function Disclaimer() {
     <p className="engine-disclaimer">
       <ShieldAlert size={16} />
       <span>
-        Ces jeux sont aléatoires : chaque tour est indépendant des précédents. PredictorWin mesure, compare et estime des probabilités ; il ne
-        connaît jamais le prochain résultat et ne garantit aucun gain. Jouez uniquement ce que vous pouvez perdre. 18+.
+        Les analyses utilisent les données disponibles et les règles de chaque jeu. Fixez une limite de dépense et jouez uniquement si vous avez 18 ans ou plus.
       </span>
     </p>
   );
