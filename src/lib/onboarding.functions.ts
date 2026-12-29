@@ -73,14 +73,24 @@ export const submitProof = createServerFn({ method: "POST" })
 /** Tout compte PredictorWin authentifié accède immédiatement aux modules. */
 export const getGameAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const email = String(context.claims.email ?? "").trim().toLowerCase();
+  .inputValidator(z.object({ game: z.string().min(1).max(64) }))
+  .handler(async ({ data, context }) => {
+    const email = String(context.claims["email"] ?? "").trim().toLowerCase();
+    const isAdmin = PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin === email);
+    const { data: allowed, error } = await context.supabase.rpc(
+      "predictorwin_has_game_access",
+      { p_game: data.game },
+    );
+    if (error) throw new Error("Le statut d’accès au module ne peut pas être vérifié.");
+    const { data: referralData, error: referralError } = await context.supabase.rpc("predictorwin_referral_status");
+    if (referralError) throw new Error("Le statut de parrainage ne peut pas être chargé.");
+    const referral = (referralData ?? {}) as { referral_count?: number | string | null; referral_code?: string | null };
     return {
-      status: "approved" as const,
-      referralCount: 0,
-      referralRequired: 0,
-      referralCode: "",
-      isAdmin: PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin === email),
+      status: allowed ? "approved" as const : "pending" as const,
+      referralCount: Number(referral.referral_count ?? 0),
+      referralRequired: ["aviator", "jetx", "instant-double"].includes(data.game.toLowerCase()) ? 5 : 0,
+      referralCode: referral.referral_code ?? "",
+      isAdmin,
     };
   });
 
