@@ -35,7 +35,7 @@ export function TimezoneProvider({ userId, children }: { userId: string | null; 
       const saved = !error && typeof data?.timezone === "string" && isValidTimeZone(data.timezone) ? data.timezone : null;
       setSelectedTimeZone(saved);
       setLoading(false);
-    }).catch(() => { if (active) setLoading(false); });
+    }, () => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [userId]);
 
