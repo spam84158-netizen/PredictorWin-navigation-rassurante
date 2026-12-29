@@ -61,10 +61,11 @@ export const getMyAiMedia = createServerFn({ method: "GET" })
     if (error) throw new Error("Historique des fichiers indisponible.");
     const items = await Promise.all((data ?? []).map(async (item: any) => {
       const signed = await context.supabase.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 3600);
-      if (signed.error || !signed.data?.signedUrl) {
-        throw new Error("Aperçu impossible pour " + item.original_name + " : " + (signed.error?.message ?? "URL signée absente."));
-      }
-      return { ...item, previewUrl: signed.data.signedUrl };
+      return {
+        ...item,
+        previewUrl: signed.data?.signedUrl ?? null,
+        previewError: signed.error?.message ?? (!signed.data?.signedUrl ? "URL signée absente." : null),
+      };
     }));
     return { items };
   });
