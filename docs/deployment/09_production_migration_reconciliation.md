@@ -45,6 +45,7 @@ Le dépôt ne contient pas le SQL source des onze versions de production suivant
 - 20261229180228 — predictorwin_authenticated_access
 - 20261229180229 — predictorwin_admin_console
 - 20261229183059 — predictorwin_admin_notifications_insert
+- 20261229183436 — predictorwin_private_proof_storage
 - 20261229183749 — predictorwin_remove_referral_game_gate
 - 20261229183816 — predictorwin_referral_codes
 - 20261229184043 — predictorwin_restore_member_gates_admin_bypass
@@ -53,7 +54,7 @@ Le dépôt ne contient pas le SQL source des onze versions de production suivant
 - 20261229184428 — predictorwin_admin_proofs_table_grants
 - 20261229184815 — predictorwin_admin_notification_media
 
-Correction : la liste comporte **11 versions** de production dont le SQL source est absent du dépôt. Le dépôt contient maintenant dix fichiers de migration, dont sept correspondent exactement à une version de production. Les trois fichiers historiques suivants sont non alignés : `202612280001_approval_gate.sql` `202612280001_approval_gate.sql` n'a pas de version correspondante dans l'historique de production ; `202612291832_admin_notifications_insert.sql` ne correspond pas exactement à `20261229183059` ; `202612291840_private_proof_storage.sql` ne correspond pas exactement à `20261229183436`.
+Correction : la liste comporte **11 versions** de production dont le SQL source est absent du dépôt. Le dépôt contient maintenant dix fichiers de migration, dont sept correspondent exactement à une version de production. Les trois fichiers historiques suivants sont non alignés : `202612280001_approval_gate.sql` n'a pas de version correspondante dans l'historique de production ; `202612291832_admin_notifications_insert.sql` ne correspond pas exactement à `20261229183059` ; `202612291840_private_proof_storage.sql` ne correspond pas exactement à `20261229183436`.
 
 ## Règle de sécurité
 
