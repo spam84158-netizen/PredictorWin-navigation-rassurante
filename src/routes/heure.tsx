@@ -4,36 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useAccount } from "@/hooks/use-account";
 import { useTimezone } from "@/components/predictorwin/timezone-provider";
 import { formatDateTimeInZone } from "@/lib/timezone";
+import { TIMEZONE_CATALOG } from "@/lib/timezone-catalog";
 import { Layout } from "@/components/predictorwin/layout";
 
 export const Route = createFileRoute("/heure")({ component: HeurePage });
 
-const zones = [
-  { country: "Côte d’Ivoire", city: "Abidjan", zone: "Africa/Abidjan" },
-  { country: "Congo-Brazzaville", city: "Brazzaville", zone: "Africa/Brazzaville" },
-  { country: "République démocratique du Congo", city: "Kinshasa", zone: "Africa/Kinshasa" },
-  { country: "Bénin", city: "Porto-Novo", zone: "Africa/Porto-Novo" },
-  { country: "Sénégal", city: "Dakar", zone: "Africa/Dakar" },
-  { country: "Mali", city: "Bamako", zone: "Africa/Bamako" },
-  { country: "Burkina Faso", city: "Ouagadougou", zone: "Africa/Ouagadougou" },
-  { country: "Cameroun", city: "Douala", zone: "Africa/Douala" },
-  { country: "Togo", city: "Lomé", zone: "Africa/Lome" },
-  { country: "France", city: "Paris", zone: "Europe/Paris" },
-  { country: "Ghana", city: "Accra", zone: "Africa/Accra" },
-  { country: "Nigeria", city: "Lagos", zone: "Africa/Lagos" },
-  { country: "Afrique du Sud", city: "Johannesburg", zone: "Africa/Johannesburg" },
-  { country: "Maroc", city: "Casablanca", zone: "Africa/Casablanca" },
-  { country: "Algérie", city: "Alger", zone: "Africa/Algiers" },
-  { country: "Kenya", city: "Nairobi", zone: "Africa/Nairobi" },
-  { country: "Égypte", city: "Le Caire", zone: "Africa/Cairo" },
-  { country: "Royaume-Uni", city: "Londres", zone: "Europe/London" },
-  { country: "Belgique", city: "Bruxelles", zone: "Europe/Brussels" },
-  { country: "Suisse", city: "Zurich", zone: "Europe/Zurich" },
-  { country: "Canada", city: "Montréal", zone: "America/Toronto" },
-  { country: "États-Unis", city: "New York", zone: "America/New_York" },
-  { country: "Émirats arabes unis", city: "Dubaï", zone: "Asia/Dubai" },
-  { country: "Japon", city: "Tokyo", zone: "Asia/Tokyo" },
-];
+const countryNames = new Intl.DisplayNames(["fr"], { type: "region" });
+const zones = TIMEZONE_CATALOG.map((item) => ({
+  country: item.countryCode ? countryNames.of(item.countryCode) ?? item.countryName : item.countryName,
+  city: item.city,
+  zone: item.zone,
+  aliases: item.aliases,
+}));
 
 function HeurePage() {
   return <Layout><HeureContent /></Layout>;
@@ -50,10 +32,10 @@ function HeureContent() {
     const id = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(id);
   }, []);
-  const detectedLocation = zones.find((item) => item.zone === timeZone);
+  const detectedLocation = zones.find((item) => item.zone === timeZone || item.aliases.includes(timeZone));
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase("fr");
-    return zones.filter((item) => !q || [item.country, item.city, item.zone].some((v) => v.toLocaleLowerCase("fr").includes(q)));
+    return zones.filter((item) => !q || [item.country, item.city, item.zone, ...item.aliases].some((v) => v.toLocaleLowerCase("fr").includes(q)));
   }, [search]);
   async function choose(zone: string | null) {
     setSaving(true); setMessage("");
@@ -86,9 +68,9 @@ function HeureContent() {
       <div className="mt-3 max-h-80 overflow-y-auto">
         {filtered.map((item) => <button key={item.zone} type="button" disabled={!user || saving || loading} onClick={() => void choose(item.zone)} className="flex w-full items-center justify-between gap-3 border-b border-border/60 px-2 py-3 text-left hover:bg-accent disabled:opacity-50">
           <span><strong className="block text-sm">{item.country} — {item.city}</strong><span className="text-xs text-muted-foreground">{item.zone}</span></span>
-          {selectedTimeZone === item.zone && <Check size={18} className="shrink-0 text-primary"/>}
+          {(selectedTimeZone === item.zone || Boolean(selectedTimeZone && item.aliases.includes(selectedTimeZone))) && <Check size={18} className="shrink-0 text-primary"/>}
         </button>)}
-        {!filtered.length && <p className="p-4 text-sm text-muted-foreground">Aucun fuseau trouvé dans cette liste.</p>}
+        {!filtered.length && <p className="p-4 text-sm text-muted-foreground">Aucun fuseau trouvé dans le catalogue mondial.</p>}
       </div>
       {message && <p role="status" className="mt-4 text-sm text-primary">{message}</p>}
       {!user && <p className="mt-4 text-sm text-muted-foreground">Connectez-vous pour enregistrer votre choix sur votre compte.</p>}
