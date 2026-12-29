@@ -240,7 +240,17 @@ export function JournalPanel({
           completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
-        />
+        >
+          <div className="pw-analysis-launch-time">
+            <span>Cote par défaut · retour moyen observé</span>
+            <strong>{output.report.n > 0 ? `${num(output.report.meanReturn)}×` : "Données réelles requises"}</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Cote pro · meilleur retour observé</span>
+            <strong>{output.report.n > 0 ? `${num(output.report.best)}×` : "Données réelles requises"}</strong>
+          </div>
+          <p className="pw-mines-reference-note">Pour Instant Double et Gates of Olympus, ces deux valeurs décrivent les retours réellement enregistrés ; elles ne prédisent pas le prochain tirage.</p>
+        </TemporalResultCard>
       )}
     </>
   );
