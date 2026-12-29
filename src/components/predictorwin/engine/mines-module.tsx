@@ -245,18 +245,27 @@ export function MinesModule({ game }: { game: GameDef }) {
 
             <div className="pw-mines-selection-head">
               <strong>Cases choisies par vous</strong>
-              <span>{resultCells.length} / {resultPickCount}</span>
+              <span>{resultCells.length} / {resultPickCount} cochée(s)</span>
             </div>
-            <div className="pw-mines-board-live pw-mines-result-board" role="img" aria-label="Grille des cases sélectionnées par l’utilisateur. Aucune case n’est prédite sûre." data-testid="mines-result-grid">
+            <div className="pw-mines-board-live pw-mines-result-board pw-mines-select-board" role="group" aria-label="Grille de résultat Mines avec cases à cocher" data-testid="mines-result-grid">
               {Array.from({ length: GRID_SIZE }, (_, index) => {
                 const selected = resultCells.includes(index);
                 return (
-                  <span key={index} className={`pw-mines-tile${selected ? " is-reference" : ""}`} aria-label={`Case ${index + 1}${selected ? ", choisie par vous" : ""}`}>
+                  <button
+                    key={index}
+                    type="button"
+                    className={`pw-mines-tile${selected ? " is-reference" : ""}`}
+                    aria-label={`Case ${index + 1}${selected ? ", cochée" : ", non cochée"}`}
+                    aria-pressed={selected}
+                    onClick={() => setResultCells((current) => current.includes(index) ? current.filter((cell) => cell !== index) : current.length < resultPickCount ? [...current, index] : current)}
+                  >
                     <span className="pw-mines-cell-number">{index + 1}</span>
-                  </span>
+                    {selected && <span className="sr-only">Case cochée par vous</span>}
+                  </button>
                 );
               })}
             </div>
+            <p className="pw-mines-reference-note">Vous pouvez cocher ou décocher les cases après le calcul. Ces cases représentent votre sélection, jamais des emplacements de mines connus ou prédits.</p>
 
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique que toute la sélection soit sûre <strong>{(resultProbability * 100).toFixed(2).replace(".", ",")} %</strong></span>
