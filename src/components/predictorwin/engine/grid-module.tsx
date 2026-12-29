@@ -120,13 +120,7 @@ export function GridModule({ game }: { game: GameDef }) {
         nextRefreshAt={computedAt != null ? computedAt + REFRESH_MS : null}
         onRefresh={() => setComputedAt(Date.now())}
       />
-      <p className="module-note">
-        {isMines
-          ? "Les mines sont placées au hasard à chaque partie : le moteur calcule la probabilité exacte de chaque case, il ne révèle jamais leur position."
-          : "Les pièges de chaque étage sont tirés au hasard : le moteur calcule le risque cumulé, il ne révèle jamais la bonne colonne."}
-      </p>
-
-      <Reveal>
+    <Reveal>
         <section className="control-deck">
           <div className="control-fields">
             {isMines ? (
