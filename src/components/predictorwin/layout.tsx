@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, MoreVertical, Clock3, Users } from "lucide-react";
+import { ArrowLeft, MoreVertical, Clock3, Users, Ticket, ClipboardList } from "lucide-react";
 import { ShieldCheck, LogOut, UserRoundPlus, BookOpen, BrainCircuit, GraduationCap } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TimezoneProvider, useTimezone } from "./timezone-provider";
@@ -55,33 +55,28 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide vidéo</Link>
           {user && <Link to="/espace-ia" onClick={close}><BrainCircuit size={16}/> Espace IA</Link>}
           {user && <Link to="/formation" onClick={close}><GraduationCap size={16}/> Formation</Link>}
-          {!admin && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
-          {admin && <Link to="/admin" className="main-nav-registration admin-nav-entry" onClick={close}><ShieldCheck size={16}/> Tableau administrateur</Link>}
-          {user && <button className="main-nav-signout" type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> <span>{signingOut ? "Déconnexion…" : "Se déconnecter"}</span></button>}
+          {!user && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
         </nav>}
         <div className="header-actions">
+          {!minimal && (user ? (
+            <Link className="header-login is-user" to="/espace">
+              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
+              Mon espace
+            </Link>
+          ) : <SignInControl />)}
           {!minimal && <DropdownMenu>
-            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Menu et paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Ouvrir les options du compte et les paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="predictor-header-menu">
               <div className="header-menu-preferences"><span>Apparence</span><ThemeToggle /></div>
               <DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure et localisation</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/jeux")}><BookOpen size={16}/> Catalogue des jeux</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/analyses")}><BrainCircuit size={16}/> Centre d’analyse</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/espace")}><Users size={16}/> Espace partenaire</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/communaute")}><Users size={16}/> Communauté</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/guide")}><BookOpen size={16}/> Guide vidéo</DropdownMenuItem>
-              {user && <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/espace-ia")}><BrainCircuit size={16}/> Espace IA</DropdownMenuItem>}
-              {user && <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/formation")}><GraduationCap size={16}/> Formation</DropdownMenuItem>}
-              {!admin && <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/inscription")}><UserRoundPlus size={16}/> Inscription</DropdownMenuItem>}
-              {user && <DropdownMenuItem className="header-menu-mobile-item" disabled={signingOut} onSelect={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</DropdownMenuItem>}
+              {user && <DropdownMenuItem onSelect={() => window.location.assign("/inscription")}><Ticket size={16}/> Liens et codes promo</DropdownMenuItem>}
+              {user && <DropdownMenuItem onSelect={() => window.location.assign("/formation")}><BookOpen size={16}/> Guide de démarrage</DropdownMenuItem>}
+              {user && <DropdownMenuItem onSelect={() => window.location.assign("/espace-ia")}><BrainCircuit size={16}/> Espace IA</DropdownMenuItem>}
+              {user && <DropdownMenuItem onSelect={() => window.location.assign("/formation")}><GraduationCap size={16}/> Formation</DropdownMenuItem>}
+              {admin && <DropdownMenuItem onSelect={() => window.location.assign("/admin")}><ClipboardList size={16}/> Administration</DropdownMenuItem>}
+              {user && <DropdownMenuItem disabled={signingOut} onSelect={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>}
-          {!minimal && (user ? (
-            <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
-              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-              {admin ? "Administration" : "Mon espace"}
-            </Link>
-          ) : <SignInControl />)}
         </div>
       </header>
       {user && notifications.data?.notifications?.length ? <MemberNotifications items={notifications.data.notifications} /> : null}
