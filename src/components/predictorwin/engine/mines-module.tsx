@@ -222,20 +222,7 @@ export function MinesModule({ game }: { game: GameDef }) {
           })}
         </div>
 
-        <button
-          type="button"
-          className="pw-v4-relaunch-btn pw-mines-probability-action"
-          disabled={selectedCells.length !== pickCount || saveState === "saving"}
-          onClick={() => setPreviewProbability(minesAllSafeProbability(mineCount, selectedCells.length))}
-        >
-          <Calculator size={16} /> Recalculer la probabilité
-        </button>
-        {previewProbability !== null && (
-          <p className="pw-mines-reference-note" role="status">
-            Probabilité théorique de réussite de votre sélection : <strong>{(previewProbability * 100).toFixed(2).replace(".", ",")} %</strong>.
-            Ce calcul complémentaire ne lance pas une analyse et ne propose aucune case sûre.
-          </p>
-        )}
+        </>}
         <button
           type="button"
           className="launch-button"
@@ -255,7 +242,21 @@ export function MinesModule({ game }: { game: GameDef }) {
           <Calculator size={17} />
           {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : gridVisible ? "VALIDER MA SÉLECTION ET ANALYSER" : "LANCER L’ANALYSE"}
         </button>
-        </>}
+        <button
+          type="button"
+          className="pw-v4-relaunch-btn pw-mines-probability-action"
+          disabled={selectedCells.length !== pickCount || saveState === "saving"}
+          onClick={() => setPreviewProbability(minesAllSafeProbability(mineCount, selectedCells.length))}
+        >
+          <Calculator size={16} /> Recalculer la probabilité
+        </button>
+        {previewProbability !== null && (
+          <p className="pw-mines-reference-note" role="status">
+            Probabilité théorique de réussite de votre sélection : <strong>{(previewProbability * 100).toFixed(2).replace(".", ",")} %</strong>.
+            Ce calcul complémentaire ne lance pas une analyse et ne propose aucune case sûre.
+          </p>
+        )}
+
 
         {completedAt !== null && resultProbability !== null && (
           <section className="pw-mines-result" aria-live="polite">
