@@ -42,7 +42,7 @@ function Home() {
       </main>
       <footer className="welcome-footer">
         <SocialIcons />
-        <p><ShieldCheck size={14} /> 18+ · Aucune estimation ne garantit un gain.</p>
+        <p><ShieldCheck size={14} /> 18+ · Fixez une limite et jouez de façon responsable.</p>
         <small>PredictorWin est indépendant des plateformes présentées.</small>
       </footer>
     </div>
