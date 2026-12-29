@@ -7,19 +7,23 @@ import { PREDICTORWIN_ADMIN_EMAILS } from "./admin-access";
 export const getOnboarding = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [profile, proofs] = await Promise.all([
+    const [profile, proofs, notifications] = await Promise.all([
       context.supabase.from("profiles").select("preferred_platform").eq("id", context.userId).maybeSingle(),
       context.supabase.from("proofs").select("id,original_name,status,created_at,file_path,mime_type")
         .eq("user_id", context.userId)
         .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(20),
+      (context.supabase as any).from("predictorwin_user_notifications")
+        .select("id,title,body,notification_type,created_at,read_at")
+        .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(10),
     ]);
     if (proofs.error) throw new Error("Les preuves de votre compte ne peuvent pas être chargées. Réessayez.");
+    if (notifications.error) throw new Error("Les notifications de validation ne peuvent pas être chargées. Réessayez.");
     const proofRows = proofs.data ?? [];
     const withPreviews = await Promise.all(proofRows.map(async (proof) => {
       const { data: signed } = await context.supabase.storage.from("proofs").createSignedUrl(proof.file_path, 60 * 60);
       return { ...proof, preview_url: signed?.signedUrl ?? null };
     }));
-    return { profile: profile.error ? null : profile.data, proofs: withPreviews };
+    return { profile: profile.error ? null : profile.data, proofs: withPreviews, notifications: notifications.data ?? [] };
   });
 
 export const savePlatform = createServerFn({ method: "POST" })
