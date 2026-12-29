@@ -1,6 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
+import { PREDICTORWIN_ADMIN_EMAILS } from "@/lib/admin-access";
+
+async function assertPythonGameAccess(
+  supabase: unknown,
+  game: string,
+  email: string,
+): Promise<void> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin.toLowerCase() === normalizedEmail)) return;
+  const { data: allowed, error } = await (supabase as any).rpc(
+    "predictorwin_has_game_access",
+    { p_game: game },
+  );
+  if (error) throw new Error("Le statut de validation de votre compte ne peut pas être vérifié.");
+  if (allowed !== true) throw new Error("Accès bloqué : votre compte doit être validé avant d’utiliser le moteur d’analyse.");
+}
 
 const crashInput = z.object({
   game: z.enum(["aviator", "lucky-jet", "jetx", "spaceman"]),
@@ -17,7 +33,8 @@ const crashInput = z.object({
 export const analyzeCrashWithPython = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(crashInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPythonGameAccess(context.supabase, data.game, String(context.claims.email ?? ""));
     const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\/+$/, "");
     const token = process.env["PYTHON_ENGINE_TOKEN"]?.trim();
     if (!baseUrl || !token) {
@@ -59,7 +76,8 @@ export const analyzeMinesWithPython = createServerFn({ method: "POST" })
     mineCount: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(7)]),
     pickCount: z.number().int().min(0).max(25),
   }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertPythonGameAccess(context.supabase, "mines", String(context.claims.email ?? ""));
     const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\/+$/, "");
     const token = process.env["PYTHON_ENGINE_TOKEN"]?.trim();
     if (!baseUrl || !token) {
