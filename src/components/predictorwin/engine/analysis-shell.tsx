@@ -2,6 +2,8 @@ import { Activity, Clock3, Coins, Grid3X3, Layers, Orbit, Plane, RefreshCw, Rock
 import type { ReactNode } from "react";
 import { type GameDef, type GameId } from "@/lib/engine/games";
 import type { TemporalAssessment } from "@/lib/engine/timing";
+import { useTimezone } from "@/components/predictorwin/timezone-provider";
+import { formatTimeInZone } from "@/lib/timezone";
 
 export type PipelineStage = "idle" | "data" | "history" | "compute" | "timing" | "done";
 
@@ -45,19 +47,19 @@ export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs
 
 export function TemporalResultCard({
   game, temporal, resultHeadline, resultDetail, multiplierValue, multiplierLabel = "Multiplicateur",
-  onRelaunch, relaunchDisabled = false, children, processingMs, analysisId,
+  onRelaunch, relaunchDisabled = false, children, processingMs, analysisId, completedAt,
 }: {
   game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
   multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
   qualityLabel?: string; processingMs?: number; simulation?: boolean;
-  onRelaunch?: () => void; relaunchDisabled?: boolean; children?: ReactNode; analysisId?: string;
+  onRelaunch?: () => void; relaunchDisabled?: boolean; children?: ReactNode; analysisId?: string; completedAt?: number;
 }) {
   const profile = gameProfile(game.id);
-  const targetClock = temporal.proposedClock?.formatted ?? "—";
-  const targetLabel = temporal.proposedClock ? "Heure estimée par les données" : "Heure cible non calculable";
-  const completedClock = processingMs != null
-    ? new Date(temporal.launchedAt + processingMs).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-    : "—";
+  const { timeZone } = useTimezone();
+  const targetClock = temporal.proposedAt != null ? formatTimeInZone(temporal.proposedAt, timeZone) : "—";
+  const targetLabel = temporal.proposedAt != null ? "Heure estimée par les données" : "Heure cible non calculable";
+  const launchedClock = formatTimeInZone(temporal.launchedAt, timeZone);
+  const completedClock = completedAt != null ? formatTimeInZone(completedAt, timeZone) : "—";
   return <section className={`pw-v4-result pw-v4-result-compact pw-analysis-result ${profile.accentClass}`} aria-live="polite">
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
@@ -68,7 +70,7 @@ export function TemporalResultCard({
       <div className="pw-analysis-time"><span><Clock3 size={14}/> {targetLabel}</span><strong>{targetClock}</strong></div>
       <div className="pw-analysis-multiplier"><span><Target size={14}/> {multiplierLabel}</span><strong>{multiplierValue || "—"}</strong></div>
     </div>
-    <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{temporal.launchedClock.formatted}</strong></div>
+    <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{launchedClock}</strong></div>
     <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
     {processingMs != null && <div className="pw-analysis-launch-time"><span>Durée du traitement</span><strong>{Math.round(processingMs)} ms</strong></div>}
     {analysisId && <div className="pw-analysis-launch-time"><span>Identifiant unique</span><strong>{analysisId}</strong></div>}
