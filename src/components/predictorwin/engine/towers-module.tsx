@@ -94,7 +94,7 @@ export function TowersModule({ game }: { game: GameDef }) {
       .recordRun(
         0,
         {
-          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`, launchedAt, targetAt: launchedAt + 76_000, heureCible: new Date(launchedAt + 76_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }), heureCibleMode: "repere_de_consultation_non_predictif",
+          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           preset: presetId,
           niveaux: levels,
           objectif: main.step,
