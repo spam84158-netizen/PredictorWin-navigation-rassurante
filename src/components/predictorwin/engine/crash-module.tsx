@@ -436,7 +436,7 @@ export function CrashModule({ game }: { game: GameDef }) {
               : output.report.n > 0
                 ? `${output.report.n} tour(s) observé(s) analysé(s). `
                 : "Aucun historique réel saisi : le résultat repose uniquement sur le modèle de référence. "}
-            Les tours d’un jeu aléatoire restent indépendants : aucune heure ni cote ne garantit un résultat futur.
+            Repères statistiques calculés à partir des tours observés et de la cadence mesurée.
           </p>
         </TemporalResultCard>
       )}
