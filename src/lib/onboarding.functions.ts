@@ -74,7 +74,7 @@ export const submitProof = createServerFn({ method: "POST" })
 export const getGameAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const email = String((context.claims as Record<string, unknown>).email ?? "").trim().toLowerCase();
+    const email = String((context.claims as Record<string, unknown>)["email"] ?? "").trim().toLowerCase();
     if (PREDICTORWIN_ADMIN_EMAILS.includes(email as (typeof PREDICTORWIN_ADMIN_EMAILS)[number])) {
       return { status: "approved" as const, referralCount: 5, referralRequired: 5, referralCode: "", isAdmin: true };
     }
