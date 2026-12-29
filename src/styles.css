@@ -3542,3 +3542,110 @@ html.dark .platform-melbet .platform-dark-image { display: block !important; }
   .training-below .panel { padding: 17px; }
   .training-below .panel h2 { font-size: 17px; line-height: 1.35; }
 }
+
+
+/* Ajustement final mobile : largeur moyenne, lecture fluide et défilement conservé. */
+html, body {
+  min-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+}
+.site, .welcome-page, .page-enter {
+  min-height: 100%;
+}
+.game-reel {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scroll-behavior: smooth;
+}
+.game-reel-set {
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .content-page {
+    width: min(100%, 500px);
+    margin-inline: auto;
+    padding: 20px 14px 38px;
+  }
+  .content-page .page-title h1 {
+    max-width: 100%;
+    font-size: clamp(25px, 7.2vw, 31px);
+    line-height: 1.16;
+    letter-spacing: -0.8px;
+  }
+  .content-page .page-title p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .partner-page {
+    width: min(100%, 500px);
+    padding: 18px 14px 34px;
+  }
+  .partner-page .partner-card {
+    padding: 14px;
+    border-radius: 13px;
+  }
+  .partner-page .partner-card p,
+  .partner-page .notice p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .partner-page .platforms-strip {
+    padding: 13px;
+  }
+  .partner-page .platforms-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .partner-page .platform-logo {
+    max-width: 44vw;
+  }
+  .video-screen {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    overflow: hidden;
+  }
+  .video-screen video {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .game-reel-wrap {
+    margin-inline: -14px;
+    width: calc(100% + 28px);
+  }
+  .game-reel {
+    padding: 10px 14px 16px;
+    mask-image: none;
+  }
+  .game-reel .reel-game {
+    width: min(68vw, 230px);
+    flex-basis: min(68vw, 230px);
+  }
+  .site-footer {
+    padding-bottom: 30px;
+  }
+}
+@media (max-width: 380px) {
+  .content-page,
+  .partner-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .partner-page .partner-card-head {
+    gap: 10px;
+  }
+  .partner-page .partner-card h2 {
+    font-size: 16px;
+  }
+  .game-reel .reel-game {
+    width: 72vw;
+    flex-basis: 72vw;
+  }
+}
