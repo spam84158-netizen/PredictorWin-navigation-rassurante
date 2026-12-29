@@ -237,6 +237,7 @@ export function JournalPanel({
           multiplierValue={output.report.n > 0 ? `${num(output.report.best)}×` : "—"}
           multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
           processingMs={output.processingMs}
+          completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
