@@ -3,6 +3,7 @@ import { Calculator, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { GameIdentityStrip, DataLoadStatus } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
+import { drawMines } from "@/lib/engine/ladder";
 import { useGameData } from "@/hooks/use-game-data";
 import { useTimezone } from "@/components/predictorwin/timezone-provider";
 import { formatDateTimeInZone, formatTimeInZone } from "@/lib/timezone";
@@ -10,6 +11,20 @@ import { formatDateTimeInZone, formatTimeInZone } from "@/lib/timezone";
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
 const PICK_OPTIONS = [1, 2, 3, 4, 5] as const;
+
+function simulatedSuggestions(mineCount: number, pickCount: number, seed: number): number[] {
+  const simulatedMines = drawMines(GRID_SIZE, mineCount, seed);
+  const candidates = Array.from({ length: GRID_SIZE }, (_, index) => index).filter((index) => !simulatedMines.has(index));
+  let state = seed >>> 0 || 1;
+  for (let index = candidates.length - 1; index > 0; index--) {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    const target = (state >>> 0) % (index + 1);
+    [candidates[index], candidates[target]] = [candidates[target]!, candidates[index]!];
+  }
+  return candidates.slice(0, pickCount).sort((a, b) => a - b);
+}
 
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
@@ -21,6 +36,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [completedAt, setCompletedAt] = useState<number | null>(null);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [resultCells, setResultCells] = useState<number[]>([]);
+  const [resultProposedCells, setResultProposedCells] = useState<number[]>([]);
   const [resultMineCount, setResultMineCount] = useState(3);
   const [resultPickCount, setResultPickCount] = useState(1);
   const [resultProbability, setResultProbability] = useState<number | null>(null);
@@ -87,10 +103,13 @@ export function MinesModule({ game }: { game: GameDef }) {
       const probability = minesAllSafeProbability(mineCount, selectedCells.length);
       const finished = Date.now();
       const cells = [...selectedCells].sort((a, b) => a - b);
+      const simulationSeed = Number.parseInt(id.replace(/-/g, "").slice(0, 8), 16) >>> 0;
+      const proposedCells = simulatedSuggestions(mineCount, pickCount, simulationSeed);
       setAnalysisId(id);
       setLaunchedAt(started);
       setCompletedAt(finished);
       setResultCells(cells);
+      setResultProposedCells(proposedCells);
       setResultMineCount(mineCount);
       setResultPickCount(cells.length);
       setResultProbability(probability);
@@ -107,7 +126,10 @@ export function MinesModule({ game }: { game: GameDef }) {
         pickCount: cells.length,
         selectedCells: cells.map((cell) => cell + 1).join(","),
         safeProbability: probability,
-        method: "uniform_without_replacement",
+        proposedCells: proposedCells.map((cell) => cell + 1),
+        simulationSeed,
+        simulation: true,
+        method: "deterministic_simulated_board_uniform_without_replacement",
         resume: `${mineCount} mines · ${cells.length} case(s) choisie(s) · ${(probability * 100).toFixed(2)} % de probabilité théorique que toute la sélection soit sûre`,
       }, false);
       setSaveState("saved");
@@ -188,13 +210,21 @@ export function MinesModule({ game }: { game: GameDef }) {
               <span>{resultCells.length} / {resultPickCount}</span>
             </div>
             <div className="pw-mines-board-live pw-mines-result-board" role="img" aria-label="Grille des cases sélectionnées par l’utilisateur. Aucune case n’est prédite sûre." data-testid="mines-result-grid">
-              {Array.from({ length: GRID_SIZE }, (_, index) => (
-                <span key={index} className={`pw-mines-tile${resultCells.includes(index) ? " is-reference" : ""}`} aria-hidden="true">
-                  <span className="pw-mines-cell-number">{index + 1}</span>
-                </span>
-              ))}
+              {Array.from({ length: GRID_SIZE }, (_, index) => {
+                const selected = resultCells.includes(index);
+                const proposed = resultProposedCells.includes(index);
+                return (
+                  <span key={index} className={`pw-mines-tile${selected ? " is-reference" : ""}${proposed ? " is-proposed" : ""}`} aria-label={`Case ${index + 1}${selected ? ", choisie par vous" : ""}${proposed ? ", proposée par simulation" : ""}`}>
+                    <span className="pw-mines-cell-number">{index + 1}</span>
+                  </span>
+                );
+              })}
             </div>
 
+            <div className="pw-mines-result-meta">
+              <span>Propositions du moteur <strong>{resultProposedCells.map((cell) => cell + 1).join(", ")}</strong></span>
+              <span>Mode <strong>SIMULATION déterministe</strong></span>
+            </div>
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique que toute la sélection soit sûre <strong>{(resultProbability * 100).toFixed(2).replace(".", ",")} %</strong></span>
               <span>Hypothèse <strong>placement uniforme, sans remise</strong></span>
@@ -209,7 +239,7 @@ export function MinesModule({ game }: { game: GameDef }) {
             </div>
             {saveError && <p className="pw-mines-reference-note" role="alert">{saveError}</p>}
             <p className="pw-mines-reference-note">
-              Ce résultat évalue uniquement la probabilité théorique de votre sélection. Les cases affichées ne sont pas des prédictions de l’emplacement des mines et aucune n’est garantie sûre. Sans historique vérifié démontrant un biais, les 25 positions ont la même probabilité individuelle.
+              Les cases proposées proviennent d’un plateau simulé reproductible, pas du plateau secret du fournisseur. Elles ne prédisent pas les vraies cases sûres et ne sont jamais garanties. La probabilité affichée est le calcul exact de votre sélection sous l’hypothèse d’un placement uniforme des mines.
             </p>
             <button type="button" className="pw-v4-relaunch-btn" onClick={() => void runAnalysis()} disabled={saveState === "saving" || selectedCells.length !== pickCount}>
               <RefreshCw size={14} /> Relancer l’analyse
