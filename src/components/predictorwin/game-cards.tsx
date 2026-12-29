@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { GAMES, type GameDef } from "@/lib/engine/games";
 import { GameVisual } from "./game-visuals";
 import { Tilt } from "./motion";
