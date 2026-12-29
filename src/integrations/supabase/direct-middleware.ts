@@ -31,6 +31,15 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" })
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) throw new Error("Session expirée. Reconnectez-vous.");
     if (!data.user.email_confirmed_at) throw new Error("Confirmez votre adresse e-mail avant de continuer.");
+    const email = (data.user.email ?? "").trim().toLowerCase();
+    const admins = ["spam84158@gmail.com", "mael91420@gmail.com", "halowedyuiiirei@gmail.com"];
+    if (!admins.includes(email)) {
+      const { supabaseAdmin } = await import("./direct-admin.server");
+      const { data: ban, error: banError } = await (supabaseAdmin as any)
+        .from("predictorwin_account_bans").select("user_id").eq("user_id", data.user.id).maybeSingle();
+      if (banError) throw new Error("Le statut de votre compte ne peut pas être vérifié. Réessayez.");
+      if (ban) throw new Error("Votre compte PredictorWin est temporairement suspendu. Contactez l’administration.");
+    }
     return next({
       context: {
         supabase,
