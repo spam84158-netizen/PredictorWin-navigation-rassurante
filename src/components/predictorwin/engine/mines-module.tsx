@@ -5,7 +5,7 @@ import { GameIdentityStrip, DataLoadStatus } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
 import { useGameData } from "@/hooks/use-game-data";
 import { useTimezone } from "@/components/predictorwin/timezone-provider";
-import { formatTimeInZone } from "@/lib/timezone";
+import { formatDateTimeInZone, formatTimeInZone } from "@/lib/timezone";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
@@ -29,6 +29,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const savingRef = useRef(false);
 
   const safeCells = GRID_SIZE - mineCount;
+  const recentRuns = data.runs.filter((run) => run.game === game.id).slice(0, 8);
 
   const resetSelection = () => {
     setSelectedCells([]);
@@ -215,6 +216,32 @@ export function MinesModule({ game }: { game: GameDef }) {
               <RefreshCw size={14} /> Relancer l’analyse
             </button>
           </section>
+        )}
+      </section>
+
+      <section className="pw-v4-panel pw-mines-history" aria-labelledby="mines-history-title">
+        <div className="pw-v4-panel-head">
+          <span className="pw-v4-kicker">VOTRE ESPACE</span>
+          <h2 id="mines-history-title">Historique des analyses</h2>
+          <p>Les derniers calculs enregistrés sur votre compte.</p>
+        </div>
+        {recentRuns.length > 0 ? (
+          <div className="pw-mines-history-list">
+            {recentRuns.map((run) => (
+              <article className="pw-mines-history-item" key={run.id}>
+                <div>
+                  <strong>{String(run.summary["mineCount"] ?? "—")} mines · {String(run.summary["pickCount"] ?? "—")} cases</strong>
+                  <span>{formatDateTimeInZone(run.computedAt, timeZone)}</span>
+                </div>
+                <div>
+                  <strong>{typeof run.summary["safeProbability"] === "number" ? (run.summary["safeProbability"] * 100).toFixed(2).replace(".", ",") + " %" : "—"}</strong>
+                  <span>Probabilité théorique</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="pw-mines-reference-note">Aucune analyse enregistrée pour le moment. Votre prochain résultat apparaîtra ici.</p>
         )}
       </section>
     </main>
