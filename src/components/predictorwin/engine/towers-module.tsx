@@ -6,6 +6,7 @@ import { TOWER_PRESETS, towersLadder, type LadderStep } from "@/lib/engine/ladde
 import { assessNonCrashTemporal, waitForAnalysisDuration, type TemporalAssessment } from "@/lib/engine/timing";
 import { useGameData } from "@/hooks/use-game-data";
 import {
+  DataLoadStatus,
   AnalysisPipeline,
   GameIdentityStrip,
   TemporalResultCard,
@@ -123,6 +124,7 @@ export function TowersModule({ game }: { game: GameDef }) {
   return (
     <main className="engine-page pw-v4-page pw-analysis-page pw-accent-towers">
       <GameIdentityStrip game={game} dataCount={levels} sourceLabel="Étages" />
+      <DataLoadStatus loading={data.loading} error={data.error} onRetry={data.retry} />
 
       <section className="pw-v4-panel">
         <div className="pw-v4-panel-head">
