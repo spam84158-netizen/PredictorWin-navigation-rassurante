@@ -52,9 +52,6 @@ function Inscription() {
       window.setTimeout(() => setCopied((c) => (c === code ? "" : c)), 2600);
     } else toast.error("Copie indisponible. Maintenez le doigt sur le code pour le copier.");
   }
-  if (loading || (user && onboarding.isPending)) {
-    return <Layout><main className="content-page access-gate"><div className="access-gate-card" role="status"><span className="access-gate-icon"><Clock3 /></span><h1>Chargement de votre espace</h1><p>Nous préparons votre parcours.</p></div></main></Layout>;
-  }
   const latestProof = onboarding.data?.proofs?.[0];
   if (user && latestProof?.status === "pending") {
     return <Layout><main className="content-page"><section className="panel proof-status-page" aria-live="polite">
