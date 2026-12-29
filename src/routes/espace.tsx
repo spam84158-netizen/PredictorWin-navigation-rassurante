@@ -77,7 +77,7 @@ function Espace() {
               <Link className="primary-button" to="/admin">Ouvrir les demandes à vérifier <ArrowUpRight size={17}/></Link>
             </section>
             <div className="hub-shortcuts">
-              <Link to="/analyses" className="hub-shortcut"><Activity size={20}/><strong>Tableau de bord</strong><small>Analyses et statistiques</small></Link>
+              <Link to="/analyses" className="hub-shortcut"><Activity size={20}/><strong>Analyse</strong><small>Ouvrir les huit moteurs</small></Link>
               <Link to="/inscription" className="hub-shortcut"><Ticket size={20}/><strong>Liens et codes promo</strong><small>Parcours partenaire</small></Link>
               <Link to="/guide" className="hub-shortcut"><BookOpen size={20}/><strong>Guide vidéo</strong><small>Vidéo et étapes</small></Link>
             </div>
@@ -119,8 +119,8 @@ function Espace() {
             <div className="hub-shortcuts">
               <Link to="/analyses" className="hub-shortcut">
                 <Activity size={20} />
-                <strong>Tableau de bord</strong>
-                <small>Toutes vos analyses, jeu par jeu</small>
+                <strong>Analyse</strong>
+                <small>Ouvrir les huit moteurs</small>
               </Link>
               <Link to="/inscription" className="hub-shortcut">
                 <Ticket size={20} />
