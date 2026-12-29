@@ -97,7 +97,10 @@ export const deleteRound = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.number().int().positive() }))
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId, undefined, String((context.claims as Record<string, unknown>)["email"] ?? ""));
+    const { data: existing, error: lookupError } = await context.supabase.from("game_rounds").select("game").eq("id", data.id).maybeSingle();
+    if (lookupError) throw new Error("Le tour ne peut pas être vérifié.");
+    if (!existing) throw new Error("Ce tour n’existe plus.");
+    await assertApprovedAccess(context.supabase, context.userId, existing.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("game_rounds").delete().eq("id", data.id);
     if (error) throw new Error("Le tour n'a pas été supprimé.");
     return { deleted: true };
@@ -150,7 +153,7 @@ export const saveRun = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId, undefined, String((context.claims as Record<string, unknown>)["email"] ?? ""));
+    await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("analysis_runs").insert({
       user_id: context.userId,
       game: data.game,
@@ -165,7 +168,7 @@ export const saveRun = createServerFn({ method: "POST" })
 export const clearRuns = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, undefined, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("analysis_runs").delete().eq("user_id", context.userId);
     if (error) throw new Error("L'historique n'a pas été vidé.");
     return { cleared: true };
