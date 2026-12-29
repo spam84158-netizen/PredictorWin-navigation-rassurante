@@ -14,8 +14,7 @@ vi.mock("@/hooks/use-game-data", () => ({
 }));
 
 describe("Mines interactive 5x5 selector", () => {
-  const game = getGame("mines");
-  if (!game) throw new Error("Mines game definition missing");
+  const game = getGame("mines")!;
 
   function mount() {
     return render(
@@ -30,7 +29,7 @@ describe("Mines interactive 5x5 selector", () => {
     const grid = screen.getByTestId("mines-selection-grid");
     const cells = within(grid).getAllByRole("button");
     expect(cells).toHaveLength(25);
-    expect(cells[0]).toHaveTextContent("1");
+    expect(cells[0]!).toHaveTextContent("1");
     expect(cells[24]).toHaveTextContent("25");
     expect(cells.every((cell) => cell.getAttribute("aria-pressed") === "false")).toBe(true);
   });
@@ -39,13 +38,13 @@ describe("Mines interactive 5x5 selector", () => {
     mount();
     const grid = screen.getByTestId("mines-selection-grid");
     const cells = within(grid).getAllByRole("button");
-    fireEvent.click(cells[4]);
-    expect(cells[4]).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(cells[4]!);
+    expect(cells[4]!).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("1 / 1 sélectionnée(s)")).toBeInTheDocument();
-    expect(cells[0]).toBeDisabled();
+    expect(cells[0]!).toBeDisabled();
     fireEvent.click(cells[4]);
     expect(cells[4]).toHaveAttribute("aria-pressed", "false");
-    expect(cells[0]).toBeEnabled();
+    expect(cells[0]!).toBeEnabled();
   });
 
   it("shows the separate result grid after the required selection", async () => {
