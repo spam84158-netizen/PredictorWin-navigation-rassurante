@@ -126,7 +126,7 @@ export function GridModule({ game }: { game: GameDef }) {
             {isMines ? (
               <div className="field field-range">
                 <label htmlFor="mines">Mines sur la grille : {mines}</label>
-                <input id="mines" type="range" min={1} max={24} value={mines} onChange={(e) => setMines(Number(e.target.value))} />
+                <input id="mines" type="range" min={1} max={7} step={2} value={mines} onChange={(e) => setMines(Number(e.target.value))} />
               </div>
             ) : (
               <>
