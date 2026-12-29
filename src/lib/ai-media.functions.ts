@@ -7,7 +7,7 @@ const allowedTypes = ["image/jpeg","image/png","image/webp","video/mp4","video/w
 const adminEmails = ["spam84158@gmail.com","mael91420@gmail.com","halowedyuiiirei@gmail.com"];
 
 function assertAdmin(claims: Record<string, unknown>) {
-  const email = String(claims.email ?? "").trim().toLowerCase();
+  const email = String(claims['email'] ?? "").trim().toLowerCase();
   if (!adminEmails.includes(email)) throw new Error("Accès administrateur refusé.");
 }
 
