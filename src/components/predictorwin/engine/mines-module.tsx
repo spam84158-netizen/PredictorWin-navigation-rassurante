@@ -5,13 +5,7 @@ import { waitForAnalysisDuration } from "@/lib/engine/timing";
 import { minesCellProbability } from "@/lib/engine/ladder";
 import { AnalysisPipeline, GameIdentityStrip, type PipelineStage } from "./analysis-shell";
 
-const GRID_SIDE = 5;
-const GRID_SIZE = GRID_SIDE * GRID_SIDE;
-const ROWS = ["A", "B", "C", "D", "E"];
-
-function coordinate(index: number): string {
-  return `${ROWS[Math.floor(index / GRID_SIDE)]}${(index % GRID_SIDE) + 1}`;
-}
+const GRID_SIZE = 25;
 
 function formatClock(value: number | null): string {
   if (value === null) return "—";
@@ -90,13 +84,16 @@ export function MinesModule({ game }: { game: GameDef }) {
               <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{new Date(completedAt).getSeconds().toString().padStart(2, "0")}</strong></div>
             </div>
 
-            <div className="pw-mines-grid" role="group" aria-label="Grille Mines 5 par 5, probabilité identique pour chaque case">
-              {Array.from({ length: GRID_SIZE }, (_, index) => (
-                <div key={index} className="pw-mines-cell is-muted" aria-label={`Case ${coordinate(index)}`}>
-                  <span>{coordinate(index)}</span>
-                </div>
-              ))}
-            </div>
+            <figure className="pw-mines-board-reference">
+              <img
+                src="/media/mines.png"
+                alt="Grille Mines d’origine : cinq colonnes et cinq rangées de cases bleues sur un plateau sombre."
+                width={499}
+                height={499}
+                loading="eager"
+              />
+              <figcaption>Plateau visuel du jeu — aucune case n’est signalée comme sûre sans donnée vérifiable du fournisseur.</figcaption>
+            </figure>
 
             <div className="pw-mines-instructions">
               <strong><Clock3 size={15} /> Résultat du calcul</strong>
