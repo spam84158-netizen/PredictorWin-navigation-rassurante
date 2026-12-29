@@ -126,7 +126,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         pickCount: cells.length,
         selectedCells: cells.map((cell) => cell + 1).join(","),
         safeProbability: probability,
-        proposedCells: proposedCells.map((cell) => cell + 1),
+        proposedCells: proposedCells.map((cell) => cell + 1).join(","),
         simulationSeed,
         simulation: true,
         method: "deterministic_simulated_board_uniform_without_replacement",
