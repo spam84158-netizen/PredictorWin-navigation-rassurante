@@ -230,9 +230,9 @@ export function JournalPanel({
           game={game}
           analysisId={output.analysisId}
           temporal={output.temporal}
-          resultHeadline={`Retour ${num(output.report.meanReturn * 100, 1)} %`}
-          resultDetail={`${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %)`}
-          multiplierValue={`${num(output.report.best)}×`}
+          resultHeadline={output.report.n > 0 ? `Retour mesuré ${num(output.report.meanReturn * 100, 1)} %` : "Données insuffisantes"}
+          resultDetail={output.report.n > 0 ? `${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %) · ${game.rtpNote}` : "Aucun tour réel enregistré. Ajoutez des résultats vérifiés pour calculer les statistiques ; aucun taux n’est inventé."}
+          multiplierValue={output.report.n > 0 ? `${num(output.report.best)}×` : "—"}
           multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
           processingMs={output.processingMs}
           onRelaunch={() => void runAnalysis()}
