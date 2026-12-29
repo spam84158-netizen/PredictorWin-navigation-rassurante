@@ -3,6 +3,7 @@ import {
   Plane,
 } from "lucide-react";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
   analyzeCrash,
@@ -14,6 +15,7 @@ import {
 import type { GameDef } from "@/lib/engine/games";
 import { assessCrashTemporal, waitForAnalysisDuration, type TemporalAssessment } from "@/lib/engine/timing";
 import { useGameData } from "@/hooks/use-game-data";
+import { analyzeCrashWithPython } from "@/lib/python-engine.functions";
 import {
   GameIdentityStrip,
   DataLoadStatus,
@@ -33,11 +35,13 @@ interface CrashAnalysisOutput {
   cotes: AutoCotes;
   analysisId: string;
   completedAt: number;
+  pythonStatus: "insufficient-data" | "concordant" | "different" | "unavailable";
 }
 
 export function CrashModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
   const profile = gameProfile(game.id);
+  const runPython = useServerFn(analyzeCrashWithPython);
 
   // Aucune saisie : le moteur choisit les cotes depuis l'historique.
   const roundSeconds = game.defaultRoundSeconds;
@@ -74,6 +78,33 @@ export function CrashModule({ game }: { game: GameDef }) {
       now: launchedAt,
     });
 
+    let pythonStatus: CrashAnalysisOutput["pythonStatus"] = "insufficient-data";
+    if (fresh.n >= MIN_RELIABLE_ROUNDS) {
+      try {
+        const python = await runPython({
+          data: {
+            game: game.id as "aviator" | "lucky-jet" | "jetx" | "spaceman",
+            rtp: game.rtp ?? 0.97,
+            target: cotes.target,
+            safety: cotes.safety,
+            roundSeconds,
+            rounds: activeRounds,
+          },
+        });
+        if (!python.available) {
+          pythonStatus = "unavailable";
+        } else {
+          pythonStatus =
+            python.result.n === fresh.n &&
+            Math.abs((python.result.target?.x ?? Number.NaN) - cotes.target) < 0.001
+              ? "concordant"
+              : "different";
+        }
+      } catch {
+        pythonStatus = "unavailable";
+      }
+    }
+
     setStage("timing");
     const assessedTemporal = assessCrashTemporal(
       game,
@@ -89,7 +120,7 @@ export function CrashModule({ game }: { game: GameDef }) {
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(fresh.processingMs, t1 - t0);
 
-    setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt });
+    setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt, pythonStatus });
     setStage("done");
 
     void data
@@ -109,6 +140,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           chanceCible: fresh.n >= MIN_RELIABLE_ROUNDS ? Math.round(fresh.target.estimate * 1000) / 10 : null,
           fiabilite: fresh.n >= MIN_RELIABLE_ROUNDS ? fresh.confidence.score : null,
           cadenceMesuree: fresh.n >= MIN_RELIABLE_ROUNDS && fresh.window.cadenceMeasured,
+          pythonEngine: pythonStatus,
         },
         false,
       )
@@ -142,7 +174,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           analysisId={output.analysisId}
           temporal={output.temporal}
           resultHeadline={output.report.n >= MIN_RELIABLE_ROUNDS ? `Analyse terminée · ${game.name}` : "Données insuffisantes"}
-          resultDetail={output.report.n < MIN_RELIABLE_ROUNDS ? `${output.report.n} tour(s) réel(s) disponible(s). Il en faut au moins ${MIN_RELIABLE_ROUNDS} pour afficher une estimation interprétable. Aucun résultat simulé ne sera substitué.` : `${output.report.n} tours réels analysés. ${game.rtpNote}.`}
+          resultDetail={output.report.n < MIN_RELIABLE_ROUNDS ? `${output.report.n} tour(s) réel(s) disponible(s). Il en faut au moins ${MIN_RELIABLE_ROUNDS} pour afficher une estimation interprétable. Aucun résultat simulé ne sera substitué.` : `${output.report.n} tours réels analysés. ${game.rtpNote}. Contrôle Python : ${output.pythonStatus === "concordant" ? "concordant" : output.pythonStatus === "different" ? "écart à examiner" : "indisponible"}.`}
           multiplierValue={output.report.n >= MIN_RELIABLE_ROUNDS ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
           processingMs={output.processingMs}
