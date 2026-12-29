@@ -46,6 +46,16 @@ function Formation() {
             la vidéo et quand passer à la suite.
           </p>
         </div>
+        <section className="panel training-account-steps" style={{ marginBottom: 24 }}>
+          <h2>Avant d’ouvrir 1win</h2>
+          <ol>
+            <li>Ouvrez 1win sur votre appareil.</li>
+            <li>Déconnectez uniquement les sessions 1win déjà ouvertes sur cet appareil.</li>
+            <li>Revenez à la page Partenaires pour ouvrir le lien et appliquer le code indiqué.</li>
+          </ol>
+          <p className="training-important">Ne partagez jamais votre mot de passe 1win. Si vous avez déjà un compte, suivez les conditions du partenaire.</p>
+          <Link className="text-link" to="/inscription">Ouvrir les liens et codes <ArrowUpRight size={15} /></Link>
+        </section>
         <div className="video-layout">
           <div>
             <div className="video-screen">
