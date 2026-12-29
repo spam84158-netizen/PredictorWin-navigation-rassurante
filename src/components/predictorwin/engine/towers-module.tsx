@@ -315,6 +315,7 @@ export function TowersModule({ game }: { game: GameDef }) {
           analysisId={result.analysisId}
           temporal={result.temporal}
           resultHeadline={`Objectif étage E${result.main.step}`}
+          resultDetail={`Survie théorique : ${pct(result.main.survival)} · ${game.rtpNote}. Les colonnes ne sont pas prédictibles sans résultat secret vérifié.`}
           multiplierValue={`${fmt(result.main.payoutMultiplier)}×`}
           multiplierLabel="Multiplicateur objectif"
           processingMs={result.processingMs}
