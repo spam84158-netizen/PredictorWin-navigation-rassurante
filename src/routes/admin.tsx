@@ -36,6 +36,9 @@ function AdminPage() {
   const noticeMutation = useMutation({ mutationFn: async () => {
     let imageUrl = noticeImage.trim();
     if (noticeFile) {
+      const allowed = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"];
+      if (!allowed.includes(noticeFile.type)) throw new Error("Format de fichier non pris en charge.");
+      if (noticeFile.size > 50 * 1024 * 1024) throw new Error("Le fichier dépasse 50 Mo.");
       const ext = noticeFile.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "").toLowerCase() || (noticeFile.type.startsWith("video/") ? "mp4" : "jpg");
       const path = `notifications/${crypto.randomUUID()}.${ext}`;
       const { error } = await getSupabase().storage.from("predictorwin-admin-media").upload(path, noticeFile, { upsert: false, contentType: noticeFile.type });
@@ -92,7 +95,7 @@ function AdminPage() {
         {noticeFile && <p>{noticeFile.name} · {(noticeFile.size / 1024 / 1024).toFixed(2)} Mo</p>}
         <label>Ou lien HTTPS (facultatif)<input type="url" value={noticeImage} onChange={(event) => setNoticeImage(event.target.value)} placeholder="https://…/image.jpg" /></label>
         {noticeImage.startsWith("https://") && <img className="admin-notice-image-preview" src={noticeImage} alt="Aperçu de l’image de notification" />}
-        <button className="primary-button" type="submit" disabled={noticeMutation.isPending || (!noticeFile && !noticeImage.trim())}>{noticeMutation.isPending ? "Publication…" : "Publier la notification"}</button>
+        <button className="primary-button" type="submit" disabled={noticeMutation.isPending}>{noticeMutation.isPending ? "Publication…" : "Publier la notification"}</button>
       </form>
     </section>}
     {activeTab === "members" && <section className="panel admin-tools-section">
