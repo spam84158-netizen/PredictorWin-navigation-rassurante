@@ -172,10 +172,10 @@ export function CrashModule({ game }: { game: GameDef }) {
           game={game}
           analysisId={output.analysisId}
           temporal={output.temporal}
-          resultHeadline={output.report.n >= MIN_RELIABLE_ROUNDS ? `Analyse terminée · ${game.name}` : "Données insuffisantes"}
-          resultDetail={output.report.n < MIN_RELIABLE_ROUNDS ? `${output.report.n} tour(s) réel(s) disponible(s). Il en faut au moins ${MIN_RELIABLE_ROUNDS} pour afficher une estimation interprétable. Aucun résultat simulé ne sera substitué.` : `${output.report.n} tours réels analysés. ${game.rtpNote}. Contrôle Python : ${output.pythonStatus === "concordant" ? "concordant" : output.pythonStatus === "different" ? "écart à examiner" : "indisponible"}.`}
-          multiplierValue={output.report.n >= MIN_RELIABLE_ROUNDS ? `${fmt(output.cotes.target)}×` : "—"}
-          multiplierLabel="Multiplicateur cible"
+          resultHeadline={output.report.n >= MIN_RELIABLE_ROUNDS ? `Analyse terminée · ${game.name}` : "Repère statistique provisoire"}
+          resultDetail={output.report.n < MIN_RELIABLE_ROUNDS ? `${output.report.n} tour(s) réel(s) disponible(s) sur ${MIN_RELIABLE_ROUNDS} requis. Le multiplicateur affiché est uniquement un repère théorique basé sur le RTP, pas une prédiction validée. Ajoutez des tours réels horodatés pour débloquer l’analyse temporelle. Aucun historique fictif n’est créé.` : `${output.report.n} tours réels analysés. ${game.rtpNote}. Contrôle Python : ${output.pythonStatus === "concordant" ? "concordant" : output.pythonStatus === "different" ? "écart à examiner" : "indisponible"}.`}
+          multiplierValue={`${fmt(output.cotes.target)}×`}
+          multiplierLabel={output.report.n >= MIN_RELIABLE_ROUNDS ? "Multiplicateur cible estimé" : "Repère RTP · non validé"}
           processingMs={output.processingMs}
           completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
