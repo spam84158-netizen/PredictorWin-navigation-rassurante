@@ -5,7 +5,6 @@ import {
   BookOpen,
   Check,
   Clock3,
-  Info,
   Play,
   ShieldCheck,
   Ticket,
@@ -42,8 +41,8 @@ function Formation() {
             avant de commencer.
           </h1>
           <p>
-            Un espace pour comprendre chaque étape, sans se presser. Vous choisissez quand regarder
-            la vidéo et quand passer à la suite.
+            Regardez le guide, puis suivez les étapes dans l’ordre. Les consignes de connexion au
+            partenaire et l’envoi de votre preuve sont regroupés sur cette page.
           </p>
         </div>
         <div className="video-layout">
@@ -137,35 +136,19 @@ function Formation() {
           <section className="panel training-account-steps">
             <h2>Avant d’utiliser votre lien partenaire</h2>
             <ol>
-              <li>Ouvrez votre application ou votre site 1win.</li>
-              <li>Déconnectez-vous de tout compte 1win déjà ouvert sur cet appareil.</li>
-              <li>Revenez sur PredictorWin et ouvrez la page des liens et codes promotionnels.</li>
-              <li>Utilisez le lien partenaire affiché, puis suivez les instructions de création de compte.</li>
-              <li>Appliquez le code promotionnel indiqué et vérifiez ses conditions avant de continuer.</li>
+              <li>Ouvrez 1win et déconnectez uniquement une session 1win déjà ouverte sur cet appareil.</li>
+              <li>Revenez dans PredictorWin, ouvrez « Espace partenaire », puis choisissez le lien officiel.</li>
+              <li>Pendant l’inscription, copiez le code promotionnel affiché dans PredictorWin.</li>
+              <li>Suivez les étapes demandées par le partenaire et consultez ses conditions avant tout dépôt.</li>
+              <li>Préparez une photo ou une vidéo montrant le formulaire avec le code, l’étape de recharge si elle est demandée, puis votre profil et votre identifiant partenaire.</li>
+              <li>Masquez les mots de passe, numéros de paiement et toute autre information confidentielle avant l’envoi.</li>
             </ol>
-            <p className="training-important">Attention : cette déconnexion concerne uniquement votre compte 1win. Ne partagez jamais votre mot de passe.</p>
+            <p className="training-important">La déconnexion concerne uniquement une session partenaire déjà ouverte sur cet appareil. Ne transmettez jamais vos identifiants ni vos informations de paiement.</p>
             <Link className="text-link" to="/inscription">
               Préparer mon inscription <ArrowUpRight size={15} />
             </Link>
           </section>
-          <section className="panel">
-            <h2>Quelques réponses utiles.</h2>
-            <details className="faq-item">
-              <summary>La vidéo est-elle obligatoire ?</summary>
-              <p>Non. Le guide est facultatif et ne bloque pas votre accès aux jeux.</p>
-            </details>
-            <details className="faq-item">
-              <summary>Mes deux comptes sont-ils les mêmes ?</summary>
-              <p>Non. Votre compte PredictorWin et votre compte 1win sont distincts.</p>
-            </details>
-            <details className="faq-item">
-              <summary>Les résultats sont-ils garantis ?</summary>
-              <p>
-                Non. Ces jeux impliquent de l’aléatoire et des risques de pertes. Les résultats
-                passés ne garantissent jamais les résultats futurs.
-              </p>
-            </details>
-          </section>
+
         </div>
       </main>
     </Layout>
