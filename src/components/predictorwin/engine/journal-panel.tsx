@@ -1,13 +1,4 @@
-import {
-  Activity,
-  BarChart3,
-  BookOpenCheck,
-  Flame,
-  Play,
-  ShieldAlert,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { BookOpenCheck, Play } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { analyzeJournal, type JournalReport } from "@/lib/engine/journal";
@@ -24,7 +15,7 @@ import {
   TemporalResultCard,
   type PipelineStage,
 } from "./analysis-shell";
-import { Card, Metric, RoundsPanel } from "./parts";
+import { Card, RoundsPanel } from "./parts";
 
 const num = (value: number, digits = 2) =>
   Number.isFinite(value) ? value.toFixed(digits).replace(".", ",") : "—";
@@ -119,24 +110,6 @@ export function JournalPanel({
         () => toast.error("Analyse calculée, mais elle n’a pas pu être enregistrée."),
       );
   };
-
-  // Mini courbe SVG cumulative du journal (sans librairie externe)
-  const sparkPath = useMemo(() => {
-    if (!output || output.report.cumulative.length < 2) return null;
-    const pts = output.report.cumulative;
-    const min = Math.min(0, ...pts);
-    const max = Math.max(0.1, ...pts);
-    const span = max - min || 1;
-    const w = 320;
-    const h = 64;
-    return pts
-      .map((val, i) => {
-        const x = (i / (pts.length - 1)) * w;
-        const y = h - ((val - min) / span) * (h - 8) - 4;
-        return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(" ");
-  }, [output]);
 
   const quickPresets = isSlots
     ? [
