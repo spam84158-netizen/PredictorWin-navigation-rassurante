@@ -25,7 +25,7 @@ function Espace() {
   const admin = isPredictorWinAdmin(user?.email);
   const runsFn = useServerFn(listRuns);
   const accessFn = useServerFn(getGameAccess);
-  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn(), enabled: !!user, refetchInterval: 20000 });
+  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn({ data: { game: "lucky-jet" } }), enabled: !!user && !admin, refetchInterval: 20000 });
   const previousAccess = useRef<string | undefined>(undefined);
   useEffect(() => {
     const status = access.data?.status;
@@ -34,7 +34,7 @@ function Espace() {
     }
     if (status) previousAccess.current = status;
   }, [access.data?.status]);
-  const runs = useQuery({ queryKey: ["runs", "all", user?.id], queryFn: () => runsFn({ data: {} }), enabled: !!user && access.data?.status === "approved" });
+  const runs = useQuery({ queryKey: ["runs", "all", user?.id], queryFn: () => runsFn({ data: {} }), enabled: !!user && (admin || access.data?.status === "approved") });
   return (
     <Layout>
       <main className="content-page">
