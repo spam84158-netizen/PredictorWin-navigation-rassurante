@@ -171,7 +171,7 @@ export function CrashModule({ game }: { game: GameDef }) {
         <TemporalResultCard
           game={game}
           temporal={output.temporal}
-          resultHeadline={`Cote ${fmt(output.cotes.target)}×`}
+          resultHeadline={`Analyse temporelle · ${game.name}`}
           multiplierValue={`${fmt(output.cotes.target)}×`}
           multiplierLabel="Multiplicateur cible"
           dataUsed={`${output.report.n} tours analysés`}
