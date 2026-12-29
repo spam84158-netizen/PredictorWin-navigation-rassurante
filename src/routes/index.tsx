@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { useState } from "react";
 import { Brand } from "@/components/predictorwin/brand";
 import { ThemeToggle } from "@/components/predictorwin/theme-toggle";
 import { GameReel } from "@/components/predictorwin/game-cards";
@@ -13,9 +12,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const [paused, setPaused] = useState(false);
   return (
-    <div className={`welcome-page ${paused ? "motion-paused" : ""}`}>
+    <div className="welcome-page">
       <div className="welcome-light" aria-hidden="true" />
       <header className="welcome-header">
         <Brand />
@@ -32,9 +30,9 @@ function Home() {
           </div>
           <p>Votre parcours commence ici.<br />Découvrez, analysez, prenez du recul.</p>
         </section>
-        <PlatformRibbon paused={paused} />
+        <PlatformRibbon />
         <section className="welcome-games" aria-label="Découvrez les jeux">
-          <GameReel paused={paused} onPausedChange={setPaused} />
+          <GameReel />
         </section>
         <section className="welcome-continue" aria-label="Entrer dans PredictorWin">
           <p>Une nouvelle perspective vous attend.</p>
