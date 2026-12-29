@@ -50,7 +50,7 @@ describe("Mines interactive 5x5 selector", () => {
   it("shows the separate result grid after the required selection", async () => {
     mount();
     const selection = screen.getByTestId("mines-selection-grid");
-    fireEvent.click(within(selection).getAllByRole("button")[12]);
+    fireEvent.click(within(selection).getAllByRole("button")[12]!);
     fireEvent.click(screen.getByRole("button", { name: /calculer la probabilité/i }));
     const result = await screen.findByTestId("mines-result-grid");
     expect(within(result).getAllByText(/\d+/)).toHaveLength(25);
