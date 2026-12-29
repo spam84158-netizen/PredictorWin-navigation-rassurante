@@ -106,7 +106,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           </button>}
         </div>
       </header>
-      {user && notifications.data?.notifications?.length ? <section className="member-notifications" aria-label="Notifications PredictorWin">{notifications.data.notifications.map((item) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString("fr-FR")}</small></div></article>)}</section> : null}
+      {user && notifications.data?.notifications?.length ? <section className="member-notifications" aria-label="Notifications PredictorWin">{notifications.data.notifications.map((item: { id: string; image_url: string | null; title: string; body: string; created_at: string }) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString("fr-FR")}</small></div></article>)}</section> : null}
       <div className="page-enter">{children}</div>
       <footer className="site-footer">
         <div><Brand /><p>Comprendre. Mesurer. Garder le contrôle.</p></div>
