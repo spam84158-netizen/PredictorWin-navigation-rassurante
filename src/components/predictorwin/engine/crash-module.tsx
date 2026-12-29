@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import {
   analyzeCrash,
   autoCotes,
-  simulateCrash,
   MIN_RELIABLE_ROUNDS,
   type AutoCotes,
   type CrashReport,
@@ -31,7 +30,6 @@ interface CrashAnalysisOutput {
   report: CrashReport;
   temporal: TemporalAssessment;
   processingMs: number;
-  simulation: boolean;
   cotes: AutoCotes;
   analysisId: string;
   completedAt: number;
@@ -46,19 +44,11 @@ export function CrashModule({ game }: { game: GameDef }) {
   const split = 0.5;
   const [stage, setStage] = useState<PipelineStage>("idle");
   const [output, setOutput] = useState<CrashAnalysisOutput | null>(null);
-  // Use observed rounds only when the sample is large enough; otherwise always provide
-  // a clearly labelled model simulation instead of an empty result.
-  const simulation = data.loading || data.rounds.length < MIN_RELIABLE_ROUNDS;
-
-  const simulatedRounds = useMemo(
-    () => simulation ? simulateCrash(120, game.rtp ?? 0.97, 20261229, Date.now(), roundSeconds) : [],
-    [simulation, game.rtp, roundSeconds],
-  );
+  // Les analyses de production utilisent exclusivement les tours réellement importés.
+  // Aucun historique synthétique ou résultat simulé ne remplace les données absentes.
   const rounds = useMemo(
-    () => simulation
-      ? simulatedRounds
-      : data.rounds.map((round) => ({ value: round.value, at: round.at })),
-    [simulation, simulatedRounds, data.rounds],
+    () => data.rounds.map((round) => ({ value: round.value, at: round.at })),
+    [data.rounds],
   );
 
   const liveCotes = useMemo(
@@ -79,9 +69,7 @@ export function CrashModule({ game }: { game: GameDef }) {
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
 
     setStage("history");
-    const activeRounds = simulation
-      ? simulateCrash(120, game.rtp ?? 0.97, 20261229, launchedAt, roundSeconds)
-      : data.rounds.map((round) => ({ value: round.value, at: round.at }));
+    const activeRounds = data.rounds.map((round) => ({ value: round.value, at: round.at }));
 
     setStage("compute");
     await new Promise((r) => window.setTimeout(r, 60));
@@ -104,7 +92,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       launchedAt,
       fresh.window,
       fresh.n,
-      simulation,
+      false,
     );
     const temporal = assessedTemporal;
 
@@ -113,7 +101,7 @@ export function CrashModule({ game }: { game: GameDef }) {
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(fresh.processingMs, t1 - t0);
 
-    setOutput({ report: fresh, temporal, processingMs, simulation, cotes, analysisId, completedAt });
+    setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt });
     setStage("done");
 
     void data
@@ -127,13 +115,11 @@ export function CrashModule({ game }: { game: GameDef }) {
           chanceCible: Math.round(fresh.target.estimate * 1000) / 10,
           fiabilite: fresh.confidence.score,
           cadenceMesuree: fresh.window.cadenceMeasured,
-          simulation,
         },
         false,
       )
       .then(
-        () =>
-          toast.success(simulation ? "Simulation calculée et enregistrée dans votre historique" : "Analyse enregistrée"),
+        () => toast.success("Analyse enregistrée"),
         () => toast.error("Analyse terminée, mais elle n’a pas pu être enregistrée."),
       );
   };
@@ -159,12 +145,11 @@ export function CrashModule({ game }: { game: GameDef }) {
       {output && (
         <TemporalResultCard
           game={game}
-          simulation={output.simulation}
           analysisId={output.analysisId}
           temporal={output.temporal}
-          resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
-          resultDetail={output.report.n === 0 && !output.simulation ? `Aucun tour réel disponible. Modèle de référence utilisé : ${fmt((game.rtp ?? 0.97) * 100, 1)} %. ${game.rtpNote}.` : `${output.report.n} tours analysés. ${game.rtpNote}.`}
-          multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
+          resultHeadline={output.report.n >= MIN_RELIABLE_ROUNDS ? `Analyse terminée · ${game.name}` : "Données insuffisantes"}
+          resultDetail={output.report.n < MIN_RELIABLE_ROUNDS ? `${output.report.n} tour(s) réel(s) disponible(s). Il en faut au moins ${MIN_RELIABLE_ROUNDS} pour afficher une estimation interprétable. Aucun résultat simulé ne sera substitué.` : `${output.report.n} tours réels analysés. ${game.rtpNote}.`}
+          multiplierValue={output.report.n >= MIN_RELIABLE_ROUNDS ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
           processingMs={output.processingMs}
           completedAt={output.completedAt}
