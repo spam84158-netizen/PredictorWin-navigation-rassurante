@@ -69,11 +69,24 @@ export function useGameData(game: GameId) {
   }, [persisted, clearM, game]);
   const recordRun = useCallback(
     async (sampleSize: number, summary: RunSummary, keepLocal: boolean) => {
-      if (persisted && !keepLocal) await saveM.mutateAsync({ data: { game, sampleSize, summary } });
-      else
+      if (persisted && !keepLocal) {
+        try {
+          await saveM.mutateAsync({ data: { game, sampleSize, summary } });
+        } catch (error) {
+          setLocalRuns((prev) => {
+            if (prev.some((run) => run.summary["analysisId"] === summary["analysisId"])) return prev;
+            return [
+              { id: --counter.current, game, computedAt: Date.now(), sampleSize, engineVersion: ENGINE_VERSION, summary },
+              ...prev,
+            ].slice(0, 30);
+          });
+          throw error;
+        }
+      } else {
         setLocalRuns((prev) =>
           [{ id: --counter.current, game, computedAt: Date.now(), sampleSize, engineVersion: ENGINE_VERSION, summary }, ...prev].slice(0, 30),
         );
+      }
     },
     [persisted, saveM, game],
   );
