@@ -54,23 +54,23 @@ Sources : [Pragmatic Play — Spaceman](https://www.pragmaticplay.com/en/games/s
 - Modèle admissible : calcul combinatoire exact, puis évaluation d'un éventuel biais seulement avec des dispositions complètes, post-manche, vérifiées cryptographiquement et collectées indépendamment.
 - Non démontré : case sûre prédictible, faille du RNG ou classement spatial fiable à partir de captures ordinaires.
 
-Sources : [1win — Mines Classic](https://1win.com/casino/play/v_1winGames%3AMines); [1win — Mines+](https://1win.io/casino/play/v_pragmatic%3Amines).
+Sources : [1win — catalogue 1win Games, Mines Classic 5×5 et choix 1/3/5/7](https://1win.com/ja/casino/play/v_1winGames%3ASpeednCash); [1win — Mines+](https://1win.io/casino/play/v_pragmatic%3Amines).
 
 ### 6. Towers — version fournisseur à identifier
 
-- « Towers » désigne plusieurs jeux et tables selon l'opérateur. Les sources publiques consultées décrivent des tours à plusieurs étages, mais ne suffisent pas à établir que la version de PredictorWin utilise le même nombre de colonnes, de cases sûres, de niveaux ou le même fournisseur.
+- La fiche publique 1win consultée décrit bien « Towers » comme une montée par étages avec une case à choisir sur chaque niveau. Elle ne précise toutefois pas le nombre exact de colonnes, de cases sûres, de niveaux, ni le RTP de la configuration du compte. Il ne faut pas confondre ce jeu avec « Tower Rush » de Galaxsys, qui est un produit distinct.
 - Modèle admissible après identification : si chaque étage a c cases dont s sûres, indépendamment et uniformément, la survie jusqu'à n étages vaut `(s/c)^n`. Pour des paramètres variables, multiplier les probabilités conditionnelles étage par étage.
 - Décision : aucun RTP ou preset ne doit être présenté comme officiel tant que l'écran de règles du fournisseur utilisé dans le compte 1win n'a pas été vérifié. Les presets actuels de PredictorWin sont des hypothèses de calcul, pas des données confirmées de la table.
 
-La page de catalogue 1win consultée identifie également un jeu distinct, Tower Rush de Galaxsys. Cela ne suffit pas à prouver qu'il s'agit du module « Towers » actuellement ciblé par PredictorWin. Source de contexte : [1win — jeux Crash et Tower Rush](https://1win.com/casino/fast-games/crash-games).
+Source : [1win — description de Towers comme jeu à étages](https://1win.com/uz/casino/play/v_1wingames%3Apenalty). Produit distinct : [1win — catalogue Crash et Tower Rush de Galaxsys](https://1win.com/casino/fast-games/crash-games).
 
 ### 7. Instant Double — 1win Games
 
-- Une analyse tierce récente décrit le jeu 1win comme un jeu de couleurs à trois secteurs, avec un multiplicateur par secteur, une fenêtre de mise, un résultat de couleur et la possibilité de miser sur deux secteurs sous certaines contraintes. Cette description est utile pour formuler des tests, mais ne remplace pas les règles intégrées à la version du compte.
+- Le catalogue officiel 1win décrit Instant Double comme un jeu de mises sur des secteurs colorés dans des manches partagées. Une analyse tierce décrit trois secteurs et des multiplicateurs par secteur ; ce détail doit être confirmé dans les règles intégrées à la version du compte avant de l'utiliser comme donnée de modèle.
 - Modèle admissible : fréquences par couleur, intervalles de confiance multinomiaux, comparaison aux probabilités implicites des cotes, retour net mesuré et contrôle des changements de règles. Il faut enregistrer la couleur réellement sortie, les cotes exactes, la mise par secteur et l'horodatage de chaque manche.
 - Non démontré : séquence cyclique, biais exploitable ou avantage prédictif de la couleur précédente.
 
-Source indépendante à confirmer par les règles en jeu : [TrueProb — revue 1win Instant Double](https://www.trueprob.com/reviews/1win/instant-double).
+Sources : [1win — description d'Instant Double comme secteurs colorés](https://1win.com/casino/play/v_1wingames%3Ablackjack); [TrueProb — revue indépendante à confirmer par les règles en jeu](https://www.trueprob.com/reviews/1win/instant-double).
 
 ### 8. Gates of Olympus — Pragmatic Play
 
