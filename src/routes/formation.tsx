@@ -5,7 +5,6 @@ import {
   BookOpen,
   Check,
   Clock3,
-  Play,
   ShieldCheck,
   Ticket,
 } from "lucide-react";
@@ -48,38 +47,23 @@ function Formation() {
         <div className="video-layout">
           <div>
             <div className="video-screen">
-              {welcomeVideo.url && !error ? (
-                <video
-                  controls
-                  preload="metadata"
-                  playsInline
-                  onLoadedMetadata={(e) => setDuration(formatDuration(e.currentTarget.duration))}
-                  onError={() => setError(true)}
-                  aria-label="Vidéo de bienvenue PredictorWin"
-                >
-                  <source src={welcomeVideo.url} type="video/mp4" />
-                </video>
-              ) : (
-                <>
-                  <div className="video-icon">
-                    <Play size={27} />
-                  </div>
-                  <h2>
-                    {error ? "La vidéo ne peut pas être lue." : "Votre guide vidéo arrive bientôt."}
-                  </h2>
-                  <p>
-                    {error
-                      ? "Le lecteur n’a pas pu charger le fichier. Ouvrez la vidéo directement pour vérifier sa lecture."
-                      : "La vidéo de bienvenue n’est pas disponible pour le moment. Vous pouvez consulter les étapes écrites ci-dessous."}
-                  </p>
-                  {error && <a className="secondary-button" href={welcomeVideo.url} target="_blank" rel="noopener noreferrer">Ouvrir la vidéo directement <ArrowUpRight size={15}/></a>}
-                  <span className="video-status">
-                    <Clock3 size={13} />
-                    {error ? "Fichier vidéo non chargé" : "Guide vidéo"}
-                  </span>
-                </>
-              )}
+              <video
+                src={welcomeVideo.url}
+                controls
+                preload="metadata"
+                playsInline
+                onLoadedMetadata={(e) => setDuration(formatDuration(e.currentTarget.duration))}
+                onCanPlay={() => setError(false)}
+                onError={() => setError(true)}
+                aria-label="Vidéo de bienvenue PredictorWin"
+              />
             </div>
+            {error && (
+              <div className="notice video-error" role="alert">
+                <Clock3 size={17} />
+                <p>Le fichier n’a pas pu être chargé dans le lecteur. <a href={welcomeVideo.url} target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a></p>
+              </div>
+            )}
             <div className="video-caption">
               <div>
                 <h2>{welcomeVideo.title}</h2>
