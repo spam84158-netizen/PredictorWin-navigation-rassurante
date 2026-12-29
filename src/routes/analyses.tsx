@@ -14,6 +14,8 @@ import { clearRuns, listRuns } from "@/lib/rounds.functions";
 import { getGameAccess } from "@/lib/onboarding.functions";
 import { isPredictorWinAdmin } from "@/lib/admin-access";
 import { pageHead } from "@/lib/predictorwin";
+import { useTimezone } from "@/components/predictorwin/timezone-provider";
+import { formatTimeInZone } from "@/lib/timezone";
 
 export const Route = createFileRoute("/analyses")({
   head: () =>
@@ -34,6 +36,11 @@ const methods = [
   { name: "Évaluation hors échantillon", detail: "Score de Brier calculé tour après tour, en n’utilisant que le passé, comparé au modèle de référence." },
   { name: "Mines et Towers", detail: "Probabilités exactes par tirage sans remise (Mines) ou par étage (Towers), sans approximation." },
 ];
+
+function LastAnalysisTime({ value }: { value: string | number | Date | null | undefined }) {
+  const { timeZone } = useTimezone();
+  return <span className="mono">{formatTimeInZone(value, timeZone)}</span>;
+}
 
 function Analyses() {
   const { user } = useAccount();
@@ -112,7 +119,7 @@ function Analyses() {
                     <Metric label="Analyses enregistrées">{list.length}</Metric>
                     <Metric label="Jeux analysés">{byGame.filter((b) => b.count > 0).length} / 8</Metric>
                     <Metric label="Dernière analyse">
-                      <span className="mono">{list[0] ? new Date(list[0].computedAt).toLocaleTimeString("fr-FR", { hour12: false }) : "—"}</span>
+                      <LastAnalysisTime value={list[0]?.computedAt} />
                     </Metric>
                   </div>
                   <RunsHistory runs={list} emptyText="Aucune analyse enregistrée. Ouvrez un module et lancez votre première analyse." />
