@@ -13,6 +13,7 @@ import { SocialCard } from "@/components/predictorwin/logos";
 import { listRuns } from "@/lib/rounds.functions";
 import { getGameAccess } from "@/lib/onboarding.functions";
 import { pageHead } from "@/lib/predictorwin";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 
 export const Route = createFileRoute("/espace")({
   head: () => pageHead("Mon espace", "Vos modules d’analyse, vos dernières analyses et votre parcours PredictorWin."),
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/espace")({
 
 function Espace() {
   const { user, loading } = useAccount();
+  const admin = isPredictorWinAdmin(user?.email);
   const runsFn = useServerFn(listRuns);
   const accessFn = useServerFn(getGameAccess);
   const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn(), enabled: !!user, refetchInterval: 20000 });
@@ -55,6 +57,33 @@ function Espace() {
               Explorer les modules sans compte <ArrowUpRight size={15} />
             </Link>
           </div>
+        ) : admin ? (
+          <>
+            <div className="hub-head">
+              <div className="hub-user">
+                {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{(user.name ?? user.email ?? "P").slice(0, 1).toUpperCase()}</span>}
+                <div>
+                  <span className="eyebrow"><span className="live-dot" /> ESPACE ADMINISTRATEUR</span>
+                  <h1>Bonjour{user.name ? ", " + user.name.split(" ")[0] : ""}.</h1>
+                  <p>{user.email ?? "Compte administrateur"}</p>
+                </div>
+              </div>
+              <AccountControls />
+            </div>
+            <section className="access-gate-card">
+              <span className="access-gate-icon"><ShieldCheck /></span>
+              <h2>Gestion de PredictorWin</h2>
+              <p>Accédez directement aux demandes des membres et aux outils de suivi.</p>
+              <Link className="primary-button" to="/admin">Ouvrir les demandes à vérifier <ArrowUpRight size={17}/></Link>
+            </section>
+            <div className="hub-shortcuts">
+              <Link to="/analyses" className="hub-shortcut"><Activity size={20}/><strong>Tableau de bord</strong><small>Analyses et statistiques</small></Link>
+              <Link to="/inscription" className="hub-shortcut"><Ticket size={20}/><strong>Liens et codes promo</strong><small>Parcours partenaire</small></Link>
+              <Link to="/formation" className="hub-shortcut"><BookOpen size={20}/><strong>Guide de démarrage</strong><small>Vidéo et étapes</small></Link>
+            </div>
+            <h2 className="hub-title">Catalogue des jeux</h2>
+            <GameCards />
+          </>
         ) : access.isPending ? (
           <div className="access-gate-card"><span className="access-gate-icon"><ShieldCheck /></span><h1>Vérification de votre accès</h1><p>Nous vérifions le statut de vos preuves.</p></div>
         ) : access.isError ? (
