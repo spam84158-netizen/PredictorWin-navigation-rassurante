@@ -11,7 +11,6 @@ import { useTimezone } from "@/components/predictorwin/timezone-provider";
 import { formatTimeInZone } from "@/lib/timezone";
 
 const GRID_SIZE = 25;
-const MINE_OPTIONS = [1, 3, 5, 7] as const;
 
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
@@ -62,9 +61,10 @@ export function MinesModule({ game }: { game: GameDef }) {
   };
 
   const changeMineCount = (value: number) => {
-    const nextSafeCells = GRID_SIZE - value;
+    const nextMineCount = Math.min(24, Math.max(1, Math.trunc(value) || 1));
+    const nextSafeCells = GRID_SIZE - nextMineCount;
     const nextPickCount = Math.min(pickCount, nextSafeCells);
-    setMineCount(value);
+    setMineCount(nextMineCount);
     setPickCount(nextPickCount);
     setSelectedCells((current) => current.slice(0, Math.min(current.length, nextSafeCells, nextPickCount)));
     setCompletedAt(null);
@@ -163,12 +163,22 @@ export function MinesModule({ game }: { game: GameDef }) {
           <p>Choisissez le nombre de mines, puis touchez les cases que vous souhaitez évaluer.</p>
         </div>
 
-        <div className="pw-mines-choice-group" role="group" aria-label="Nombre de mines">
-          <span>Nombre de mines</span>
-          <div>{MINE_OPTIONS.map((value) => (
-            <button key={value} type="button" className={mineCount === value ? "is-active" : ""} aria-pressed={mineCount === value} disabled={saveState === "saving"} onClick={() => changeMineCount(value)}>{value}</button>
-          ))}</div>
-        </div>
+        <label className="pw-v4-input-box pw-mines-mine-count">
+          <span>Nombre de mines (1 à 24)</span>
+          <div className="pw-v4-input-wrap">
+            <input
+              type="number"
+              aria-label="Nombre de mines"
+              min={1}
+              max={24}
+              step={1}
+              value={mineCount}
+              disabled={saveState === "saving"}
+              onChange={(event) => changeMineCount(Number(event.target.value))}
+            />
+            <b>/ 24</b>
+          </div>
+        </label>
 
         <label className="pw-v4-input-box pw-mines-pick-count">
           <span>Nombre de cases à évaluer</span>
