@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { GameDef } from "@/lib/engine/games";
 import { TOWER_PRESETS, towersLadder, type LadderStep } from "@/lib/engine/ladder";
-import { assessNonCrashTemporal, type TemporalAssessment } from "@/lib/engine/timing";
+import { assessNonCrashTemporal, waitForAnalysisDuration, type TemporalAssessment } from "@/lib/engine/timing";
 import { useGameData } from "@/hooks/use-game-data";
 import {
   AnalysisPipeline,
@@ -74,6 +74,7 @@ export function TowersModule({ game }: { game: GameDef }) {
       eventProbabilityPerRound: main.survival,
     });
 
+    await waitForAnalysisDuration(launchedAt);
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(0.1, t1 - t0);
 
