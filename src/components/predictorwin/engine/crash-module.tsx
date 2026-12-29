@@ -61,7 +61,13 @@ export function CrashModule({ game }: { game: GameDef }) {
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
 
     setStage("history");
-    const activeRounds = data.rounds.map((round) => ({ value: round.value, at: round.at }));
+    let refreshedRounds = data.rounds;
+    try {
+      refreshedRounds = await data.refreshRounds();
+    } catch {
+      // Keep the last successfully loaded real sample; never synthesize rounds.
+    }
+    const activeRounds = refreshedRounds.map((round) => ({ value: round.value, at: round.at }));
 
     setStage("compute");
     await new Promise((r) => window.setTimeout(r, 60));
