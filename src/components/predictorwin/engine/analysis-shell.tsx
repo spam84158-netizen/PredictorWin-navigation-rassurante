@@ -45,12 +45,12 @@ export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs
 
 export function TemporalResultCard({
   game, temporal, resultHeadline, resultDetail, multiplierValue, multiplierLabel = "Multiplicateur",
-  onRelaunch, relaunchDisabled = false, children, processingMs,
+  onRelaunch, relaunchDisabled = false, children, processingMs, analysisId,
 }: {
   game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
   multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
   qualityLabel?: string; processingMs?: number; simulation?: boolean;
-  onRelaunch?: () => void; relaunchDisabled?: boolean; children?: ReactNode;
+  onRelaunch?: () => void; relaunchDisabled?: boolean; children?: ReactNode; analysisId?: string;
 }) {
   const profile = gameProfile(game.id);
   const targetClock = temporal.proposedClock?.formatted ?? "—";
@@ -71,6 +71,7 @@ export function TemporalResultCard({
     <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{temporal.launchedClock.formatted}</strong></div>
     <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
     {processingMs != null && <div className="pw-analysis-launch-time"><span>Durée du traitement</span><strong>{Math.round(processingMs)} ms</strong></div>}
+    {analysisId && <div className="pw-analysis-launch-time"><span>Identifiant unique</span><strong>{analysisId}</strong></div>}
     {children}
     {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14}/> Relancer l’analyse</button>}
   </section>;
