@@ -205,6 +205,7 @@ export function RoundsPanel({
   onClear,
   onToggleSimulation,
   quick,
+  showHistory = true,
 }: {
   rounds: StoredRound[];
   persisted: boolean;
@@ -218,6 +219,7 @@ export function RoundsPanel({
   onClear: () => Promise<void>;
   onToggleSimulation?: () => void;
   quick?: { label: string; value: number }[];
+  showHistory?: boolean;
 }) {
   const { timeZone } = useTimezone();
   const [value, setValue] = useState("");
@@ -326,7 +328,7 @@ export function RoundsPanel({
         <p className="sim-warning">
           <ShieldAlert size={15} /> Mode entraînement : les valeurs affichées sont générées par le modèle statistique. Elles servent à découvrir les outils et ne représentent pas des résultats de jeu. Elles ne sont pas enregistrées.
         </p>
-      ) : (
+      ) : showHistory ? (
         <>
           <div className="rounds-list" aria-label="Vos derniers tours">
             
@@ -352,7 +354,7 @@ export function RoundsPanel({
             </div>
           )}
         </>
-      )}
+      ) : null}
     </div>
   );
 }
