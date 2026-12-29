@@ -1,2 +1,0 @@
-revoke update on public.predictorwin_user_notifications from authenticated;
-drop policy if exists predictorwin_user_notifications_owner_update on public.predictorwin_user_notifications;
