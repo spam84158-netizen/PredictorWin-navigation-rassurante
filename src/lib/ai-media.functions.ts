@@ -60,7 +60,7 @@ export const getMyAiMedia = createServerFn({ method: "GET" })
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(30);
     if (error) throw new Error("Historique des fichiers indisponible.");
     const items = await Promise.all((data ?? []).map(async (item: any) => {
-      const signed = await context.supabase.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 600);
+      const signed = await context.supabase.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 3600);
       return { ...item, previewUrl: signed.data?.signedUrl ?? null };
     }));
     return { items };
@@ -79,7 +79,7 @@ export const getAdminAiMedia = createServerFn({ method: "GET" })
     if (users.error) throw new Error("Lecture des comptes impossible : " + users.error.message);
     const emails = new Map((users.data ?? []).map((u: any) => [u.id, u.email]));
     const items = await Promise.all((media.data ?? []).map(async (item: any) => {
-      const signed = await db.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 600);
+      const signed = await db.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 3600);
       return { ...item, userEmail: emails.get(item.user_id) ?? "E-mail indisponible", previewUrl: signed.error ? null : signed.data?.signedUrl ?? null };
     }));
     const senderMap = new Map<string, { userId: string; email: string; fileCount: number; lastSentAt: string }>();
