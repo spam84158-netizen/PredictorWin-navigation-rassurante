@@ -123,6 +123,7 @@ export function assessCrashTemporal(
       overlaps3to6Min: false,
     };
   }
+  const exposure = computeWindowExposure(launchedAt, win.cadenceSeconds, win.p);
   if (realRoundsCount < 20) {
     return {
       status: "unavailable",
@@ -158,7 +159,6 @@ export function assessCrashTemporal(
     midOffset >= WINDOW_MIN_SECONDS &&
     midOffset <= WINDOW_MAX_SECONDS;
 
-  const exposure = computeWindowExposure(launchedAt, win.cadenceSeconds, win.p);
 
   if (realRoundsCount === 0 && !simulation) {
     return {
