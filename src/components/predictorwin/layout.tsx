@@ -37,7 +37,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         {!minimal && <nav className={open ? "main-nav is-open" : "main-nav"} aria-label="Navigation principale">
           <Link to="/jeux" onClick={close}>Catalogue des jeux</Link>
           <Link to="/analyses" onClick={close}>Centre d’analyse</Link>
-          <Link to="/inscription" onClick={close}>Espace partenaire</Link>
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/formation" onClick={close}>Guides & conseils</Link>
         </nav>}
