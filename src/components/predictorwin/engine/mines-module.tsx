@@ -12,7 +12,6 @@ import { formatTimeInZone } from "@/lib/timezone";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
-const PICK_OPTIONS = [1, 2, 3, 4, 5] as const;
 
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
@@ -63,19 +62,25 @@ export function MinesModule({ game }: { game: GameDef }) {
   };
 
   const changeMineCount = (value: number) => {
+    const nextSafeCells = GRID_SIZE - value;
+    const nextPickCount = Math.min(pickCount, nextSafeCells);
     setMineCount(value);
-    setSelectedCells((current) => current.slice(0, Math.min(current.length, GRID_SIZE - value, pickCount)));
+    setPickCount(nextPickCount);
+    setSelectedCells((current) => current.slice(0, Math.min(current.length, nextSafeCells, nextPickCount)));
     setCompletedAt(null);
     setResultProbability(null);
+    setPythonStatus("not-run");
     setSaveState("idle");
     setSaveError(null);
   };
 
   const changePickCount = (value: number) => {
-    setPickCount(value);
-    setSelectedCells((current) => current.slice(0, value));
+    const next = Math.min(safeCells, Math.max(1, Math.trunc(value) || 1));
+    setPickCount(next);
+    setSelectedCells((current) => current.slice(0, next));
     setCompletedAt(null);
     setResultProbability(null);
+    setPythonStatus("not-run");
     setSaveState("idle");
     setSaveError(null);
   };
@@ -165,12 +170,21 @@ export function MinesModule({ game }: { game: GameDef }) {
           ))}</div>
         </div>
 
-        <div className="pw-mines-choice-group" role="group" aria-label="Nombre de cases à sélectionner">
-          <span>Cases à sélectionner</span>
-          <div>{PICK_OPTIONS.map((value) => (
-            <button key={value} type="button" className={pickCount === value ? "is-active" : ""} aria-pressed={pickCount === value} disabled={value > safeCells || saveState === "saving"} onClick={() => changePickCount(value)}>{value}</button>
-          ))}</div>
-        </div>
+        <label className="pw-v4-input-box pw-mines-pick-count">
+          <span>Nombre de cases à évaluer</span>
+          <div className="pw-v4-input-wrap">
+            <input
+              type="number"
+              min={1}
+              max={safeCells}
+              step={1}
+              value={pickCount}
+              disabled={saveState === "saving"}
+              onChange={(event) => changePickCount(Number(event.target.value))}
+            />
+            <b>/ {safeCells}</b>
+          </div>
+        </label>
 
         <div className="pw-mines-selection-head">
           <strong>Sélectionnez {pickCount} case(s)</strong>
