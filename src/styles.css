@@ -4028,24 +4028,19 @@ html, body {
 .pw-v4-result-code { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
 .pw-v4-result-code span { color:var(--muted-foreground); font-size:13px; }
 .pw-v4-result-code strong { font-size:clamp(20px,4vw,28px); }
+.pw-v4-result-section { display:flex; flex-direction:column; gap:10px; padding-top:12px; border-top:1px solid var(--pw-line); }
+.pw-v4-result-section h3 { display:flex; align-items:center; gap:7px; color:var(--pw-text); font-size:13px; font-weight:700; }
+.pw-v4-result-detail { margin-top:5px; color:var(--pw-muted); font-size:12px; line-height:1.5; }
+.pw-v4-reference-time { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 12px; border:1px solid var(--pw-line); border-radius:10px; color:var(--pw-muted); font-size:12px; }
+.pw-v4-reference-time strong { color:var(--pw-text); }
+.pw-v4-data-source { display:flex; align-items:flex-start; gap:7px; color:var(--pw-muted); font-size:11px; line-height:1.5; }
+.pw-v4-result-extra { min-width:0; }
 .pw-v4-hero-compact { padding:14px 0; }
 .pw-v4-hero-compact .pw-v4-hero-meta { display:none; }
 .pw-v4-hero-compact .pw-v4-kicker { display:none; }
 @media(max-width:520px) { .pw-v4-clock-grid { gap:7px; } .pw-v4-clock-grid .pw-v4-field-tile { padding:12px 5px; } .pw-v4-result-code { padding:12px; } }
 
-/* Masquer les panneaux pédagogiques et les réglages verbeux dans les analyses Mines/Towers. */
-.pw-accent-mines .pw-v4-panel-head, .pw-accent-towers .pw-v4-panel-head,
-.pw-accent-mines .pw-v4-config-grid, .pw-accent-towers .pw-v4-config-grid,
-.pw-accent-mines .pw-v4-mines-board-shell, .pw-accent-mines .pw-v4-live-mini-stats,
-.pw-accent-towers .pw-v4-tower-shell, .pw-accent-towers .pw-v4-live-mini-stats,
-.pw-accent-mines .pw-v4-mines-legend { display:none !important; }
-.pw-accent-mines .pw-v4-mines-layout, .pw-accent-towers .pw-v4-towers-layout { display:block; }
-.pw-accent-mines .pw-v4-mines-actions, .pw-accent-towers .pw-v4-towers-side { display:grid; gap:12px; }
-
-/* Journal Instant Double / Gates : conserver uniquement les entrées nécessaires et le bouton d'analyse. */
-.pw-accent-double .pw-v4-panel-head, .pw-accent-olympus .pw-v4-panel-head,
-.pw-accent-double .pw-v4-journal-cfg, .pw-accent-olympus .pw-v4-journal-cfg,
-.pw-accent-double .sim-warning, .pw-accent-olympus .sim-warning { display:none !important; }
+/* Les sections d'analyse restent visibles : ne pas masquer les réglages ni les titres propres à chaque jeu. */
 .pw-v4-result-compact .pw-v4-fields-grid { margin:0; }
 
 
@@ -4057,7 +4052,6 @@ html, body {
 .pw-mines-count { padding:7px 11px; border-radius:10px; color:var(--pw-accent); background:var(--pw-accent-soft); font-size:13px; white-space:nowrap; }
 .pw-mines-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; width:100%; max-width:390px; margin:0 auto; }
 .pw-mines-cell { aspect-ratio:1; display:grid; place-items:center; border-radius:12px; border:1px solid var(--pw-line); background:rgba(255,255,255,.035); color:var(--pw-muted); font-size:12px; font-weight:700; }
-.pw-mines-cell.is-recommended { color:#14200a; border-color:#c6f36a; background:linear-gradient(145deg,#e1ff9a,#9bd83c); box-shadow:0 0 18px rgba(172,230,76,.22); }
 .pw-mines-cell.is-muted { opacity:.55; }
 .pw-mines-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; color:var(--pw-muted); font-size:11px; }
 .pw-mines-legend span { display:inline-flex; align-items:center; gap:6px; }
@@ -4074,8 +4068,6 @@ html, body {
 
 
 /* PredictorWin — résultat Towers étage par étage */
-.pw-v4-tower-cell.is-recommended { border-color:#c6f36a; background:rgba(198,243,106,.18); box-shadow:inset 0 0 0 1px rgba(198,243,106,.35); }
-.pw-v4-tower-cell.is-recommended span { color:#d8ff8a; font-weight:800; }
 .pw-towers-picks { gap:12px; }
 .pw-towers-picks-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:7px; }
 .pw-towers-picks-list > div { display:flex; flex-direction:column; gap:4px; padding:10px; border:1px solid var(--pw-line); border-radius:10px; background:var(--pw-surface-2); }
