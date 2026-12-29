@@ -124,7 +124,7 @@ export function JournalPanel({
       .recordRun(
         report.n,
         {
-          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
+          resume: simulation ? `Simulation ${isSlots ? "Gates of Olympus · scénario 5×/0×" : "Instant Double · scénario 2×/0×"} · retour moyen ${num(report.meanReturn * 100, 1)} %` : `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
           simulation,
@@ -260,7 +260,7 @@ export function JournalPanel({
           resultHeadline={output.simulation ? `Scénario simulé · retour moyen ${num(output.report.meanReturn * 100, 1)} %` : `Retour mesuré ${num(output.report.meanReturn * 100, 1)} %`}
           resultDetail={output.simulation ? `120 tours synthétiques selon une hypothèse ${isSlots ? "haute volatilité (5× ou 0×)" : "binaire (2× ou 0×)"}. RTP de référence : ${num((game.rtp ?? 0.97) * 100, 1)} %. Ce scénario n'est ni un spin réel ni une prédiction.` : `${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %) · ${game.rtpNote}`}
           multiplierValue={num(output.report.best) + "×"}
-          multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
+          multiplierLabel={output.simulation ? "Maximum du scénario simulé" : isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
           processingMs={output.processingMs}
           completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
