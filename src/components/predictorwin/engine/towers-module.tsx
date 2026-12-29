@@ -304,14 +304,6 @@ export function TowersModule({ game }: { game: GameDef }) {
       </section>
 
       {result && (
-        <section className="pw-v4-panel pw-towers-picks" aria-live="polite">
-          <div className="pw-v4-panel-head"><span className="pw-v4-kicker">RÉSULTAT TOWERS</span><h2>Analyse des colonnes</h2></div>
-          <p>Aucune colonne sûre ne peut être identifiée avant le tirage secret du fournisseur. Chaque colonne a la même probabilité théorique selon la configuration de la table.</p>
-          <strong>Probabilité par colonne : {pct(result.safePerFloor / result.columns)}</strong>
-          <small>Ne sélectionne pas une colonne au motif qu'elle serait prédite : PredictorWin ne reçoit pas l'état secret du prochain étage.</small>
-        </section>
-      )}
-      {result && (
         <TemporalResultCard
           game={game}
           temporal={result.temporal}
@@ -326,7 +318,16 @@ export function TowersModule({ game }: { game: GameDef }) {
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         >
-      </TemporalResultCard>
+          <div className="pw-analysis-tower-result" aria-label="Représentation des étages et colonnes">
+            {result.ladder.slice().reverse().map((floor) => (
+              <div className={`pw-analysis-tower-floor ${floor.step === result.main.step ? "is-target" : ""}`} key={floor.step}>
+                <strong>E{floor.step}</strong>
+                <div>{Array.from({ length: result.columns }, (_, column) => <i key={column} aria-hidden="true" />)}</div>
+                <span>{fmt(floor.payoutMultiplier)}×</span>
+              </div>
+            ))}
+          </div>
+        </TemporalResultCard>
       )}
     </main>
   );
