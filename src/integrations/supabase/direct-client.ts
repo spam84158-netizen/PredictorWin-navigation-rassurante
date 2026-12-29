@@ -1,9 +1,18 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./portable-types";
+
+const PUBLIC_SUPABASE_URL = "https://edthyhjociayomquyevh.supabase.co";
+const PUBLIC_SUPABASE_KEY = "sb_publishable_qumCsyI_4HC_qLTv7q3TmQ_8tzz1CEd";
+
 export function publicSupabaseConfig() {
   const server = typeof window === "undefined" && typeof process !== "undefined" ? process.env : {};
-  const url = import.meta.env["VITE_SUPABASE_URL"] || server["SUPABASE_URL"];
-  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || import.meta.env["VITE_SUPABASE_ANON_KEY"] || server["SUPABASE_PUBLISHABLE_KEY"] || server["SUPABASE_ANON_KEY"];
+  const url = import.meta.env["VITE_SUPABASE_URL"] || server["SUPABASE_URL"] || PUBLIC_SUPABASE_URL;
+  const key =
+    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+    import.meta.env["VITE_SUPABASE_ANON_KEY"] ||
+    server["SUPABASE_PUBLISHABLE_KEY"] ||
+    server["SUPABASE_ANON_KEY"] ||
+    PUBLIC_SUPABASE_KEY;
   return { url, key };
 }
 export function isSupabaseConfigured() { const { url, key } = publicSupabaseConfig(); return Boolean(url && key); }
