@@ -317,52 +317,19 @@ export function TemporalResultCard({
         </div>
       </div>
 
-      <div className="pw-v4-temporal-note">
-        <p>{temporal.reason}</p>
-        {temporal.exposure && (
-          <div className="pw-v4-exposure-row">
-            <span>
-              Plage 3–6 min ({temporal.exposure.windowStartClock.formatted} →{" "}
-              {temporal.exposure.windowEndClock.formatted}) :{" "}
-              <strong>~{temporal.exposure.roundsIn3to6Min} tours</strong> (cadence{" "}
-              {temporal.cadenceSeconds.toFixed(1).replace(".", ",")} s/tour
-              {temporal.cadenceMeasured ? ", mesurée" : ", secours"})
-            </span>
-            {temporal.exposure.probabilityIn3to6Min != null && (
-              <span>
-                Exposition cumulée sur ces tours :{" "}
-                <strong>{pct(temporal.exposure.probabilityIn3to6Min)}</strong>
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-
       {children}
 
-      <footer className="pw-v4-result-foot">
-        <div className="pw-v4-meta-chips">
-          <span>
-            <Clock3 size={12} /> Lancée à <strong>{temporal.launchedClock.formatted}</strong>
-          </span>
-          <span>
-            <Database size={12} /> {dataUsed}
-          </span>
-          <span>
-            <Activity size={12} /> Calcul : <strong>{processingMs.toFixed(1).replace(".", ",")} ms</strong>
-          </span>
-        </div>
-        {onRelaunch && (
-          <button
-            type="button"
-            className="pw-v4-relaunch-btn"
-            onClick={onRelaunch}
-            disabled={relaunchDisabled}
-          >
-            <RefreshCw size={14} /> Nouvelle analyse
-          </button>
-        )}
-      </footer>
+      {onRelaunch && (
+        <button
+          type="button"
+          className="pw-v4-relaunch-btn"
+          onClick={onRelaunch}
+          disabled={relaunchDisabled}
+        >
+          <RefreshCw size={14} /> Nouvelle analyse
+        </button>
+      )}
+
     </section>
   );
 }
