@@ -2,6 +2,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./portable-types";
+import { publicSupabaseConfig } from "./direct-client";
 
 /**
  * Authentifie les Server Functions des deux côtés :
@@ -18,8 +19,9 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" })
     return next({ headers: { Authorization: `Bearer ${token}` } });
   })
   .server(async ({ next }) => {
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
+    // Reuse the public Supabase configuration used by the browser client.
+    // Node hosts do not always expose VITE_* values through process.env at runtime.
+    const { url, key } = publicSupabaseConfig();
     if (!url || !key) throw new Error("Configuration Supabase serveur manquante.");
     const header = getRequest().headers.get("authorization");
     if (!header?.startsWith("Bearer ")) throw new Error("Connectez-vous pour continuer.");
