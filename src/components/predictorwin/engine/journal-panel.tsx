@@ -11,6 +11,7 @@ import {
 } from "@/lib/engine/timing";
 import type { useGameData } from "@/hooks/use-game-data";
 import {
+  DataLoadStatus,
   AnalysisPipeline,
   TemporalResultCard,
   type PipelineStage,
@@ -131,6 +132,7 @@ export function JournalPanel({
 
   return (
     <>
+      <DataLoadStatus loading={data.loading} error={data.error} onRetry={data.retry} />
       <section className="pw-v4-panel">
         <div className="pw-v4-panel-head">
           <span className="pw-v4-kicker">
