@@ -38,7 +38,7 @@ Les 16 versions ci-dessous sont retournées par l'historique Supabase. Elles son
 
 ## Écarts à ne pas masquer
 
-Le dépôt ne contient pas le SQL source des huit versions de production suivantes :
+Le dépôt ne contient pas le SQL source des dix versions de production suivantes :
 
 - 20261229180228 — predictorwin_authenticated_access
 - 20261229180229 — predictorwin_admin_console
