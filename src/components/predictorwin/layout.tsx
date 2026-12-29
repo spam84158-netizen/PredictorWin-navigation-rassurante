@@ -44,9 +44,22 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
       setSigningOut(false);
     }
   }
+  if (user && !admin && onboarding.isPending) {
+    return (
+      <main className="proof-wait-screen" aria-live="polite">
+        <div className="proof-wait-card">
+          <span className="proof-status-icon"><Clock3 size={30} /></span>
+          <span className="section-kicker">SÉCURISATION DE VOTRE ESPACE</span>
+          <h1>Vérification de votre dossier.</h1>
+          <p>Nous vérifions si une preuve est en cours de traitement avant d’ouvrir votre espace.</p>
+        </div>
+      </main>
+    );
+  }
   if (user && !admin && latestProof?.status === "pending") {
     const totalSeconds = Math.ceil(remainingMs / 1000);
-    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+    const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
     const seconds = String(totalSeconds % 60).padStart(2, "0");
     return (
       <main className="proof-wait-screen" aria-live="polite">
@@ -56,7 +69,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <h1>Votre demande est en cours de traitement.</h1>
           <p>Votre preuve a été reçue. Vous serez informé dès que l’équipe aura terminé sa vérification.</p>
           <div className="proof-wait-countdown">
-            <span>{minutes}:{seconds}</span>
+            <span>{hours}:{minutes}:{seconds}</span>
             <small>{remainingMs > 0 ? "Temps estimé de traitement" : "La vérification est toujours en cours"}</small>
           </div>
           <p className="proof-wait-note">Gardez cette page ouverte ou revenez plus tard. Votre accès sera rétabli après la décision de l’équipe.</p>
@@ -73,7 +86,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/analyses" onClick={close}>Centre d’analyse</Link>
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide vidéo</Link>
-          {user && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
+          <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>
           {admin && <Link to="/admin" onClick={close}><ShieldCheck size={16}/> Administration</Link>}
           {user && <button className="main-nav-signout" type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> <span>{signingOut ? "Déconnexion…" : "Se déconnecter"}</span></button>}
         </nav>}
