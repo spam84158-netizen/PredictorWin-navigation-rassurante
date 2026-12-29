@@ -3,7 +3,8 @@ import { TIMEZONE_CATALOG } from "@/lib/timezone-catalog";
 
 describe("worldwide timezone catalog", () => {
   it("includes IANA zones across Africa, Europe, Asia and the Americas", () => {
-    const names = new Set(TIMEZONE_CATALOG.map((item) => item.zone));
+    const catalog = TIMEZONE_CATALOG as readonly { zone: string; countryCode: string; aliases: readonly string[] }[];
+    const names = new Set(catalog.map((item) => item.zone));
     expect(names.has("Africa/Abidjan")).toBe(true);
     expect(names.has("Europe/Paris")).toBe(true);
     expect(names.has("Asia/Tokyo")).toBe(true);
@@ -11,9 +12,10 @@ describe("worldwide timezone catalog", () => {
   });
 
   it("covers a global set of countries and preserves timezone aliases", () => {
-    const countries = new Set(TIMEZONE_CATALOG.map((item) => item.countryCode).filter(Boolean));
-    expect(TIMEZONE_CATALOG.length).toBeGreaterThan(300);
+    const catalog = TIMEZONE_CATALOG as readonly { zone: string; countryCode: string; aliases: readonly string[] }[];
+    const countries = new Set(catalog.map((item) => item.countryCode).filter(Boolean));
+    expect(catalog.length).toBeGreaterThan(300);
     expect(countries.size).toBeGreaterThan(200);
-    expect(TIMEZONE_CATALOG.some((item) => item.aliases.includes("US/Pacific"))).toBe(true);
+    expect(catalog.some((item) => item.aliases.includes("US/Pacific"))).toBe(true);
   });
 });
