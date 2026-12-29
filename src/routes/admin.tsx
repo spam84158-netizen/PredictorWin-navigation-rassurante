@@ -6,6 +6,7 @@ import { CheckCircle2, RefreshCw, ShieldCheck, XCircle, LockKeyhole, Users, Bell
 import { toast } from "sonner";
 import { Layout } from "@/components/predictorwin/layout";
 import { getAdminProofQueue, reviewProof, getAdminUsers, setAccountBan, publishAdminNotification } from "@/lib/admin.functions";
+import { getAdminAiMedia, reviewAiMedia } from "@/lib/ai-media.functions";
 import { pageHead } from "@/lib/predictorwin";
 import { useAccount } from "@/hooks/use-account";
 import { isPredictorWinAdmin } from "@/lib/admin-access";
@@ -30,7 +31,11 @@ function AdminPage() {
   const [noticeBody, setNoticeBody] = useState("");
   const [noticeImage, setNoticeImage] = useState("");
   const [noticeFile, setNoticeFile] = useState<File | null>(null);
-  const [activeTab, setActiveTab] = useState<"proofs" | "members" | "notifications">("proofs");
+  const [activeTab, setActiveTab] = useState<"proofs" | "members" | "notifications" | "media">("proofs");
+  const readAiMedia = useServerFn(getAdminAiMedia);
+  const reviewMedia = useServerFn(reviewAiMedia);
+  const aiMediaQuery = useQuery({ queryKey: ["admin-ai-media"], queryFn: () => readAiMedia(), enabled: Boolean(user && isAdmin && !loading), retry: false });
+  const mediaMutation = useMutation({ mutationFn: reviewMedia, onSuccess: () => { toast.success("Statut du fichier mis à jour"); void aiMediaQuery.refetch(); }, onError: (error) => toast.error(error instanceof Error ? error.message : "Action impossible.") });
   const [banReason, setBanReason] = useState("");
   const banMutation = useMutation({ mutationFn: banUser, onSuccess: () => { toast.success("Statut du compte mis à jour"); void usersQuery.refetch(); }, onError: (error) => toast.error(error instanceof Error ? error.message : "Action impossible.") });
   const noticeMutation = useMutation({ mutationFn: async () => {
@@ -74,6 +79,7 @@ function AdminPage() {
     <nav className="admin-tabs" aria-label="Sections administrateur">
       <button type="button" aria-pressed={activeTab === "proofs"} onClick={() => setActiveTab("proofs")}><ClipboardCheck size={16}/> Preuves</button>
       <button type="button" aria-pressed={activeTab === "members"} onClick={() => setActiveTab("members")}><Users size={16}/> Membres</button>
+      <button type="button" aria-pressed={activeTab === "media"} onClick={() => setActiveTab("media")}><FileImage size={16}/> Médias IA</button>
       <button type="button" aria-pressed={activeTab === "notifications"} onClick={() => setActiveTab("notifications")}><Bell size={16}/> Notifications</button>
     </nav>
     {activeTab === "proofs" && <>
@@ -86,6 +92,18 @@ function AdminPage() {
       {proof.status === "pending" && <div className="admin-proof-actions"><button className="primary-button" disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { proofId: proof.id, status: "approved" } })}><CheckCircle2 size={16}/> Approuver</button><button className="secondary-button" disabled={mutation.isPending} onClick={() => mutation.mutate({ data: { proofId: proof.id, status: "rejected" } })}><XCircle size={16}/> Refuser</button></div>}
     </article>)}</div>}
     </>}
+    {activeTab === "media" && <section className="admin-tools-section">
+      <div className="admin-tools-heading"><div><span className="section-kicker">ESPACE IA</span><h2>Fichiers envoyés par les utilisateurs</h2><p>Images et vidéos stockées en privé, avec aperçu et accès au fichier original.</p></div><button className="secondary-button" type="button" onClick={() => void aiMediaQuery.refetch()} disabled={aiMediaQuery.isFetching}>Actualiser</button></div>
+      {aiMediaQuery.isPending ? <p>Chargement des médias…</p> : aiMediaQuery.isError ? <p className="form-error">Impossible de charger les médias IA.</p> : !aiMediaQuery.data.items.length ? <div className="panel"><p>Aucun fichier envoyé dans l'espace IA.</p></div> : <div className="admin-proof-list">{aiMediaQuery.data.items.map((item: { id: string; user_id: string; userEmail: string; original_name: string; mime_type: string; size_bytes: number; prompt: string; status: string; admin_note: string; created_at: string; previewUrl: string | null }) => <article className="panel admin-proof-card" key={item.id}>
+        <div className="admin-proof-meta"><strong>{item.original_name}</strong><span className="status-badge">{item.status === "reviewed" ? "Consulté" : item.status === "rejected" ? "Refusé" : "En attente"}</span></div>
+        <p>Compte : {item.userEmail}</p><p>Identifiant : {item.user_id}</p><p>{new Date(item.created_at).toLocaleString("fr-FR")} · {item.mime_type} · {(item.size_bytes / 1024 / 1024).toFixed(2)} Mo</p>
+        {item.prompt && <p>Demande : {item.prompt}</p>}
+        {item.previewUrl && (item.mime_type.startsWith("video/") ? <video className="admin-proof-preview" controls playsInline preload="metadata" src={item.previewUrl}/> : <a href={item.previewUrl} target="_blank" rel="noreferrer"><img className="admin-proof-preview" src={item.previewUrl} alt={item.original_name}/></a>)}
+        {item.previewUrl && <a className="secondary-button" href={item.previewUrl} target="_blank" rel="noreferrer" download={item.original_name}>Ouvrir / télécharger l'original</a>}
+        {item.admin_note && <p>Note admin : {item.admin_note}</p>}
+        {item.status === "pending" && <div className="admin-proof-actions"><button className="primary-button" disabled={mediaMutation.isPending} onClick={() => mediaMutation.mutate({ data: { id: item.id, status: "reviewed", note: "" } })}>Marquer comme consulté</button><button className="secondary-button" disabled={mediaMutation.isPending} onClick={() => mediaMutation.mutate({ data: { id: item.id, status: "rejected", note: "Fichier refusé par l'administration." } })}>Refuser</button></div>}
+      </article>)}</div>}
+    </section>}
     {activeTab === "notifications" && <section className="panel admin-tools-section">
       <div className="admin-tools-heading"><div><span className="section-kicker">COMMUNICATION</span><h2>Envoyer une notification</h2><p>Publiez un message avec une photo ou une vidéo, comme dans Free Gain.</p></div></div>
       <form className="admin-notice-form" onSubmit={(event) => { event.preventDefault(); noticeMutation.mutate(); }}>
