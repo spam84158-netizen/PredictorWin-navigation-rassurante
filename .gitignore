@@ -34,3 +34,5 @@ dist-ssr
 # Environment values are local; only the template is versioned.
 .env*
 !.env.example
+.env
+.env.*
