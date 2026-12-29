@@ -47,7 +47,7 @@ export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs
 
 export function TemporalResultCard({
   game, temporal, resultHeadline, resultDetail, multiplierValue, multiplierLabel = "Multiplicateur",
-  onRelaunch, relaunchDisabled = false, children, processingMs, analysisId, completedAt,
+  onRelaunch, relaunchDisabled = false, children, processingMs, analysisId, completedAt, simulation = false,
 }: {
   game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
   multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
@@ -64,7 +64,7 @@ export function TemporalResultCard({
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
       <div className="pw-analysis-result-title"><span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span><h2>{resultHeadline}</h2>{resultDetail && <p>{resultDetail}</p>}</div>
-      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.proposedAt != null ? "Estimation disponible" : "Non calculable"}</span>
+      <span className={`pw-v4-status-badge is-${temporal.status}`}>{simulation ? "SIMULATION" : temporal.proposedAt != null ? "Estimation disponible" : "Non calculable"}</span>
     </header>
     <div className="pw-analysis-primary">
       <div className="pw-analysis-time"><span><Clock3 size={14}/> {targetLabel}</span><strong>{targetClock}</strong></div>
