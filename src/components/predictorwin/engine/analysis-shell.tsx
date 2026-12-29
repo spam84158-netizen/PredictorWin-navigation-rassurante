@@ -57,7 +57,7 @@ export function TemporalResultCard({
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
       <div className="pw-analysis-result-title"><span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span><h2>{resultHeadline}</h2>{resultDetail && <p>{resultDetail}</p>}</div>
-      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.label}</span>
+      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.status === "unavailable" ? "Analyse terminée" : temporal.label}</span>
     </header>
     <div className="pw-analysis-primary">
       <div className="pw-analysis-time"><span><Clock3 size={14}/> Heure estimée</span><strong>{temporal.proposedClock?.formatted ?? "—"}</strong></div>
