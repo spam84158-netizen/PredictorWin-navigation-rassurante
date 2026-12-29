@@ -4201,3 +4201,8 @@ html, body {
 .pw-analysis-tower-floor > span { text-align:right; color:var(--primary); font:700 11px var(--mono-font); }
 .pw-analysis-tower-floor.is-target { border-color:var(--primary); background:color-mix(in oklab,var(--primary) 8%,var(--background)); }
 .pw-analysis-tower-floor.is-target > strong { color:var(--primary); }
+
+.pw-analysis-page .pw-v4-panel-head p { display:none !important; }
+.pw-analysis-page .pw-v4-journal-cfg,.pw-analysis-page .sim-warning { display:none !important; }
+.pw-analysis-page .pw-v4-towers-side .pw-v4-live-mini-stats { display:none !important; }
+.pw-analysis-page .pw-v4-config-grid > .pw-v4-input-box:last-child { display:none !important; }
