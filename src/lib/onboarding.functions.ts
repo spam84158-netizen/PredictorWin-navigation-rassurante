@@ -83,3 +83,49 @@ export const getGameAccess = createServerFn({ method: "GET" })
       referralRequired: 5, referralCode: String(referral.referral_code ?? ""),
     };
   });
+
+/**
+ * Enregistre les métadonnées d'un fichier déjà envoyé directement vers Supabase Storage.
+ * Le serveur relit le fichier et vérifie sa signature avant de créer la demande.
+ */
+export const registerUploadedProof = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    filePath: z.string().min(10).max(500),
+    originalName: z.string().trim().min(1).max(255),
+    mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"]),
+    sizeBytes: z.number().int().positive().max(50 * 1024 * 1024),
+  }))
+  .handler(async ({ data, context }) => {
+    if (!data.filePath.startsWith(context.userId + "/") || data.filePath.includes("..")) {
+      throw new Error("Chemin de fichier invalide.");
+    }
+    const storage = context.supabase.storage.from("proofs");
+    const downloaded = await storage.download(data.filePath);
+    if (downloaded.error || !downloaded.data) {
+      throw new Error("Le fichier envoyé est introuvable dans le stockage privé. Réessayez l’envoi.");
+    }
+    if (downloaded.data.size !== data.sizeBytes) {
+      await storage.remove([data.filePath]);
+      throw new Error("La taille du fichier reçu ne correspond pas au fichier sélectionné.");
+    }
+    const signature = new Uint8Array(await downloaded.data.slice(0, 16).arrayBuffer());
+    if (!matchesProofSignature(data.mimeType, signature)) {
+      await storage.remove([data.filePath]);
+      throw new Error("Le contenu du fichier ne correspond pas à son format.");
+    }
+    const inserted = await context.supabase.from("proofs").insert({
+      user_id: context.userId,
+      file_path: data.filePath,
+      original_name: data.originalName,
+      mime_type: data.mimeType,
+      size_bytes: data.sizeBytes,
+      status: "pending",
+    }).select("id").single();
+    if (inserted.error) {
+      await storage.remove([data.filePath]);
+      throw new Error("Le fichier est envoyé, mais la demande n’a pas été enregistrée. Réessayez.");
+    }
+    return { id: inserted.data.id, status: "pending" as const };
+  });
+
