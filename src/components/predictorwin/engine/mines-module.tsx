@@ -49,7 +49,7 @@ export function MinesModule({ game }: { game: GameDef }) {
           {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatClock(launchedAt)}</strong></span><span>Traitement terminé <strong>{formatClock(completedAt)}</strong></span></div>
-        <p className="pw-mines-result-note">Aucune case n’est marquée : la disposition de la manche n’est pas accessible avant son résultat.</p>
+        <span className="pw-mines-neutral-status">Positions non indiquées</span>
         <button type="button" className="pw-v4-relaunch-btn" onClick={() => void runAnalysis()} disabled={busy}><RefreshCw size={14}/> Relancer l’analyse</button>
       </section>}
     </section>
