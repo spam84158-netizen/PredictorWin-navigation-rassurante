@@ -135,7 +135,7 @@ export function TemporalResultCard({ game, temporal, resultHeadline, multiplierV
   relaunchDisabled?: boolean; children?: ReactNode;
 }) {
   const profile = gameProfile(game.id);
-  const clock = temporal.proposedClock;
+  const clock = temporal.proposedClock ?? temporal.launchedClock;
   return (
     <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
       <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
