@@ -24,6 +24,8 @@ interface TowersResult {
   levels: number;
   temporal: TemporalAssessment;
   processingMs: number;
+  analysisId: string;
+  completedAt: number;
 }
 
 export function TowersModule({ game }: { game: GameDef }) {
@@ -46,6 +48,7 @@ export function TowersModule({ game }: { game: GameDef }) {
     setResult(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
+    const analysisId = crypto.randomUUID();
 
     setStage("data");
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
@@ -74,6 +77,7 @@ export function TowersModule({ game }: { game: GameDef }) {
     });
 
     await waitForAnalysisDuration(launchedAt);
+    const completedAt = Date.now();
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(0.1, t1 - t0);
 
@@ -87,6 +91,8 @@ export function TowersModule({ game }: { game: GameDef }) {
       levels,
       temporal,
       processingMs,
+      analysisId,
+      completedAt,
     });
     setStage("done");
 
@@ -94,7 +100,7 @@ export function TowersModule({ game }: { game: GameDef }) {
       .recordRun(
         0,
         {
-          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
+          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           preset: presetId,
           niveaux: levels,
           objectif: main.step,
@@ -306,6 +312,7 @@ export function TowersModule({ game }: { game: GameDef }) {
       {result && (
         <TemporalResultCard
           game={game}
+          analysisId={result.analysisId}
           temporal={result.temporal}
           resultHeadline={`Objectif étage E${result.main.step}`}
           multiplierValue={`${fmt(result.main.payoutMultiplier)}×`}
