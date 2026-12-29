@@ -2,22 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { getSupabase, isSupabaseConfigured } from "@/integrations/supabase/direct-client";
 import { safeReturnTo } from "@/lib/auth-navigation";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 
 const GOOGLE_CLIENT_ID = "470058411942-b0pbam1lfllehnd40aacp8nckvvrlvs7.apps.googleusercontent.com";
 
 declare global {
   interface Window {
-    google?: {
-      accounts?: {
-        id?: {
-          initialize: (options: {
-            client_id: string;
-            callback: (response: { credential?: string }) => void;
-          }) => void;
-          renderButton: (element: HTMLElement, options: Record<string, string | number | boolean>) => void;
-        };
-      };
-    };
+    google?: { accounts?: { id?: {
+      initialize: (options: { client_id: string; callback: (response: { credential?: string }) => void }) => void;
+      renderButton: (element: HTMLElement, options: Record<string, string | number | boolean>) => void;
+    } } };
   }
 }
 
@@ -35,37 +29,28 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
   const configured = isSupabaseConfigured();
 
   function change(next: AuthMode) {
-    setMode(next);
-    setError("");
-    setMessage("");
-    setPassword("");
+    setMode(next); setError(""); setMessage(""); setPassword("");
+  }
+  function destination(address: string) {
+    return isPredictorWinAdmin(address) ? "/admin" : safeReturnTo(returnTo);
   }
 
   useEffect(() => {
     if (mode === "forgot" || !configured || !googleButtonRef.current) return;
-
     let cancelled = false;
     const renderGoogleButton = () => {
       const googleId = window.google?.accounts?.id;
       const target = googleButtonRef.current;
       if (!googleId || !target || cancelled) return;
-
       googleId.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: async (response) => {
-          if (!response.credential) {
-            setError("Google n’a pas fourni de jeton de connexion. Réessayez.");
-            return;
-          }
-          setBusy(true);
-          setError("");
+          if (!response.credential) { setError("Google n’a pas fourni de jeton de connexion. Réessayez."); return; }
+          setBusy(true); setError("");
           try {
-            const { error: authError } = await getSupabase().auth.signInWithIdToken({
-              provider: "google",
-              token: response.credential,
-            });
+            const { data, error: authError } = await getSupabase().auth.signInWithIdToken({ provider: "google", token: response.credential });
             if (authError) throw authError;
-            window.location.assign(safeReturnTo(returnTo));
+            window.location.assign(destination(data.user?.email ?? ""));
           } catch {
             setError("Connexion Google impossible. Vérifiez la configuration du fournisseur Google dans Supabase.");
             setBusy(false);
@@ -73,47 +58,22 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
         },
       });
       target.replaceChildren();
-      googleId.renderButton(target, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "rectangular",
-        width: 320,
-        logo_alignment: "left",
-      });
+      googleId.renderButton(target, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: 320, logo_alignment: "left" });
     };
-
-    if (window.google?.accounts?.id) {
-      renderGoogleButton();
-    } else {
+    if (window.google?.accounts?.id) renderGoogleButton();
+    else {
       const existing = document.querySelector<HTMLScriptElement>('script[data-predictorwin-google-identity="true"]');
       const script = existing ?? document.createElement("script");
       const onLoad = () => renderGoogleButton();
       script.addEventListener("load", onLoad);
-      if (!existing) {
-        script.src = "https://accounts.google.com/gsi/client";
-        script.async = true;
-        script.defer = true;
-        script.dataset.predictorwinGoogleIdentity = "true";
-        document.head.appendChild(script);
-      }
-      return () => {
-        cancelled = true;
-        script.removeEventListener("load", onLoad);
-      };
+      if (!existing) { script.src = "https://accounts.google.com/gsi/client"; script.async = true; script.defer = true; script.dataset.predictorwinGoogleIdentity = "true"; document.head.appendChild(script); }
+      return () => { cancelled = true; script.removeEventListener("load", onLoad); };
     }
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [mode, configured, returnTo]);
 
   async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    setMessage("");
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
     try {
       const auth = getSupabase().auth;
       const address = email.trim();
@@ -124,17 +84,15 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
       } else if (mode === "signup") {
         const { error } = await auth.signUp({ email: address, password, options: { emailRedirectTo: window.location.origin + "/auth/callback" } });
         if (error) throw error;
-        setMessage("Consultez votre boîte e-mail pour confirmer votre compte, puis connectez-vous. Aucun accès n’est ouvert avant confirmation.");
+        setMessage("Consultez votre boîte e-mail pour confirmer votre compte, puis connectez-vous.");
       } else {
-        const { error } = await auth.signInWithPassword({ email: address, password });
+        const { data, error } = await auth.signInWithPassword({ email: address, password });
         if (error) throw error;
-        window.location.assign(safeReturnTo(returnTo));
+        window.location.assign(destination(data.user?.email ?? address));
       }
     } catch {
       setError(mode === "signin" ? "Connexion impossible. Vérifiez votre e-mail, votre mot de passe et la confirmation de votre compte." : "La demande n’a pas abouti. Vérifiez votre connexion et réessayez.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   return <div className="direct-auth-form">
@@ -158,10 +116,7 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
       {message && <p className="auth-success" role="status">{message}</p>}
       <button className="primary-button auth-submit" disabled={busy || !configured} type="submit">{busy ? "Veuillez patienter…" : mode === "signup" ? "Créer mon compte" : mode === "forgot" ? "Envoyer le lien" : "Se connecter"}<ArrowRight size={17}/></button>
     </form>
-    {mode !== "forgot" && <>
-      <div className="auth-divider"><span>ou</span></div>
-      <div ref={googleButtonRef} className="google-signin" aria-label="Continuer avec Google"/>
-    </>}
+    {mode !== "forgot" && <><div className="auth-divider"><span>ou</span></div><div ref={googleButtonRef} className="google-signin" aria-label="Continuer avec Google"/></>}
     <div className="auth-switch">{mode === "signin" ? "Nouveau ici ? " : "Déjà un compte ? "}<button type="button" className="text-link" disabled={busy} onClick={() => change(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "Créer un compte" : "Se connecter"}</button></div>
   </div>;
 }
