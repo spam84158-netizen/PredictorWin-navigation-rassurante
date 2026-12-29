@@ -4445,3 +4445,58 @@ html, body {
   background: linear-gradient(135deg, #8d3e11 0 50%, #273315 50% 100%);
   color: #fff;
 }
+
+
+/* Result cards: keep game details readable and prevent the heading from collapsing. */
+.pw-analysis-result-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: start;
+}
+.pw-analysis-result-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pw-analysis-result-title h2 {
+  max-width: 100%;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+.pw-analysis-result-title p {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pw-analysis-result-head .pw-v4-status-badge {
+  justify-self: end;
+  max-width: 100%;
+}
+@media (max-width: 560px) {
+  .pw-analysis-result-head {
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+  .pw-analysis-result-head .pw-v4-emblem {
+    width: 42px;
+    height: 42px;
+  }
+  .pw-analysis-result-title h2 {
+    font-size: clamp(18px, 5.4vw, 23px);
+  }
+  .pw-analysis-result-head .pw-v4-status-badge {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+  .pw-analysis-primary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pw-analysis-time strong,
+  .pw-analysis-multiplier strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
