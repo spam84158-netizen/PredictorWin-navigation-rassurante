@@ -37,6 +37,8 @@ Les 18 versions ci-dessous sont retournées par l'historique Supabase. Elles son
 - `supabase/migrations/20261229194245_predictorwin_training_access_15_referrals.sql`
 - `supabase/migrations/20261229200915_fix_admin_user_list_email_type.sql`
 - `supabase/migrations/20261229200947_fix_game_access_referral_auth_scope.sql`
+- `supabase/migrations/20261229201808_proof_decision_notifications.sql`
+- `supabase/migrations/20261229201843_lock_user_proof_notifications.sql`
 
 ## Écarts à ne pas masquer
 
