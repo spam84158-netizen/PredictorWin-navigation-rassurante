@@ -76,7 +76,7 @@ export const getAdminAiMedia = createServerFn({ method: "GET" })
       db.rpc("predictorwin_admin_list_users"),
     ]);
     if (media.error) throw new Error("Lecture des fichiers IA impossible : " + media.error.message);
-    if (users.error) throw new Error("Lecture des comptes impossible : " + users.error.message);
+    // Keep media moderation available even if the independent member-directory RPC fails.
     const emails = new Map((users.data ?? []).map((u: any) => [u.id, u.email]));
     const items = await Promise.all((media.data ?? []).map(async (item: any) => {
       const signed = await db.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 3600);
