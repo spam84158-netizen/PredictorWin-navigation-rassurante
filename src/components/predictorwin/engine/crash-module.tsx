@@ -16,6 +16,7 @@ import { assessCrashTemporal, waitForAnalysisDuration, type TemporalAssessment }
 import { useGameData } from "@/hooks/use-game-data";
 import {
   GameIdentityStrip,
+  DataLoadStatus,
   AnalysisPipeline,
   TemporalResultCard,
   gameProfile,
@@ -155,6 +156,7 @@ export function CrashModule({ game }: { game: GameDef }) {
   return (
     <main className={`engine-page pw-v4-page pw-analysis-page ${profile.accentClass}`}>
       <GameIdentityStrip game={game} />
+      <DataLoadStatus loading={data.loading} error={data.error} onRetry={data.retry} />
       <section className="pw-v4-panel pw-v4-crash-launch pw-analysis-config">
         <button
           type="button"
