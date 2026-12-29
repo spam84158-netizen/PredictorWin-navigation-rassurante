@@ -79,7 +79,7 @@ function Espace() {
             <div className="hub-shortcuts">
               <Link to="/analyses" className="hub-shortcut"><Activity size={20}/><strong>Tableau de bord</strong><small>Analyses et statistiques</small></Link>
               <Link to="/inscription" className="hub-shortcut"><Ticket size={20}/><strong>Liens et codes promo</strong><small>Parcours partenaire</small></Link>
-              <Link to="/formation" className="hub-shortcut"><BookOpen size={20}/><strong>Guide de démarrage</strong><small>Vidéo et étapes</small></Link>
+              <Link to="/guide" className="hub-shortcut"><BookOpen size={20}/><strong>Guide vidéo</strong><small>Vidéo et étapes</small></Link>
             </div>
             <h2 className="hub-title">Catalogue des jeux</h2>
             <GameCards />
@@ -127,7 +127,7 @@ function Espace() {
                 <strong>Partenaires et codes</strong>
                 <small>Liens, codes promo et preuve</small>
               </Link>
-              <Link to="/formation" className="hub-shortcut">
+              <Link to="/guide" className="hub-shortcut">
                 <BookOpen size={20} />
                 <strong>Formation</strong>
                 <small>Le guide de démarrage</small>
