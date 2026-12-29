@@ -3803,3 +3803,60 @@ html, body {
     padding-inline: 18px;
   }
 }
+
+
+/* Guide PredictorWin — hiérarchie et dimensions dédiées, mobile-first. */
+.pw-guide { width: min(100%, 1120px); margin-inline: auto; padding: 26px clamp(16px, 4vw, 42px) 58px; min-height: auto; }
+.pw-guide-back { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 13px; margin-bottom: 22px; }
+.pw-guide-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(190px, .7fr); align-items: center; gap: 24px; min-height: 300px; padding: clamp(24px, 5vw, 54px); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; background: radial-gradient(ellipse at 82% 40%, color-mix(in oklab, var(--primary) 17%, transparent), transparent 48%), var(--panel); }
+.pw-guide-hero-copy { position: relative; z-index: 1; max-width: 650px; }
+.pw-guide-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: 1.7px; }
+.pw-guide-hero h1 { margin: 18px 0 13px; font-size: clamp(34px, 5vw, 55px); line-height: 1.08; letter-spacing: -2px; }
+.pw-guide-hero h1 em { color: var(--primary); font-style: normal; }
+.pw-guide-hero-copy > p { max-width: 560px; color: var(--muted-foreground); font-size: 14px; line-height: 1.8; }
+.pw-guide-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 26px; min-height: 50px; margin-top: 22px; padding: 0 19px; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font-size: 13px; font-weight: 800; }
+.pw-guide-hero-mark { display: grid; justify-items: center; gap: 13px; color: var(--primary); }
+.pw-guide-mark-ring { display: grid; place-items: center; width: 150px; height: 150px; border: 1px solid color-mix(in oklab, var(--primary) 45%, var(--border)); border-radius: 50%; background: color-mix(in oklab, var(--primary) 8%, transparent); box-shadow: 0 0 70px color-mix(in oklab, var(--primary) 12%, transparent), inset 0 0 35px color-mix(in oklab, var(--primary) 8%, transparent); }
+.pw-guide-mark-caption { font-size: 9px; letter-spacing: 3px; font-weight: 800; }
+.pw-guide-video-section, .pw-guide-steps-section { margin-top: 48px; }
+.pw-guide-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.pw-guide-section-heading h2 { margin-top: 7px; font-size: clamp(23px, 3vw, 30px); letter-spacing: -.8px; }
+.pw-guide-section-index { color: var(--muted-foreground); font: 10px var(--mono-font, monospace); letter-spacing: 1px; }
+.pw-guide-video-card { overflow: hidden; border: 1px solid var(--border); border-radius: 19px; background: var(--panel); }
+.pw-guide-video { width: 100%; aspect-ratio: 16 / 9; background: #050505; }
+.pw-guide-video video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pw-guide-video-info { display: flex; align-items: center; gap: 14px; padding: 17px 20px; }
+.pw-guide-video-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, transparent); }
+.pw-guide-video-info h3 { font-size: 14px; }
+.pw-guide-video-info p { margin-top: 4px; color: var(--muted-foreground); font-size: 11px; }
+.pw-guide-video-link { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; color: var(--primary); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.pw-guide-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pw-guide-step { min-width: 0; padding: 19px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); }
+.pw-guide-step-top { display: flex; align-items: center; justify-content: space-between; color: var(--primary); }
+.pw-guide-step-top span { font: 700 12px var(--mono-font, monospace); letter-spacing: 1px; }
+.pw-guide-step h3 { margin-top: 22px; font-size: 15px; line-height: 1.35; }
+.pw-guide-step p { margin-top: 9px; color: var(--muted-foreground); font-size: 12px; line-height: 1.7; }
+.pw-guide-security { display: flex; align-items: flex-start; gap: 14px; margin-top: 20px; padding: 19px 21px; border: 1px solid color-mix(in oklab, var(--primary) 28%, var(--border)); border-radius: 15px; color: var(--primary); background: color-mix(in oklab, var(--primary) 5%, var(--panel)); }
+.pw-guide-security svg { flex: none; margin-top: 2px; }
+.pw-guide-security h2 { color: var(--foreground); font-size: 14px; }
+.pw-guide-security p { margin-top: 5px; color: var(--muted-foreground); font-size: 12px; line-height: 1.7; }
+.pw-guide-finish { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-top: 24px; padding: clamp(20px, 4vw, 32px); border-radius: 18px; background: linear-gradient(115deg, color-mix(in oklab, var(--primary) 17%, var(--panel)), var(--panel) 70%); border: 1px solid var(--border); }
+.pw-guide-finish h2 { margin-top: 8px; font-size: clamp(19px, 2.8vw, 25px); }
+.pw-guide-finish p { max-width: 590px; margin-top: 7px; color: var(--muted-foreground); font-size: 12px; line-height: 1.7; }
+.pw-guide-finish .pw-guide-primary { flex: none; margin: 0; }
+@media (max-width: 760px) {
+  .pw-guide { padding: 20px 15px 38px; }
+  .pw-guide-hero { grid-template-columns: minmax(0, 1fr); min-height: auto; padding: 25px 21px; }
+  .pw-guide-hero-mark { display: none; }
+  .pw-guide-hero h1 { font-size: clamp(32px, 9vw, 42px); letter-spacing: -1.4px; }
+  .pw-guide-video-section, .pw-guide-steps-section { margin-top: 34px; }
+  .pw-guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .pw-guide-step { padding: 14px; }
+  .pw-guide-step h3 { margin-top: 16px; font-size: 13px; }
+  .pw-guide-step p { font-size: 11px; }
+  .pw-guide-video-info { flex-wrap: wrap; padding: 13px; }
+  .pw-guide-video-link { margin-left: 56px; }
+  .pw-guide-finish { align-items: stretch; flex-direction: column; gap: 2px; }
+  .pw-guide-finish .pw-guide-primary { width: 100%; }
+}
+@media (max-width: 380px) { .pw-guide-steps { grid-template-columns: 1fr; } }
