@@ -61,8 +61,8 @@ export function MinesModule({ game }: { game: GameDef }) {
         <label className="pw-v4-input-box">
           <span>Nombre de mines configuré dans le jeu</span>
           <div className="pw-v4-input-wrap">
-            <input type="number" min={1} max={24} value={mineCount} disabled={busy} onChange={(event) => {
-              setMineCount(Math.max(1, Math.min(24, Number(event.target.value) || 1)));
+            <input type="number" min={1} max={20} value={mineCount} disabled={busy} onChange={(event) => {
+              setMineCount(Math.max(1, Math.min(20, Number(event.target.value) || 1)));
               setStage("idle");
               setCompletedAt(null);
             }} />
