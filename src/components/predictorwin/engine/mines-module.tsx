@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Calculator, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
-import { GameIdentityStrip } from "./analysis-shell";
+import { GameIdentityStrip, DataLoadStatus } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
 import { useGameData } from "@/hooks/use-game-data";
 
@@ -55,6 +55,7 @@ export function MinesModule({ game }: { game: GameDef }) {
 
   return <main className="engine-page pw-v4-page pw-accent-mines pw-analysis-page">
     <GameIdentityStrip game={game}/>
+    <DataLoadStatus loading={data.loading} error={data.error} onRetry={data.retry} />
     <section className="pw-v4-panel pw-mines-analysis pw-analysis-config">
       <div className="pw-v4-panel-head"><span className="pw-v4-kicker">PLATEAU 1WIN · 5 × 5</span><h2>Paramètres de la grille</h2></div>
       <div className="pw-mines-choice-group" role="group" aria-label="Nombre de mines sur 1win">
