@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-
+import { useEffect, useRef, useState } from "react";
 import { GAMES, type GameDef } from "@/lib/engine/games";
 import { GameVisual } from "./game-visuals";
 import { Tilt } from "./motion";
@@ -41,15 +41,12 @@ export function GameCard({ game, hidden = false, eager = false }: { game: GameDe
 }
 
 /** Jeux présentés à l'horizontale, qui défilent tout seuls et se balaient au doigt. */
-export function GameReel({ paused: controlledPaused, onPausedChange }: { paused?: boolean; onPausedChange?: (paused: boolean) => void } = {}) {
+export function GameReel() {
   const ref = useRef<HTMLDivElement>(null);
-  const [localPaused, setLocalPaused] = useState(false);
-  const paused = controlledPaused ?? localPaused;
-  const setPaused = (value: boolean) => { setLocalPaused(value); onPausedChange?.(value); };
   const hold = useRef(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || paused) return;
+    if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     let last = performance.now();
@@ -68,7 +65,7 @@ export function GameReel({ paused: controlledPaused, onPausedChange }: { paused?
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [paused]);
+  }, []);
   const release = useRef(0);
   useEffect(() => () => window.clearTimeout(release.current), []);
   return (
@@ -105,37 +102,6 @@ export function GameReel({ paused: controlledPaused, onPausedChange }: { paused?
             ))}
           </div>
         ))}
-      </div>
-      <button type="button" className="reel-toggle" onClick={() => setPaused(!paused)} aria-pressed={paused}>
-        {paused ? <Play size={13} /> : <Pause size={13} />}
-        {paused ? "Reprendre le défilement" : "Mettre en pause"}
-      </button>
-    </div>
-  );
-}
-
-/** Tous les jeux, en liste de cartes horizontales. */
-export function GameCards() {
-  return (
-    <div className="game-wide-grid">
-      {GAMES.map((g, i) => (
-        <GameCard key={g.id} game={g} eager={i < 2} />
-      ))}
-    </div>
-  );
-}/** Jeux présentés dans une liste horizontale que l'utilisateur fait défiler au doigt. */
-export function GameReel() {
-  return (
-    <div className="game-reel-wrap">
-      <div className="game-reel">
-        <div className="game-reel-set">
-          {GAMES.map((g, i) => (
-            <Link key={g.id} to="/jeux/$gameId" params={{ gameId: g.id }} className="reel-game">
-              <GameVisual id={g.id} name={g.name} eager={i < 3} />
-              <span>{g.name}<ArrowUpRight size={14} /></span>
-            </Link>
-          ))}
-        </div>
       </div>
     </div>
   );
