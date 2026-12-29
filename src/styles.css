@@ -3559,7 +3559,7 @@ html, body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 .game-reel-set {
   flex: 0 0 auto;
