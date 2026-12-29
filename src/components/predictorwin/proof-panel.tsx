@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Upload, ShieldCheck, CheckCircle2, Clock3, Image as ImageIcon, Video } from "lucide-react";
-import { getOnboarding, savePlatform, submitProof } from "@/lib/onboarding.functions";
+import { getOnboarding, savePlatform, registerUploadedProof } from "@/lib/onboarding.functions";
+import { getSupabase } from "@/integrations/supabase/direct-client";
 import { validateProofMeta } from "@/lib/proof-validation";
 import { toast } from "sonner";
 import { PlatformLogo } from "./logos";
@@ -11,7 +12,7 @@ export function ProofPanel({ userId }: { userId: string }) {
   const client = useQueryClient();
   const get = useServerFn(getOnboarding);
   const save = useServerFn(savePlatform);
-  const submit = useServerFn(submitProof);
+  const registerUpload = useServerFn(registerUploadedProof);
   const query = useQuery({ queryKey: ["onboarding", userId], queryFn: () => get(), refetchInterval: 20000 });
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -23,7 +24,24 @@ export function ProofPanel({ userId }: { userId: string }) {
     onError: () => toast.error("La préférence n’a pas été enregistrée."),
   });
   const upload = useMutation({
-    mutationFn: submit,
+    mutationFn: async (selected: File) => {
+      const ext = selected.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "").toLowerCase() || "bin";
+      const filePath = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const storage = getSupabase().storage.from("proofs");
+      const stored = await storage.upload(filePath, selected, { contentType: selected.type, upsert: false });
+      if (stored.error) throw new Error("Envoi vers le stockage impossible : " + stored.error.message);
+      try {
+        return await registerUpload({ data: {
+          filePath,
+          originalName: selected.name,
+          mimeType: selected.type as "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime",
+          sizeBytes: selected.size,
+        } });
+      } catch (error) {
+        await storage.remove([filePath]);
+        throw error;
+      }
+    },
     onSuccess: () => {
       setFile(null);
       setPreview("");
@@ -98,9 +116,7 @@ export function ProofPanel({ userId }: { userId: string }) {
       <button className="primary-button auth-submit" disabled={!file || upload.isPending} onClick={() => {
         if (!file) return;
         setError("");
-        const form = new FormData();
-        form.append("files", file);
-        upload.mutate({ data: form });
+        upload.mutate(file);
       }}>{upload.isPending ? "Envoi de votre preuve…" : "Envoyer pour vérification"} <CheckCircle2 size={17}/></button>
       <div className="notice"><ShieldCheck size={17}/><p>Votre preuve reste privée. Son envoi ne signifie pas encore que votre inscription est approuvée.</p></div>
     </section>
