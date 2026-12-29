@@ -24,7 +24,6 @@ interface TowersResult {
   levels: number;
   temporal: TemporalAssessment;
   processingMs: number;
-  recommendedColumns: number[];
 }
 
 export function TowersModule({ game }: { game: GameDef }) {
@@ -79,8 +78,6 @@ export function TowersModule({ game }: { game: GameDef }) {
     const processingMs = Math.max(0.1, t1 - t0);
 
     // Sans état secret du fournisseur, aucune colonne gagnante ne peut être identifiée.
-    const recommendedColumns: number[] = [];
-
     setResult({
       ladder,
       main,
@@ -90,7 +87,6 @@ export function TowersModule({ game }: { game: GameDef }) {
       levels,
       temporal,
       processingMs,
-      recommendedColumns,
     });
     setStage("done");
 
@@ -258,7 +254,7 @@ export function TowersModule({ game }: { game: GameDef }) {
                     style={{ gridTemplateColumns: `repeat(${preset.columns}, minmax(0, 1fr))` }}
                   >
                     {Array.from({ length: preset.columns }, (_, col) => (
-                      <div key={col} className={`pw-v4-tower-cell ${result?.recommendedColumns[floor.step - 1] === col ? "is-recommended" : ""}`}>
+                      <div key={col} className="pw-v4-tower-cell">
                         <span>{isScanned ? `${Math.round(floor.stepProbability * 100)} %` : "?"}</span>
                       </div>
                     ))}
