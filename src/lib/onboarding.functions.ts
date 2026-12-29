@@ -95,5 +95,12 @@ export const getGameAccess = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error("Le statut de votre inscription ne peut pas être vérifié.");
-    return { status: latestProofStatus(data ?? []) };
+    const { data: referral, error: referralError } = await (context.supabase as any).rpc("predictorwin_referral_status");
+    if (referralError || !referral) throw new Error("Votre progression de parrainage ne peut pas être vérifiée.");
+    return {
+      status: latestProofStatus(data ?? []),
+      referralCount: Number(referral.referral_count ?? 0),
+      referralRequired: 5,
+      referralCode: String(referral.referral_code ?? ""),
+    };
   });
