@@ -25,7 +25,7 @@ function Formation() {
   const isAdmin = isPredictorWinAdmin(user?.email);
   const readReferral = useServerFn(getReferralStatus);
   const referral = useQuery({ queryKey: ["referral-status", user?.id], queryFn: () => readReferral(), enabled: Boolean(user) && !isAdmin, refetchInterval: 20000 });
-  if (loading || (user && !isAdmin && referral.isPending)) {
+  if (loading) {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><Clock3 /></span><h1>Vérification de votre accès.</h1><p>Nous chargeons votre progression de parrainage.</p></div></main></Layout>;
   }
   if (!user) {
