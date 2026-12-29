@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Copy, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
+import { ArrowUpRight, Check, Clock3, Copy, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, partnerLinks, promoCodes } from "@/lib/predictorwin";
 import { ProofPanel } from "@/components/predictorwin/proof-panel";
+import { getOnboarding } from "@/lib/onboarding.functions";
 import { PlatformLogo, PLATFORMS, SocialCard } from "@/components/predictorwin/logos";
 import { SignInControl } from "@/components/predictorwin/auth-controls";
 import { Reveal } from "@/components/predictorwin/motion";
@@ -39,6 +42,8 @@ async function copyText(text: string) {
 
 function Inscription() {
   const { user, loading } = useAccount();
+  const readOnboarding = useServerFn(getOnboarding);
+  const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 20000 });
   const [copied, setCopied] = useState("");
   async function copy(code: string) {
     if (await copyText(code)) {
@@ -46,6 +51,21 @@ function Inscription() {
       toast.success("Code copié");
       window.setTimeout(() => setCopied((c) => (c === code ? "" : c)), 2600);
     } else toast.error("Copie indisponible. Maintenez le doigt sur le code pour le copier.");
+  }
+  if (loading || (user && onboarding.isPending)) {
+    return <Layout><main className="content-page access-gate"><div className="access-gate-card" role="status"><span className="access-gate-icon"><Clock3 /></span><h1>Chargement de votre espace</h1><p>Nous préparons votre parcours.</p></div></main></Layout>;
+  }
+  const latestProof = onboarding.data?.proofs?.[0];
+  if (user && latestProof?.status === "pending") {
+    return <Layout><main className="content-page"><section className="panel proof-status-page" aria-live="polite">
+      <span className="proof-status-icon"><Clock3 size={30} /></span>
+      <span className="section-kicker">DOSSIER DE VÉRIFICATION</span>
+      <h2>Votre demande est en cours de traitement.</h2>
+      <p>Votre photo ou vidéo a bien été reçue. Notre équipe vérifie votre dossier. Le résultat apparaîtra ici.</p>
+      {latestProof.preview_url && (latestProof.mime_type?.startsWith("video/") ? <video className="proof-media-preview" src={latestProof.preview_url} controls playsInline preload="metadata" /> : latestProof.mime_type?.startsWith("image/") ? <img className="proof-media-preview" src={latestProof.preview_url} alt="Preuve envoyée" /> : null)}
+      <div className="proof-status-line"><span>Statut</span><strong>En attente de vérification</strong></div>
+      <small>Vous n’avez rien d’autre à envoyer pour le moment.</small>
+    </section></main></Layout>;
   }
   return (
     <Layout>
