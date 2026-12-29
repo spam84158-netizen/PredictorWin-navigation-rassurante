@@ -15,6 +15,7 @@ import type { GameDef } from "@/lib/engine/games";
 import { assessCrashTemporal, waitForAnalysisDuration, type TemporalAssessment } from "@/lib/engine/timing";
 import { useGameData } from "@/hooks/use-game-data";
 import {
+  GameIdentityStrip,
   AnalysisPipeline,
   TemporalResultCard,
   gameProfile,
@@ -148,12 +149,9 @@ export function CrashModule({ game }: { game: GameDef }) {
   };
 
   return (
-    <main className={`engine-page pw-v4-page ${profile.accentClass}`}>
-      <section className="pw-v4-panel pw-v4-crash-launch">
-        <div className="pw-v4-panel-head">
-          <span className="pw-v4-kicker">{game.name.toUpperCase()}</span>
-          <h1>{game.name}</h1>
-        </div>
+    <main className={`engine-page pw-v4-page pw-analysis-page ${profile.accentClass}`}>
+      <GameIdentityStrip game={game} />
+      <section className="pw-v4-panel pw-v4-crash-launch pw-analysis-config">
         <button
           type="button"
           className="launch-button"
