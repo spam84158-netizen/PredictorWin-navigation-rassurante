@@ -82,6 +82,7 @@ export type Database = {
           display_name: string
           id: string
           preferred_platform: string | null
+          timezone: string | null
         }
         ComputedFields: never
         Insert: {
@@ -89,12 +90,14 @@ export type Database = {
           display_name?: string
           id: string
           preferred_platform?: string | null
+          timezone?: string | null
         }
         Update: {
           created_at?: string
           display_name?: string
           id?: string
           preferred_platform?: string | null
+          timezone?: string | null
         }
         Relationships: []
       }
