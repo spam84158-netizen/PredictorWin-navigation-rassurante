@@ -72,6 +72,7 @@ export function TemporalResultCard({
     </div>
     <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{launchedClock}</strong></div>
     <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
+    {processingMs != null && Number.isFinite(processingMs) && <div className="pw-analysis-launch-time"><span>Durée réelle du traitement</span><strong>{(processingMs / 1000).toFixed(1).replace(".", ",")} s</strong></div>}
     {analysisId && <div className="pw-analysis-launch-time"><span>Identifiant unique</span><strong>{analysisId}</strong></div>}
     {children}
     {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14}/> Relancer l’analyse</button>}
