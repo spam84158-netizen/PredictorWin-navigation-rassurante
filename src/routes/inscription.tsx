@@ -1,14 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Clock3, Copy, Info, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
+import { ArrowUpRight, Check, Clock3, Copy, Info, Play, ShieldCheck, Ticket } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, partnerLinks, promoCodes } from "@/lib/predictorwin";
-import { ProofPanel } from "@/components/predictorwin/proof-panel";
 import { getOnboarding } from "@/lib/onboarding.functions";
 import { PlatformLogo, PLATFORMS, SocialCard } from "@/components/predictorwin/logos";
-import { SignInControl } from "@/components/predictorwin/auth-controls";
 import { Reveal } from "@/components/predictorwin/motion";
 import { useAccount } from "@/hooks/use-account";
 import { toast } from "sonner";
@@ -176,22 +174,14 @@ function Inscription() {
           </Link>
         </Reveal>
 
-        {loading ? (
-          <p role="status">Vérification de votre connexion…</p>
-        ) : user ? (
-          <ProofPanel userId={user.id} />
-        ) : (
-          <section className="panel upload-panel">
-            <h2>
-              <Upload size={21} />
-              Votre preuve, dans votre espace privé.
-            </h2>
-            <p>Connectez-vous pour importer votre photo ou vidéo d’inscription et suivre son statut.</p>
-            <SignInControl className="primary-button" callbackURL="/inscription">
-              Se connecter pour importer <ArrowUpRight size={17} />
-            </SignInControl>
-          </section>
-        )}
+        <section className="panel upload-panel partner-done-panel">
+          <span className="section-kicker">DERNIÈRE ÉTAPE</span>
+          <h2>Vous avez terminé sur la plateforme partenaire ?</h2>
+          <p>Revenez ici et appuyez sur le bouton pour envoyer une seule photo ou vidéo de votre parcours.</p>
+          <Link className="primary-button" to="/preuve">
+            C’est fait <ArrowUpRight size={18} />
+          </Link>
+        </section>
       </main>
     </Layout>
   );
