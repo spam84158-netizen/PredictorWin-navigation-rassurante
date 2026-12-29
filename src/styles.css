@@ -4356,3 +4356,26 @@ html, body {
 }
 /* Les pages d'analyse gardent une largeur confortable sur ordinateur. */
 .pw-analysis-page { width:min(100%,1320px); }
+
+
+/* Final Mines hierarchy: keep the one-line instruction visible and make all
+   five selection counts equally easy to tap on narrow phone screens. */
+.pw-mines-analysis .pw-v4-panel-head p {
+  display: block !important;
+  max-width: 58ch;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pw-mines-analysis .pw-mines-choice-group:nth-of-type(3) > div {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.pw-mines-analysis .pw-mines-result-meta {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.pw-mines-analysis .pw-mines-result-meta strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
