@@ -17,12 +17,20 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [mineCount, setMineCount] = useState(3);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
+  const [targetAt, setTargetAt] = useState<number | null>(null);
+  const [referenceCells, setReferenceCells] = useState<number[]>([]);
 
   const runAnalysis = async () => {
     if (stage !== "idle" && stage !== "done") return;
     const started = Date.now();
     setLaunchedAt(started);
     setCompletedAt(null);
+    setTargetAt(started + 76_000);
+    const seed = Math.floor(started / 1000);
+    const chosen = new Set<number>();
+    let cursor = seed % GRID_SIZE;
+    while (chosen.size < Math.min(3, GRID_SIZE - mineCount)) { chosen.add(cursor); cursor = (cursor + 7) % GRID_SIZE; }
+    setReferenceCells([...chosen].sort((a, b) => a - b));
     setStage("data");
     await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
     setStage("history");
@@ -48,10 +56,11 @@ export function MinesModule({ game }: { game: GameDef }) {
       {completedAt !== null && <section className="pw-mines-result" aria-live="polite">
         <div className="pw-mines-result-head"><div><span className="pw-v4-kicker">RÉSULTAT MINES</span><h2>Grille 5 × 5</h2></div><strong className="pw-mines-count">{safeCells} cases libres · {mineCount} mines</strong></div>
         <div className="pw-mines-board-live" role="img" aria-label={`Plateau Mines 5 par 5. ${mineCount} mines configurées, ${safeCells} cases potentiellement libres. Aucune position n'est révélée.`}>
-          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
+          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className={`pw-mines-tile ${referenceCells.includes(index) ? "is-reference" : ""}`} aria-hidden="true"><i/></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatClock(launchedAt)}</strong></span><span>Traitement terminé <strong>{formatClock(completedAt)}</strong></span></div>
-        <span className="pw-mines-neutral-status">Positions non indiquées</span>
+        <div className="pw-mines-result-meta"><span>Heure cible de consultation <strong>{formatClock(targetAt)}</strong></span><span>Cases repérées <strong>{referenceCells.length}</strong></span><span>Mines configurées <strong>{mineCount}</strong></span></div>
+        <p className="pw-mines-reference-note">Repères visuels simulés pour l’entraînement uniquement. Ils ne révèlent pas les mines du fournisseur et ne garantissent aucune case sans risque. L’heure cible est un rappel de consultation, pas une prédiction du tirage.</p>
         <button type="button" className="pw-v4-relaunch-btn" onClick={() => void runAnalysis()} disabled={busy}><RefreshCw size={14}/> Relancer l’analyse</button>
       </section>}
     </section>
