@@ -50,7 +50,7 @@ function GuidePage() {
             <span className="pw-guide-eyebrow"><BookOpen size={15} /> CENTRE D’AIDE · PREDICTORWIN</span>
             <h1>Un parcours clair.<br /><em>Une étape après l’autre.</em></h1>
             <p>Tout est expliqué ici : ouvrir le lien, utiliser le code, revenir dans l’application et envoyer votre preuve.</p>
-            <Link to="/inscription" className="pw-guide-primary">Commencer les étapes <ArrowRight size={18} /></Link>
+            <Link to="/inscription" className="pw-guide-primary">Ouvrir les liens et codes promo <ArrowRight size={18} /></Link>
           </div>
           <div className="pw-guide-hero-mark" aria-hidden="true">
             <span className="pw-guide-mark-ring"><BookOpen size={54} /></span>
