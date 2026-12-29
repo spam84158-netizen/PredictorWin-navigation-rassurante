@@ -43,7 +43,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide vidéo</Link>
           {user && <Link to="/espace-ia" onClick={close}><BrainCircuit size={16}/> Espace IA</Link>}
-          {user && <Link to="/formation" onClick={close}><GraduationCap size={16}/> Formation</Link>
+          {user && <Link to="/formation" onClick={close}><GraduationCap size={16}/> Formation</Link>}
           {!admin && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
           {admin && <Link to="/admin" className="main-nav-registration admin-nav-entry" onClick={close}><ShieldCheck size={16}/> Tableau administrateur</Link>}
           {user && <button className="main-nav-signout" type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> <span>{signingOut ? "Déconnexion…" : "Se déconnecter"}</span></button>}
