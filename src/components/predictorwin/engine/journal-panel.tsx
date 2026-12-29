@@ -66,7 +66,7 @@ export function JournalPanel({
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
-    if (busy || liveCount === 0) return;
+    if (busy) return;
     setOutput(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
@@ -227,7 +227,7 @@ export function JournalPanel({
         <button
           type="button"
           className="launch-button"
-          disabled={liveCount === 0 || busy}
+          disabled={busy}
           onClick={() => void runAnalysis()}
         >
           <span className="launch-glow" />
