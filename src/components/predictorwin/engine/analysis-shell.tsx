@@ -118,47 +118,9 @@ export function gameProfile(gameId: GameId): {
   }
 }
 
-export function GameIdentityStrip({
-  game,
-  dataCount,
-  sourceLabel,
-}: {
-  game: GameDef;
-  dataCount?: number;
-  sourceLabel?: string;
-}) {
+export function GameIdentityStrip({ game }: { game: GameDef; dataCount?: number; sourceLabel?: string }) {
   const profile = gameProfile(game.id);
-  return (
-    <header className={`pw-v4-hero ${profile.accentClass}`}>
-      <div className="pw-v4-hero-main">
-        <span className="pw-v4-emblem">
-          <GameEmblem gameId={game.id} size={22} />
-        </span>
-        <div className="pw-v4-hero-copy">
-          <span className="pw-v4-kicker">
-            {game.kicker} · {ENGINE_VERSION}
-          </span>
-          <h1>{game.name}</h1>
-        </div>
-      </div>
-      <div className="pw-v4-hero-meta">
-        <div>
-          <small>Éditeur</small>
-          <strong>{game.editor}</strong>
-        </div>
-        <div>
-          <small>RTP annoncé</small>
-          <strong>{game.rtp != null ? `${(game.rtp * 100).toFixed(1).replace(".", ",")} %` : "Variable"}</strong>
-        </div>
-        {dataCount != null && (
-          <div>
-            <small>{sourceLabel ?? "Données"}</small>
-            <strong>{dataCount}</strong>
-          </div>
-        )}
-      </div>
-    </header>
-  );
+  return <header className={`pw-v4-hero pw-v4-hero-compact ${profile.accentClass}`}><div className="pw-v4-hero-main"><span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={22} /></span><div className="pw-v4-hero-copy"><h1>{game.name}</h1></div></div></header>;
 }
 
 export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs?: number | null | undefined }) {
