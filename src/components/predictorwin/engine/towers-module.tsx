@@ -316,10 +316,7 @@ export function TowersModule({ game }: { game: GameDef }) {
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         >
-          <p className="prediction-disclaimer">
-            Les colonnes sûres sont tirées aléatoirement à chaque étage. Le pourcentage affiché dans chaque case est identique sur l’étage : il mesure la probabilité théorique, jamais la position cachée d’un piège.
-          </p>
-        </TemporalResultCard>
+      </TemporalResultCard>
       )}
     </main>
   );
