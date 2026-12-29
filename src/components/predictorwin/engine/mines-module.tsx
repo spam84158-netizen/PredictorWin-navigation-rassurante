@@ -2,17 +2,11 @@ import { useState } from "react";
 import { Calculator, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { GameIdentityStrip } from "./analysis-shell";
+import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
 const PICK_OPTIONS = [1, 2, 3, 4, 5] as const;
-function choose(n: number, k: number): number {
-  if (k < 0 || k > n) return 0;
-  let value = 1;
-  for (let i = 1; i <= k; i++) value = (value * (n - i + 1)) / i;
-  return value;
-}
-
 function formatClock(value: number | null): string {
   if (value === null) return "—";
   return new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -29,7 +23,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   };
 
   const safeCells = GRID_SIZE - mineCount;
-  const safeProbability = choose(safeCells, pickCount) / choose(GRID_SIZE, pickCount);
+  const safeProbability = minesAllSafeProbability(mineCount, pickCount);
 
   return <main className="engine-page pw-v4-page pw-accent-mines pw-analysis-page">
     <GameIdentityStrip game={game}/>
