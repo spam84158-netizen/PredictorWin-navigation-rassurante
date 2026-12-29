@@ -4338,3 +4338,21 @@ html, body {
   .pw-mines-analysis .pw-mines-select-board { gap:4px; padding:7px; }
   .pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile { min-height:0; }
 }
+
+
+/* Header harmonisé : un seul menu regroupe les réglages et la navigation mobile. */
+.header-more-button { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--foreground); }
+.predictor-header-menu { min-width:230px; max-width:calc(100vw - 24px); padding:7px; }
+.header-menu-preferences { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 10px; color:var(--muted-foreground); font-size:12px; }
+.header-menu-preferences .theme-toggle { width:34px; height:34px; }
+.header-menu-mobile-item { display:none; }
+@media(max-width:760px) {
+  .site-header { gap:8px; }
+  .site-header .header-actions { gap:8px; }
+  .site-header .header-login { max-width:142px; overflow:hidden; text-overflow:ellipsis; }
+  .predictor-header-menu .header-menu-mobile-item { display:flex; }
+  .predictor-header-menu [role="menuitem"] { min-height:42px; gap:10px; }
+  .predictor-header-menu .header-menu-preferences { border-bottom:1px solid var(--border); margin-bottom:5px; }
+}
+/* Les pages d'analyse gardent une largeur confortable sur ordinateur. */
+.pw-analysis-page { width:min(100%,1320px); }
