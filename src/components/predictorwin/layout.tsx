@@ -12,6 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { SignInControl } from "./auth-controls";
 import { SocialIcons } from "./logos";
 import { isPredictorWinAdmin } from "@/lib/admin-access";
+import { getActiveNotifications } from "@/lib/admin.functions";
 
 export function Layout({ children, minimal = false }: { children: ReactNode; minimal?: boolean }) {
   const { user } = useAccount();
@@ -19,6 +20,8 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
   const query = useQueryClient();
   const readOnboarding = useServerFn(getOnboarding);
   const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 10000 });
+  const readNotifications = useServerFn(getActiveNotifications);
+  const notifications = useQuery({ queryKey: ["active-notifications", user?.id], queryFn: () => readNotifications(), enabled: Boolean(user), refetchInterval: 60000, retry: false });
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const close = () => setOpen(false);
@@ -103,6 +106,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           </button>}
         </div>
       </header>
+      {user && notifications.data?.notifications?.length ? <section className="member-notifications" aria-label="Notifications PredictorWin">{notifications.data.notifications.map((item) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString("fr-FR")}</small></div></article>)}</section> : null}
       <div className="page-enter">{children}</div>
       <footer className="site-footer">
         <div><Brand /><p>Comprendre. Mesurer. Garder le contrôle.</p></div>
