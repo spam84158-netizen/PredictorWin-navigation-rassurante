@@ -42,7 +42,7 @@ export function TowersModule({ game }: { game: GameDef }) {
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
-    if (busy || data.loading) return;
+    if (busy) return;
     setResult(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
@@ -290,7 +290,7 @@ export function TowersModule({ game }: { game: GameDef }) {
               type="button"
               className="launch-button"
               onClick={() => void runAnalysis()}
-              disabled={busy || data.loading}
+              disabled={busy}
             >
               <span className="launch-glow" />
               <Play size={17} />
