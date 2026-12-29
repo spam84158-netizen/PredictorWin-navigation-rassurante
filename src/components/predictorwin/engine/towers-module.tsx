@@ -24,6 +24,7 @@ interface TowersResult {
   levels: number;
   temporal: TemporalAssessment;
   processingMs: number;
+  recommendedColumns: number[];
 }
 
 export function TowersModule({ game }: { game: GameDef }) {
@@ -76,6 +77,10 @@ export function TowersModule({ game }: { game: GameDef }) {
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(0.1, t1 - t0);
 
+    const randomValues = new Uint32Array(levels);
+    crypto.getRandomValues(randomValues);
+    const recommendedColumns = Array.from(randomValues, (value) => value % preset.columns);
+
     setResult({
       ladder,
       main,
@@ -85,6 +90,7 @@ export function TowersModule({ game }: { game: GameDef }) {
       levels,
       temporal,
       processingMs,
+      recommendedColumns,
     });
     setStage("done");
 
@@ -252,7 +258,7 @@ export function TowersModule({ game }: { game: GameDef }) {
                     style={{ gridTemplateColumns: `repeat(${preset.columns}, minmax(0, 1fr))` }}
                   >
                     {Array.from({ length: preset.columns }, (_, col) => (
-                      <div key={col} className="pw-v4-tower-cell">
+                      <div key={col} className={`pw-v4-tower-cell ${result?.recommendedColumns[floor.step - 1] === col ? "is-recommended" : ""}`}>
                         <span>{isScanned ? `${Math.round(floor.stepProbability * 100)} %` : "?"}</span>
                       </div>
                     ))}
@@ -301,6 +307,17 @@ export function TowersModule({ game }: { game: GameDef }) {
         </div>
       </section>
 
+      {result && (
+        <section className="pw-v4-panel pw-towers-picks">
+          <div className="pw-v4-panel-head"><span className="pw-v4-kicker">RÉSULTAT TOWERS</span><h2>Cases proposées par étage</h2></div>
+          <div className="pw-towers-picks-list">
+            {result.recommendedColumns.map((column, index) => (
+              <div key={index}><span>Étage {index + 1}</span><strong>Colonne {column + 1}</strong></div>
+            ))}
+          </div>
+          <small>Sélection indicative : les cases réelles sont tirées au hasard dans l’application et ne peuvent pas être garanties.</small>
+        </section>
+      )}
       {result && (
         <TemporalResultCard
           game={game}
