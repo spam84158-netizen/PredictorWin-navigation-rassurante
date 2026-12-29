@@ -45,3 +45,86 @@ export const reviewProof = createServerFn({ method: "POST" })
     if (error) throw new Error("La décision n’a pas été enregistrée.");
     return { updated: true, status: data.status };
   });
+
+
+export const getAdminUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    assertAdmin(context.claims as unknown as Record<string, unknown>);
+    const { supabaseAdmin } = await import("@/integrations/supabase/direct-admin.server");
+    const db = supabaseAdmin as any;
+    const [listed, bans] = await Promise.all([
+      supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 100 }),
+      db.from("predictorwin_account_bans").select("user_id,reason,created_at"),
+    ]);
+    if (listed.error) throw new Error("La liste des comptes ne peut pas être chargée.");
+    if (bans.error) throw new Error("Les statuts de compte ne peuvent pas être chargés. Exécutez la migration 05.");
+    const banned = new Map((bans.data ?? []).map((item: any) => [item.user_id, item]));
+    return {
+      users: listed.data.users.map((user) => ({
+        id: user.id,
+        email: user.email ?? "E-mail indisponible",
+        created_at: user.created_at,
+        confirmed: Boolean(user.email_confirmed_at),
+        banned: banned.has(user.id),
+        ban_reason: banned.get(user.id)?.reason ?? "",
+      })),
+    };
+  });
+
+export const setAccountBan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    userId: z.string().uuid(),
+    banned: z.boolean(),
+    reason: z.string().trim().max(500).default(""),
+  }))
+  .handler(async ({ data, context }) => {
+    const adminEmail = assertAdmin(context.claims as unknown as Record<string, unknown>);
+    if (data.userId === context.userId) throw new Error("Vous ne pouvez pas bannir votre propre compte.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/direct-admin.server");
+    const db = supabaseAdmin as any;
+    const updated = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
+      ban_duration: data.banned ? "876000h" : "none",
+    });
+    if (updated.error) throw new Error("Le statut du compte n’a pas pu être modifié.");
+    if (data.banned) {
+      const saved = await db.from("predictorwin_account_bans").upsert({
+        user_id: data.userId, reason: data.reason, banned_by: adminEmail,
+      }, { onConflict: "user_id" });
+      if (saved.error) throw new Error("Le compte est bloqué, mais le motif n’a pas été enregistré. Vérifiez la migration 05.");
+    } else {
+      const removed = await db.from("predictorwin_account_bans").delete().eq("user_id", data.userId);
+      if (removed.error) throw new Error("Le compte est réactivé, mais son historique de bannissement n’a pas été nettoyé.");
+    }
+    return { updated: true, banned: data.banned };
+  });
+
+export const publishAdminNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    title: z.string().trim().min(1).max(120),
+    body: z.string().trim().min(1).max(2000),
+    imageUrl: z.string().trim().url().max(2048).refine((value) => value.startsWith("https://"), "L’image doit utiliser HTTPS.").optional().or(z.literal("")),
+  }))
+  .handler(async ({ data, context }) => {
+    const adminEmail = assertAdmin(context.claims as unknown as Record<string, unknown>);
+    const { supabaseAdmin } = await import("@/integrations/supabase/direct-admin.server");
+    const db = supabaseAdmin as any;
+    const { error } = await db.from("predictorwin_notifications").insert({
+      title: data.title, body: data.body, image_url: data.imageUrl || null, created_by: adminEmail, active: true,
+    });
+    if (error) throw new Error("La notification n’a pas pu être publiée. Vérifiez la migration 05.");
+    return { published: true };
+  });
+
+export const getActiveNotifications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = context.supabase as any;
+    const { data, error } = await db.from("predictorwin_notifications")
+      .select("id,title,body,image_url,created_at").eq("active", true)
+      .order("created_at", { ascending: false }).limit(8);
+    if (error) throw new Error("Les notifications ne peuvent pas être chargées.");
+    return { notifications: data ?? [] };
+  });
