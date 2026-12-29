@@ -4429,3 +4429,19 @@ html, body {
   background: linear-gradient(145deg, #a94d13, #71300d);
   box-shadow: inset 0 0 0 1px #ffb44b, 0 0 12px #f59e0b38;
 }
+
+
+/* Mines simulated suggestions: distinguish them from the user's own selection. */
+.pw-mines-result-board .pw-mines-tile.is-proposed {
+  border: 2px dashed #d4ff00;
+  background: linear-gradient(145deg, #34411a, #1b2410);
+  color: #efffb5;
+  box-shadow: inset 0 0 0 1px #d4ff0033, 0 0 10px #d4ff0022;
+}
+.pw-mines-result-board .pw-mines-tile.is-reference.is-proposed {
+  border: 2px solid #f59e0b;
+  outline: 2px dashed #d4ff00;
+  outline-offset: -5px;
+  background: linear-gradient(135deg, #8d3e11 0 50%, #273315 50% 100%);
+  color: #fff;
+}
