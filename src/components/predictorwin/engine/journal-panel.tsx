@@ -15,6 +15,7 @@ import type { GameDef } from "@/lib/engine/games";
 import {
   assessNonCrashTemporal,
   measureRoundsCadence,
+  waitForAnalysisDuration,
   type TemporalAssessment,
 } from "@/lib/engine/timing";
 import type { useGameData } from "@/hooks/use-game-data";
@@ -95,6 +96,7 @@ export function JournalPanel({
       roundsCount: report.n,
     });
 
+    await waitForAnalysisDuration(launchedAt);
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(report.processingMs, t1 - t0);
 
