@@ -77,12 +77,12 @@ export const getGameAccess = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const email = String(context.claims["email"] ?? "").trim().toLowerCase();
     const isAdmin = PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin === email);
-    const { data: allowed, error } = await context.supabase.rpc(
+    const { data: allowed, error } = await (context.supabase as any).rpc(
       "predictorwin_has_game_access",
       { p_game: data.game },
     );
     if (error) throw new Error("Le statut d’accès au module ne peut pas être vérifié.");
-    const { data: referralData, error: referralError } = await context.supabase.rpc("predictorwin_referral_status");
+    const { data: referralData, error: referralError } = await (context.supabase as any).rpc("predictorwin_referral_status");
     if (referralError) throw new Error("Le statut de parrainage ne peut pas être chargé.");
     const referral = (referralData ?? {}) as { referral_count?: number | string | null; referral_code?: string | null };
     return {
