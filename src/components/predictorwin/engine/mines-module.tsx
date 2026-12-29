@@ -175,6 +175,7 @@ export function MinesModule({ game }: { game: GameDef }) {
           <div className="pw-v4-input-wrap">
             <input
               type="number"
+              aria-label="Nombre de cases à évaluer"
               min={1}
               max={safeCells}
               step={1}
