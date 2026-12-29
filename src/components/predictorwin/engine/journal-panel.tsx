@@ -93,26 +93,26 @@ export function JournalPanel({
 
     await waitForAnalysisDuration(launchedAt);
     const completedAt = Date.now();
-    const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const processingMs = Math.max(report.processingMs, t1 - t0);
-
-    setOutput({ report, temporal, processingMs, analysisId, completedAt });
-    setStage("done");
-
-    void data
-      .recordRun(
+    try {
+      await data.recordRun(
         report.n,
         {
-          resume: report.n > 0 ? `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}` : "Aucune donnée réelle disponible", analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
+          resume: report.n > 0 ? `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}` : "Aucune donnée réelle disponible",
+          analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
         },
         false,
-      )
-      .then(
-        () => toast.success("Analyse enregistrée"),
-        () => toast.error("Analyse calculée, mais elle n’a pas pu être enregistrée."),
       );
+      const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const processingMs = Math.max(report.processingMs, t1 - t0);
+      setOutput({ report, temporal, processingMs, analysisId, completedAt });
+      setStage("done");
+      toast.success("Analyse enregistrée");
+    } catch {
+      setStage("idle");
+      toast.error("Analyse calculée, mais son enregistrement n’a pas été confirmé. Aucun résultat n’est publié.");
+    }
   };
 
   const quickPresets = isSlots
