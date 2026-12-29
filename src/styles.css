@@ -2344,7 +2344,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width: 640px) { .platform-selection { grid-template-columns: 1fr; gap: 14px; } .platform-tile { min-height: 180px; } }
 
 /* Accueil immersif : les bandes sont ouvertes sur toute la largeur de la page. */
-.welcome-page { position: relative; min-height: 100svh; isolation: isolate; overflow: clip; }
+.welcome-page { position: relative; min-height: 100svh; isolation: isolate; overflow-x: clip; overflow-y: visible; }
 .welcome-light { position: absolute; pointer-events: none; inset: 0 0 auto; height: 880px; z-index: -1; background: radial-gradient(ellipse at 50% 25%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 62%); animation: welcome-glow 9s ease-in-out infinite alternate; }
 .welcome-header { height: 94px; max-width: 1440px; padding: 0 clamp(22px, 5vw, 80px); margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .welcome-header-right { display: flex; align-items: center; gap: 24px; }
