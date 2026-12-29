@@ -70,10 +70,7 @@ export function StatusBar({
   onRefresh: () => void;
 }) {
   const now = useNow();
-  const [zone, setZone] = useState("");
-  useEffect(() => {
-    setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  }, []);
+  const { timeZone } = useTimezone();
   const left = now != null && nextRefreshAt != null ? Math.max(0, Math.ceil((nextRefreshAt - now) / 1000)) : null;
   return (
     <div className="status-bar" role="status" aria-live="off">
@@ -81,8 +78,8 @@ export function StatusBar({
         <span className="status-label">
           <Clock3 size={13} /> Heure locale
         </span>
-        <span className="clock-digits">{formatClock(now)}</span>
-        <small>{zone || "Fuseau de l’appareil"}</small>
+        <span className="clock-digits">{formatTimeInZone(now, timeZone)}</span>
+        <small>{timeZone}</small>
       </div>
       <div className={`status-cell source-${source}`}>
         <span className="status-label">
@@ -95,12 +92,12 @@ export function StatusBar({
       </div>
       <div className="status-cell">
         <span className="status-label">Dernière donnée reçue</span>
-        <strong className="mono">{lastDataAt ? formatClock(lastDataAt) : "—"}</strong>
-        <small>{lastDataAt ? formatDateTime(lastDataAt).slice(0, 10) : ""}</small>
+        <strong className="mono">{lastDataAt ? formatTimeInZone(lastDataAt, timeZone) : "—"}</strong>
+        <small>{lastDataAt ? formatDateTimeInZone(lastDataAt, timeZone).slice(0, 10) : ""}</small>
       </div>
       <div className="status-cell">
         <span className="status-label">Dernier calcul</span>
-        <strong className="mono">{formatClock(computedAt)}</strong>
+        <strong className="mono">{formatTimeInZone(computedAt, timeZone)}</strong>
         <small>{left != null ? `Actualisation dans ${left} s` : "En attente"}</small>
       </div>
       <button type="button" className="status-refresh" onClick={onRefresh} aria-label="Actualiser l’analyse maintenant">
@@ -220,6 +217,7 @@ export function RoundsPanel({
   onToggleSimulation?: () => void;
   quick?: { label: string; value: number }[];
 }) {
+  const { timeZone } = useTimezone();
   const [value, setValue] = useState("");
   const [bulk, setBulk] = useState("");
   const [open, setOpen] = useState(false);
@@ -334,9 +332,9 @@ export function RoundsPanel({
               .slice(-40)
               .reverse()
               .map((r) => (
-                <span key={r.id} className="round-chip" title={r.at ? formatDateTime(r.at) : "Importé sans horodatage"}>
+                <span key={r.id} className="round-chip" title={r.at ? formatDateTimeInZone(r.at, timeZone) : "Importé sans horodatage"}>
                   <b>{r.value.toFixed(2).replace(".", ",")}</b>
-                  <small>{r.at ? formatClock(r.at) : "import"}</small>
+                  <small>{r.at ? formatTimeInZone(r.at, timeZone) : "import"}</small>
                   <button type="button" aria-label={`Supprimer le tour ${r.value.toFixed(2)}`} disabled={busy} onClick={() => void run(() => onRemove(r.id), "Tour supprimé")}>
                     <X size={12} />
                   </button>
@@ -358,6 +356,7 @@ export function RoundsPanel({
 }
 
 export function RunsHistory({ runs, emptyText }: { runs: StoredRun[]; emptyText: string }) {
+  const { timeZone } = useTimezone();
   if (runs.length === 0) return <p className="chart-empty">{emptyText}</p>;
   return (
     <div className="runs-table-wrap">
@@ -374,7 +373,7 @@ export function RunsHistory({ runs, emptyText }: { runs: StoredRun[]; emptyText:
         <tbody>
           {runs.map((r) => (
             <tr key={r.id}>
-              <td className="mono">{formatDateTime(r.computedAt)}</td>
+              <td className="mono">{formatDateTimeInZone(r.computedAt, timeZone)}</td>
               <td>{GAMES.find((g) => g.id === r.game)?.name ?? r.game}</td>
               <td className="mono">{r.sampleSize}</td>
               <td>
