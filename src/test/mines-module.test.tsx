@@ -30,7 +30,7 @@ describe("Mines interactive 5x5 selector", () => {
     const cells = within(grid).getAllByRole("button");
     expect(cells).toHaveLength(25);
     expect(cells[0]!).toHaveTextContent("1");
-    expect(cells[24]).toHaveTextContent("25");
+    expect(cells[24]!).toHaveTextContent("25");
     expect(cells.every((cell) => cell.getAttribute("aria-pressed") === "false")).toBe(true);
   });
 
@@ -42,8 +42,8 @@ describe("Mines interactive 5x5 selector", () => {
     expect(cells[4]!).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("1 / 1 sélectionnée(s)")).toBeInTheDocument();
     expect(cells[0]!).toBeDisabled();
-    fireEvent.click(cells[4]);
-    expect(cells[4]).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(cells[4]!);
+    expect(cells[4]!).toHaveAttribute("aria-pressed", "false");
     expect(cells[0]!).toBeEnabled();
   });
 
