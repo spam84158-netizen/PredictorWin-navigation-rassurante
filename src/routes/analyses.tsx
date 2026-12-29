@@ -42,7 +42,7 @@ function Analyses() {
   const runsFn = useServerFn(listRuns);
   const clearFn = useServerFn(clearRuns);
   const accessFn = useServerFn(getGameAccess);
-  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn(), enabled: !!user && !isAdmin });
+  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn({ data: { game: "lucky-jet" } }), enabled: !!user && !isAdmin });
   const approved = isAdmin || access.data?.status === "approved";
   const runs = useQuery({ queryKey: ["runs", "all", user?.id], queryFn: () => runsFn({ data: {} }), enabled: !!user && approved });
   const clear = useMutation({
