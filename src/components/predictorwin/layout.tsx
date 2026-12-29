@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MoreVertical, Clock3 } from "lucide-react";
 import { Menu, ShieldCheck, X, LogOut, UserRoundPlus, BookOpen, BrainCircuit, GraduationCap } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { TimezoneProvider, useTimezone } from "./timezone-provider";
+import { formatDateTimeInZone } from "@/lib/timezone";
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -35,6 +38,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
     }
   }
   return (
+    <TimezoneProvider userId={user?.id ?? null}>
     <div className="site">
       <header className={minimal ? "site-header auth-header" : "site-header"}>
         <Brand />
@@ -51,6 +55,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         </nav>}
         <div className="header-actions">
           <ThemeToggle />
+          {!minimal && <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Plus de paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
           {!minimal && (user ? (
             <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
               {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
@@ -72,5 +77,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         <span>© 2026 PredictorWin</span>
       </footer>
     </div>
+    </TimezoneProvider>
   );
 }
