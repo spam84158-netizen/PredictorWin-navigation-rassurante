@@ -4032,3 +4032,12 @@ html, body {
 .pw-v4-hero-compact .pw-v4-hero-meta { display:none; }
 .pw-v4-hero-compact .pw-v4-kicker { display:none; }
 @media(max-width:520px) { .pw-v4-clock-grid { gap:7px; } .pw-v4-clock-grid .pw-v4-field-tile { padding:12px 5px; } .pw-v4-result-code { padding:12px; } }
+
+/* Masquer les panneaux pédagogiques et les réglages verbeux dans les analyses Mines/Towers. */
+.pw-accent-mines .pw-v4-panel-head, .pw-accent-towers .pw-v4-panel-head,
+.pw-accent-mines .pw-v4-config-grid, .pw-accent-towers .pw-v4-config-grid,
+.pw-accent-mines .pw-v4-mines-board-shell, .pw-accent-mines .pw-v4-live-mini-stats,
+.pw-accent-towers .pw-v4-tower-shell, .pw-accent-towers .pw-v4-live-mini-stats,
+.pw-accent-mines .pw-v4-mines-legend { display:none !important; }
+.pw-accent-mines .pw-v4-mines-layout, .pw-accent-towers .pw-v4-towers-layout { display:block; }
+.pw-accent-mines .pw-v4-mines-actions, .pw-accent-towers .pw-v4-towers-side { display:grid; gap:12px; }
