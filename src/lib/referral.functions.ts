@@ -6,14 +6,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 export const getReferralStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await (context.supabase as any).rpc("predictorwin_referral_status");
+    const { data, error } = await (context.supabase as any).rpc("predictorwin_training_access");
     if (error) throw new Error("Le lien de parrainage ne peut pas être chargé.");
-    const row = (data ?? {}) as { referral_code?: string | null; referral_count?: number | string | null };
+    const row = (data ?? {}) as { referral_code?: string | null; referral_count?: number | string | null; required?: number | null; unlocked?: boolean | null };
     return {
       code: row.referral_code ?? "",
       count: Number(row.referral_count ?? 0),
-      required: 15,
-      unlocked: Number(row.referral_count ?? 0) >= 15,
+      required: Number(row.required ?? 15),
+      unlocked: Boolean(row.unlocked),
     };
   });
 
