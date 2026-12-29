@@ -68,7 +68,7 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
       const script = existing ?? document.createElement("script");
       const onLoad = () => renderGoogleButton();
       script.addEventListener("load", onLoad);
-      if (!existing) { script.src = "https://accounts.google.com/gsi/client"; script.async = true; script.defer = true; script.dataset.predictorwinGoogleIdentity = "true"; document.head.appendChild(script); }
+      if (!existing) { script.src = "https://accounts.google.com/gsi/client"; script.async = true; script.defer = true; script.dataset["predictorwinGoogleIdentity"] = "true"; document.head.appendChild(script); }
       return () => { cancelled = true; script.removeEventListener("load", onLoad); };
     }
     return () => { cancelled = true; };
