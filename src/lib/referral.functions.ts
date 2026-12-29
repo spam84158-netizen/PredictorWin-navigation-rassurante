@@ -12,8 +12,8 @@ export const getReferralStatus = createServerFn({ method: "GET" })
     return {
       code: row.referral_code ?? "",
       count: Number(row.referral_count ?? 0),
-      required: 5,
-      unlocked: Number(row.referral_count ?? 0) >= 5,
+      required: 15,
+      unlocked: Number(row.referral_count ?? 0) >= 15,
     };
   });
 
