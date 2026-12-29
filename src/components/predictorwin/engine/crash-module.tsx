@@ -2,7 +2,7 @@ import {
   Play,
   Plane,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   analyzeCrash,
@@ -44,17 +44,6 @@ export function CrashModule({ game }: { game: GameDef }) {
   const split = 0.5;
   const [stage, setStage] = useState<PipelineStage>("idle");
   const [output, setOutput] = useState<CrashAnalysisOutput | null>(null);
-  // Les analyses de production utilisent exclusivement les tours réellement importés.
-  // Aucun historique synthétique ou résultat simulé ne remplace les données absentes.
-  const rounds = useMemo(
-    () => data.rounds.map((round) => ({ value: round.value, at: round.at })),
-    [data.rounds],
-  );
-
-  const liveCotes = useMemo(
-    () => autoCotes(rounds.map((r) => r.value), game.rtp ?? 0.97),
-    [rounds, game.rtp],
-  );
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
