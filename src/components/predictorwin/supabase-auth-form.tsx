@@ -79,7 +79,7 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
         size: "large",
         text: "continue_with",
         shape: "rectangular",
-        width: Math.min(target.clientWidth || 320, 400),
+        width: 320,
         logo_alignment: "left",
       });
     };
