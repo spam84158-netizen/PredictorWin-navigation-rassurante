@@ -59,7 +59,7 @@ export const getAdminUsers = createServerFn({ method: "GET" })
     ]);
     if (listed.error) throw new Error("La liste des comptes ne peut pas être chargée.");
     if (bans.error) throw new Error("Les statuts de compte ne peuvent pas être chargés. Exécutez la migration 05.");
-    const banned = new Map((bans.data ?? []).map((item: any) => [item.user_id, item]));
+    const banned = new Map<string, { reason?: string }>((bans.data ?? []).map((item: any) => [String(item.user_id), { reason: String(item.reason ?? "") }]));
     return {
       users: listed.data.users.map((user) => ({
         id: user.id,
