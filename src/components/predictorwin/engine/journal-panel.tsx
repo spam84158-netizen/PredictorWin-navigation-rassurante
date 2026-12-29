@@ -27,6 +27,7 @@ interface JournalAnalysisOutput {
   processingMs: number;
   analysisId: string;
   completedAt: number;
+  simulation: boolean;
 }
 
 export function JournalPanel({
@@ -71,7 +72,27 @@ export function JournalPanel({
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
 
     setStage("history");
-    const rounds = data.rounds.map((round) => ({ value: round.value, at: round.at }));
+    const simulation = data.rounds.length === 0;
+    const seedBytes = new Uint32Array(1);
+    crypto.getRandomValues(seedBytes);
+    const seed = seedBytes[0] || 1;
+    const rtpReference = game.rtp ?? 0.97;
+    let randomState = seed >>> 0;
+    const random = () => {
+      randomState ^= randomState << 13;
+      randomState ^= randomState >>> 17;
+      randomState ^= randomState << 5;
+      return (randomState >>> 0) / 4294967296;
+    };
+    // Scénarios distincts et explicitement hypothétiques : aucun résultat fournisseur n'est prétendu.
+    const rounds = simulation
+      ? Array.from({ length: 120 }, (_, index) => {
+          const payout = isSlots
+            ? (random() < rtpReference / 5 ? 5 : 0)
+            : (random() < rtpReference / 2 ? 2 : 0);
+          return { value: payout, at: launchedAt - (120 - index) * roundSeconds * 1000 };
+        })
+      : data.rounds.map((round) => ({ value: round.value, at: round.at }));
     const cad = measureRoundsCadence(
       rounds.map((r) => r.at),
       roundSeconds,
@@ -87,7 +108,7 @@ export function JournalPanel({
       launchedAt,
       cadenceSeconds: cad.seconds,
       cadenceMeasured: cad.measured,
-      eventProbabilityPerRound: report.n > 0 ? report.hitRate.p : null,
+      eventProbabilityPerRound: simulation ? null : report.n > 0 ? report.hitRate.p : null,
       roundsCount: report.n,
     });
 
@@ -96,7 +117,7 @@ export function JournalPanel({
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(report.processingMs, t1 - t0);
 
-    setOutput({ report, temporal, processingMs, analysisId, completedAt });
+    setOutput({ report, temporal, processingMs, analysisId, completedAt, simulation });
     setStage("done");
 
     void data
@@ -106,7 +127,10 @@ export function JournalPanel({
           resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
-          simulation: false,
+          simulation,
+          simulationModel: simulation ? (isSlots ? "gates_scenario_5x_vs_zero" : "instant_double_scenario_2x_vs_zero") : null,
+          simulationSeed: simulation ? seed : null,
+          simulationAssumption: simulation ? `120 tours synthétiques ; retour ${isSlots ? "5× avec probabilité RTP/5, sinon 0×" : "2× avec probabilité RTP/2, sinon 0×"} ; RTP de référence ${num(rtpReference * 100, 1)} % ; aucune donnée fournisseur.` : null,
         },
         false,
       )
@@ -232,9 +256,10 @@ export function JournalPanel({
           game={game}
           analysisId={output.analysisId}
           temporal={output.temporal}
-          resultHeadline={output.report.n > 0 ? `Retour mesuré ${num(output.report.meanReturn * 100, 1)} %` : "Données insuffisantes"}
-          resultDetail={output.report.n > 0 ? `${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %) · ${game.rtpNote}` : "Aucun tour réel enregistré. Ajoutez des résultats vérifiés pour calculer les statistiques ; aucun taux n’est inventé."}
-          multiplierValue={output.report.n > 0 ? `${num(output.report.best)}×` : "—"}
+          simulation={output.simulation}
+          resultHeadline={output.simulation ? `Scénario simulé · retour moyen ${num(output.report.meanReturn * 100, 1)} %` : `Retour mesuré ${num(output.report.meanReturn * 100, 1)} %`}
+          resultDetail={output.simulation ? `120 tours synthétiques selon une hypothèse ${isSlots ? "haute volatilité (5× ou 0×)" : "binaire (2× ou 0×)"}. RTP de référence : ${num((game.rtp ?? 0.97) * 100, 1)} %. Ce scénario n'est ni un spin réel ni une prédiction.` : `${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %) · ${game.rtpNote}`}
+          multiplierValue={num(output.report.best) + "×"}
           multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
           processingMs={output.processingMs}
           completedAt={output.completedAt}
