@@ -73,7 +73,8 @@ describe("Mines interactive 5x5 selector", () => {
 
   it("updates the maximum selectable picks to the number of remaining safe cells", () => {
     mount();
-    fireEvent.click(screen.getByRole("button", { name: "7" }));
+    const mineInput = screen.getByRole("spinbutton", { name: "Nombre de mines" });
+    fireEvent.change(mineInput, { target: { value: "7" } });
     const grid = screen.getByTestId("mines-selection-grid");
     const pickInput = screen.getByRole("spinbutton", { name: "Nombre de cases à évaluer" });
     expect(within(grid).getAllByRole("button")).toHaveLength(25);
@@ -81,15 +82,26 @@ describe("Mines interactive 5x5 selector", () => {
     expect(screen.getByText("0 / 1 choisie(s)")).toBeInTheDocument();
   });
 
-  it.each(
-    [1, 3, 5, 7].flatMap((mines) =>
-      [1, 2, 3, 4, 5].map((picks) => ({ mines, picks })),
-    ),
-  )("completes the selection and result flow for $mines mines and $picks picks", async ({ mines, picks }) => {
+  it("supports the full 1-to-24 mine range and clamps the safe-cell count", () => {
     mount();
-    const mineGroup = screen.getByRole("group", { name: "Nombre de mines" });
+    const mineInput = screen.getByRole("spinbutton", { name: "Nombre de mines" });
+    fireEvent.change(mineInput, { target: { value: "24" } });
+    expect(mineInput).toHaveAttribute("max", "24");
+    expect(screen.getByText("0 / 1 choisie(s)")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "Nombre de cases à évaluer" })).toHaveAttribute("max", "1");
+  });
+
+  it.each([
+    { mines: 1, picks: 1 },
+    { mines: 1, picks: 5 },
+    { mines: 7, picks: 18 },
+    { mines: 12, picks: 10 },
+    { mines: 24, picks: 1 },
+  ])("completes the selection and result flow for $mines mines and $picks picks", async ({ mines, picks }) => {
+    mount();
+    const mineInput = screen.getByRole("spinbutton", { name: "Nombre de mines" });
     const pickInput = screen.getByRole("spinbutton", { name: "Nombre de cases à évaluer" });
-    fireEvent.click(within(mineGroup).getByRole("button", { name: String(mines) }));
+    fireEvent.change(mineInput, { target: { value: String(mines) } });
     fireEvent.change(pickInput, { target: { value: String(picks) } });
 
     const grid = screen.getByTestId("mines-selection-grid");
