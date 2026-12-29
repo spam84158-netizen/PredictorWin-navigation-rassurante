@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Copy, Info, Play, ShieldCheck, Ticket, Upload, LogOut } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
 import { useState } from "react";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, partnerLinks, promoCodes } from "@/lib/predictorwin";
 import { ProofPanel } from "@/components/predictorwin/proof-panel";
-import { GameReel } from "@/components/predictorwin/game-cards";
 import { PlatformLogo, PLATFORMS, SocialCard } from "@/components/predictorwin/logos";
 import { SignInControl } from "@/components/predictorwin/auth-controls";
 import { Reveal } from "@/components/predictorwin/motion";
@@ -53,36 +52,10 @@ function Inscription() {
       <main className="content-page partner-page">
         <Link to="/plateformes" className="text-link">← Annuler et changer d’application</Link>
         <div className="page-title">
-          <div className="eyebrow"><span className="live-dot" /> ESPACE DE PRÉPARATION · VALIDATION REQUISE</div>
-          <h1>Votre accès se prépare.</h1>
-          <p>Découvrez les jeux disponibles. Complétez ensuite votre parcours 1win et envoyez toutes vos preuves. Les moteurs seront ouverts après vérification.</p>
+          <div className="eyebrow"><span className="live-dot" /> ESPACE PARTENAIRE</div>
+          <h1>Votre parcours, étape par étape.</h1>
+          <p>Retrouvez les liens officiels, copiez votre code, puis envoyez une photo ou une vidéo depuis votre espace.</p>
         </div>
-        <section className="waiting-games">
-          <div className="section-heading"><div><span className="section-kicker">VOTRE FUTUR CATALOGUE</span><h2>Les jeux qui vous attendent.</h2></div><span className="status-badge">Accès après validation</span></div>
-          <GameReel />
-        </section>
-
-        <div className="notice"><Info size={18}/><p>Prenez une capture à chaque étape : formulaire avec code promo (masquez les informations confidentielles), rechargement de 3 000 selon la devise et les conditions du partenaire, puis profil avec votre identifiant 1win. Vous pouvez aussi enregistrer une vidéo complète de A à Z. Un dépôt ne garantit aucun gain ni prédiction fiable.</p></div>
-        <ol className="partner-steps" aria-label="Étapes de l’inscription">
-          <li>
-            <span>1</span>
-            <div>
-              Ouvrir le lien<small>Le site partenaire s’ouvre dans un nouvel onglet</small>
-            </div>
-          </li>
-          <li>
-            <span>2</span>
-            <div>
-              Copier un code<small>À saisir pendant votre inscription</small>
-            </div>
-          </li>
-          <li>
-            <span>3</span>
-            <div>
-              Revenir ici<small>Rejoignez la communauté et suivez votre preuve</small>
-            </div>
-          </li>
-        </ol>
 
         <div className="partner-layout">
           <Reveal as="section" className="partner-card" id="partner-links">
