@@ -60,7 +60,7 @@ export const analyzeMinesWithPython = createServerFn({ method: "POST" })
     pickCount: z.number().int().min(0).max(25),
   }))
   .handler(async ({ data }) => {
-    const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\\/+$/, "");
+    const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\/+$/, "");
     const token = process.env["PYTHON_ENGINE_TOKEN"]?.trim();
     if (!baseUrl || !token) {
       return { available: false as const, reason: "Moteur Python non configuré côté serveur." };
