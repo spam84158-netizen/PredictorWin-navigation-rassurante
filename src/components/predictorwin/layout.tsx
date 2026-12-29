@@ -58,25 +58,28 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           {!user && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
         </nav>}
         <div className="header-actions">
-          {!minimal && (user ? (
-            <Link className="header-login is-user" to="/espace">
-              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-              Mon espace
-            </Link>
-          ) : <SignInControl />)}
           {!minimal && <DropdownMenu>
-            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Ouvrir les options du compte et les paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Menu principal et paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="predictor-header-menu">
               <div className="header-menu-preferences"><span>Apparence</span><ThemeToggle /></div>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/jeux")}>Catalogue des jeux</DropdownMenuItem>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/analyses")}>Centre d’analyse</DropdownMenuItem>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/espace")}>Espace partenaire</DropdownMenuItem>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/communaute")}>Communauté officielle</DropdownMenuItem>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/guide")}>Guides et conseils</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure et localisation</DropdownMenuItem>
-              {user && <DropdownMenuItem onSelect={() => window.location.assign("/inscription")}><Ticket size={16}/> Liens et codes promo</DropdownMenuItem>}
-              {user && <DropdownMenuItem onSelect={() => window.location.assign("/formation")}><BookOpen size={16}/> Guide de démarrage</DropdownMenuItem>}
               {user && <DropdownMenuItem onSelect={() => window.location.assign("/espace-ia")}><BrainCircuit size={16}/> Espace IA</DropdownMenuItem>}
               {user && <DropdownMenuItem onSelect={() => window.location.assign("/formation")}><GraduationCap size={16}/> Formation</DropdownMenuItem>}
               {admin && <DropdownMenuItem onSelect={() => window.location.assign("/admin")}><ClipboardList size={16}/> Administration</DropdownMenuItem>}
               {user && <DropdownMenuItem disabled={signingOut} onSelect={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>}
+          {!minimal && (user ? (
+            <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
+              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
+              {admin ? "Administration" : "Mon espace"}
+            </Link>
+          ) : <SignInControl />)}
         </div>
       </header>
       {user && notifications.data?.notifications?.length ? <MemberNotifications items={notifications.data.notifications} /> : null}
