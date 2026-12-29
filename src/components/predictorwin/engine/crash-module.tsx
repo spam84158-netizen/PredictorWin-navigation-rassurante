@@ -93,13 +93,28 @@ export function CrashModule({ game }: { game: GameDef }) {
     });
 
     setStage("timing");
-    const temporal = assessCrashTemporal(
+    const assessedTemporal = assessCrashTemporal(
       game,
       launchedAt,
       fresh.window,
       fresh.n,
       simulation,
     );
+    // Sans historique, afficher le calcul du modèle RTP et de la cadence de secours,
+    // en le distinguant explicitement d'une estimation issue de données observées.
+    const temporal = fresh.n === 0 && !simulation
+      ? {
+          ...assessedTemporal,
+          label: "Estimation du modèle",
+          reason: `Estimation calculée à partir du RTP de référence et de la cadence de secours (${Math.round(fresh.window.cadenceSeconds)} s/tour). Aucun historique réel n'est encore disponible.`,
+          proposedAt: fresh.window.midAt,
+          proposedClock: fresh.window.midClock,
+          slotStartClock: fresh.window.startClock,
+          slotEndClock: fresh.window.endClock,
+          slotLabel: `${fresh.window.startClock.formatted} → ${fresh.window.endClock.formatted}`,
+          offsetSeconds: Math.round((fresh.window.midAt - launchedAt) / 1000),
+        }
+      : assessedTemporal;
 
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(fresh.processingMs, t1 - t0);
