@@ -7,7 +7,6 @@ import { Clock3 } from "lucide-react";
 import { getOnboarding } from "@/lib/onboarding.functions";
 import { getSupabase } from "@/integrations/supabase/direct-client";
 import { useAccount } from "@/hooks/use-account";
-import { isPredictorWinAdmin } from "@/lib/admin-access";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 import { SignInControl } from "./auth-controls";
@@ -22,7 +21,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
   const [signingOut, setSigningOut] = useState(false);
   const close = () => setOpen(false);
   const initial = (user?.name ?? user?.email ?? "P").slice(0, 1).toUpperCase();
-  const admin = isPredictorWinAdmin(user?.email);
   const latestProof = onboarding.data?.proofs?.[0];
   const [remainingMs, setRemainingMs] = useState(30 * 60 * 1000);
   useEffect(() => {
