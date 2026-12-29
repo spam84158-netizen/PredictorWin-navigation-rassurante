@@ -1,0 +1,24 @@
+import { createMiddleware } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./portable-types";
+export const requireSupabaseAuth = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
+  if (!url || !key) throw new Error("Configuration Supabase serveur manquante.");
+  const header = getRequest().headers.get("authorization");
+  if (!header?.startsWith("Bearer ")) throw new Error("Connectez-vous pour continuer.");
+  const token = header.slice(7);
+  const supabase = createClient<Database>(url, key, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user) throw new Error("Session expirée. Reconnectez-vous.");
+  if (!data.user.email_confirmed_at) throw new Error("Confirmez votre adresse e-mail avant de continuer.");
+  return next({ context: { supabase, userId: data.user.id, claims: { sub: data.user.id, email: data.user.email ?? "" } } });
+});
+export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const { getSupabase } = await import("./direct-client");
+  const { data, error } = await getSupabase().auth.getSession();
+  if (error) throw new Error("Votre session ne peut pas être lue.");
+  const token = data.session?.access_token;
+  return next({ headers: token ? { Authorization: `Bearer ${token}` } : {} });
+});
