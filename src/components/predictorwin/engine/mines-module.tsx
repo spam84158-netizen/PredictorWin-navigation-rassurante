@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bomb, Clock3, Play, RefreshCw } from "lucide-react";
+import { Clock3, Play, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { waitForAnalysisDuration } from "@/lib/engine/timing";
 import { AnalysisPipeline, GameIdentityStrip, type PipelineStage } from "./analysis-shell";
