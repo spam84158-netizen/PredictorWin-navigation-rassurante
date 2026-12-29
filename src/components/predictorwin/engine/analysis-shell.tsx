@@ -64,7 +64,7 @@ export function TemporalResultCard({
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
       <div className="pw-analysis-result-title"><span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span><h2>{resultHeadline}</h2>{resultDetail && <p>{resultDetail}</p>}</div>
-      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.proposedClock ? temporal.label : "Non prédictible"}</span>
+      <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.proposedAt != null ? "Estimation disponible" : "Non calculable"}</span>
     </header>
     <div className="pw-analysis-primary">
       <div className="pw-analysis-time"><span><Clock3 size={14}/> {targetLabel}</span><strong>{targetClock}</strong></div>
@@ -72,7 +72,6 @@ export function TemporalResultCard({
     </div>
     <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{launchedClock}</strong></div>
     <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
-    {processingMs != null && <div className="pw-analysis-launch-time"><span>Durée du traitement</span><strong>{Math.round(processingMs)} ms</strong></div>}
     {analysisId && <div className="pw-analysis-launch-time"><span>Identifiant unique</span><strong>{analysisId}</strong></div>}
     {children}
     {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14}/> Relancer l’analyse</button>}
