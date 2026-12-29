@@ -19,7 +19,6 @@ export function MinesModule({ game }: { game: GameDef }) {
   const { timeZone } = useTimezone();
   const runPythonMines = useServerFn(analyzeMinesWithPython);
   const [mineCount, setMineCount] = useState<MinePreset>(3);
-  const [pickCount, setPickCount] = useState(1);
   const [selectedCells, setSelectedCells] = useState<number[]>([]);
   const [gridVisible, setGridVisible] = useState(false);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
@@ -58,9 +57,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     setSelectedCells((current) =>
       current.includes(index)
         ? current.filter((cell) => cell !== index)
-        : current.length < pickCount
-          ? [...current, index]
-          : current,
+        : [...current, index],
     );
   };
 
@@ -68,21 +65,8 @@ export function MinesModule({ game }: { game: GameDef }) {
     if (!MINE_OPTIONS.includes(value as (typeof MINE_OPTIONS)[number])) return;
     const nextMineCount = value as MinePreset;
     const nextSafeCells = GRID_SIZE - nextMineCount;
-    const nextPickCount = Math.min(pickCount, nextSafeCells);
     setMineCount(nextMineCount);
-    setPickCount(nextPickCount);
-    setSelectedCells((current) => current.slice(0, Math.min(current.length, nextSafeCells, nextPickCount)));
-    setCompletedAt(null);
-    setResultProbability(null);
-    setPythonStatus("not-run");
-    setSaveState("idle");
-    setSaveError(null);
-  };
-
-  const changePickCount = (value: number) => {
-    const next = Math.min(safeCells, Math.max(1, Math.trunc(value) || 1));
-    setPickCount(next);
-    setSelectedCells((current) => current.slice(0, next));
+    setSelectedCells((current) => current.slice(0, nextSafeCells));
     setCompletedAt(null);
     setResultProbability(null);
     setPythonStatus("not-run");
@@ -91,7 +75,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   };
 
   const runAnalysis = async () => {
-    if (savingRef.current || selectedCells.length !== pickCount) return;
+    if (savingRef.current || selectedCells.length < 1) return;
     if (selectedCells.some((cell) => !Number.isInteger(cell) || cell < 0 || cell >= GRID_SIZE)) {
       setSaveError("La sélection contient une case invalide. Réinitialisez-la puis recommencez.");
       setSaveState("error");
@@ -178,27 +162,10 @@ export function MinesModule({ game }: { game: GameDef }) {
           ))}</div>
         </div>
 
-        <label className="pw-v4-input-box pw-mines-pick-count">
-          <span>Nombre de cases à évaluer</span>
-          <div className="pw-v4-input-wrap">
-            <input
-              type="number"
-              aria-label="Nombre de cases à évaluer"
-              min={1}
-              max={safeCells}
-              step={1}
-              value={pickCount}
-              disabled={saveState === "saving" || gridVisible}
-              onChange={(event) => changePickCount(Number(event.target.value))}
-            />
-            <b>/ {safeCells}</b>
-          </div>
-        </label>
-
         {gridVisible && <>
         <div className="pw-mines-selection-head">
-          <strong>Sélectionnez obligatoirement {pickCount} case(s)</strong>
-          <span aria-live="polite">{selectedCells.length} / {pickCount} choisie(s)</span>
+          <strong>Cochez les cases de votre choix</strong>
+          <span aria-live="polite">{selectedCells.length} case(s) sélectionnée(s)</span>
           <button type="button" className="text-link" onClick={resetSelection} disabled={saveState === "saving"}>Effacer</button>
         </div>
 
@@ -226,7 +193,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         <button
           type="button"
           className="launch-button"
-          disabled={saveState === "saving" || (gridVisible && selectedCells.length !== pickCount)}
+          disabled={saveState === "saving" || (gridVisible && selectedCells.length === 0)}
           onClick={() => {
             if (!gridVisible) {
               setGridVisible(true);
@@ -240,7 +207,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         >
           <span className="launch-glow" />
           <Calculator size={17} />
-          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : gridVisible ? "VALIDER MA SÉLECTION ET ANALYSER" : "LANCER L’ANALYSE"}
+          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : gridVisible ? "ANALYSER MA SÉLECTION" : "LANCER L’ANALYSE"}
         </button>
         {completedAt !== null && resultProbability !== null && (
           <section className="pw-mines-result" aria-live="polite">
@@ -251,7 +218,7 @@ export function MinesModule({ game }: { game: GameDef }) {
 
             <div className="pw-mines-result-meta">
               <span>Votre sélection <strong>{resultCells.map((cell) => cell + 1).join(" · ")}</strong></span>
-              <span>Cases sélectionnées <strong>{resultCells.length} / {resultPickCount}</strong></span>
+              <span>Cases sélectionnées <strong>{resultCells.length}</strong></span>
             </div>
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique pour les cases actuellement cochées <strong>{(minesAllSafeProbability(resultMineCount, resultCells.length) * 100).toFixed(2).replace(".", ",")} %</strong></span>
