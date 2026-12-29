@@ -69,7 +69,7 @@ function Inscription() {
       <main className="content-page partner-page">
         <Link to="/plateformes" className="text-link">← Annuler et changer d’application</Link>
         <div className="page-title">
-          <div className="eyebrow"><span className="live-dot" /> ESPACE PARTENAIRE</div>
+          <div className="eyebrow"><span className="live-dot" /> LIENS ET CODES PROMO</div>
           <h1>Votre parcours, étape par étape.</h1>
           <p>Retrouvez les liens officiels, copiez votre code, puis envoyez une photo ou une vidéo depuis votre espace.</p>
         </div>
