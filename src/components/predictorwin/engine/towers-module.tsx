@@ -310,10 +310,6 @@ export function TowersModule({ game }: { game: GameDef }) {
           resultHeadline={`Objectif étage E${result.main.step}`}
           multiplierValue={`${fmt(result.main.payoutMultiplier)}×`}
           multiplierLabel="Multiplicateur objectif"
-          dataUsed={`Modèle exact binomial · ${result.safePerFloor}/${result.columns} sûres sur ${result.levels} étages`}
-          qualityScore={100}
-          qualityLabel="Exact"
-          processingMs={result.processingMs}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         >
