@@ -33,6 +33,7 @@ interface CrashAnalysisOutput {
   temporal: TemporalAssessment;
   processingMs: number;
   cotes: AutoCotes;
+  proCotes: AutoCotes;
   analysisId: string;
   completedAt: number;
   pythonStatus: "insufficient-data" | "concordant" | "different" | "unavailable";
@@ -74,6 +75,12 @@ export function CrashModule({ game }: { game: GameDef }) {
     const cotes = autoCotes(
       activeRounds.map((r) => r.value),
       game.rtp ?? 0.97,
+      { safetyLevel: 0.70, targetLevel: 0.40, prior: 60 },
+    );
+    const proCotes = autoCotes(
+      activeRounds.map((r) => r.value),
+      game.rtp ?? 0.97,
+      { safetyLevel: 0.85, targetLevel: 0.25, prior: 120 },
     );
     const fresh = analyzeCrash(activeRounds, {
       rtp: game.rtp ?? 0.97,
@@ -194,6 +201,14 @@ export function CrashModule({ game }: { game: GameDef }) {
           <div className="pw-analysis-launch-time">
             <span>Cote cible · probabilité estimée</span>
             <strong>{fmt(output.cotes.target)}× · {fmt(output.cotes.pTarget * 100, 1)} %</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Cote par défaut · cible / sécurité</span>
+            <strong>{fmt(output.cotes.target)}× / {fmt(output.cotes.safety)}×</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Cote pro · cible / sécurité</span>
+            <strong>{fmt(output.proCotes.target)}× / {fmt(output.proCotes.safety)}×</strong>
           </div>
           <div className="pw-analysis-launch-time">
             <span>Source du calcul</span>
