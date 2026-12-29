@@ -27,7 +27,7 @@ function Formation() {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><Clock3 /></span><h1>Vérification de votre accès.</h1><p>Nous chargeons votre progression de parrainage.</p></div></main></Layout>;
   }
   if (!user) {
-    return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><LockKeyhole /></span><h1>Connectez-vous pour accéder à la formation.</h1><p>La formation complète est débloquée après cinq inscriptions confirmées grâce à votre lien personnel.</p><SignInControl className="primary-button" callbackURL="/formation">Se connecter</SignInControl></div></main></Layout>;
+    return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><LockKeyhole /></span><h1>Connectez-vous pour accéder à la formation.</h1><p>La formation complète est débloquée après cinq inscriptions confirmées grâce à votre lien personnel.</p><SignInControl className="primary-button" callbackURL="/guide">Se connecter</SignInControl></div></main></Layout>;
   }
   if (referral.isError || !referral.data) {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><h1>Progression indisponible.</h1><p>Impossible de vérifier vos inscriptions parrainées. Réessayez.</p><button className="primary-button" onClick={() => void referral.refetch()}>Réessayer</button></div></main></Layout>;
