@@ -208,7 +208,6 @@ export function MinesModule({ game }: { game: GameDef }) {
               <span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistré" : saveState === "error" ? "Échec d’enregistrement" : "En attente"}</strong></span>
             </div>
             {saveError && <p className="pw-mines-reference-note" role="alert">{saveError}</p>}
-            <div className="pw-mines-result-meta"><span>Classement des cases <strong>Non disponible</strong></span></div>
             <p className="pw-mines-reference-note">
               Ce résultat évalue uniquement la probabilité théorique de votre sélection. Les cases affichées ne sont pas des prédictions de l’emplacement des mines et aucune n’est garantie sûre. Sans historique vérifié démontrant un biais, les 25 positions ont la même probabilité individuelle.
             </p>
@@ -230,7 +229,7 @@ export function MinesModule({ game }: { game: GameDef }) {
             {recentRuns.map((run) => (
               <article className="pw-mines-history-item" key={run.id}>
                 <div>
-                  <strong>{String(run.summary["mineCount"] ?? "—")} mines · {String(run.summary["pickCount"] ?? "—")} cases</strong>
+                  <strong>{String(run.summary["mineCount"] ?? "—")} mines · {String(run.summary["pickCount"] ?? "—")} {Number(run.summary["pickCount"]) === 1 ? "case" : "cases"}</strong>
                   <span>{formatDateTimeInZone(run.computedAt, timeZone)}</span>
                 </div>
                 <div>
