@@ -117,14 +117,8 @@ export function CrashModule({ game }: { game: GameDef }) {
 
     await waitForAnalysisDuration(launchedAt);
     const completedAt = Date.now();
-    const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const processingMs = Math.max(fresh.processingMs, t1 - t0);
-
-    setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt, pythonStatus });
-    setStage("done");
-
-    void data
-      .recordRun(
+    try {
+      await data.recordRun(
         fresh.n,
         {
           resume: fresh.n >= MIN_RELIABLE_ROUNDS
@@ -143,11 +137,16 @@ export function CrashModule({ game }: { game: GameDef }) {
           pythonEngine: pythonStatus,
         },
         false,
-      )
-      .then(
-        () => toast.success("Analyse enregistrée"),
-        () => toast.error("Analyse terminée, mais elle n’a pas pu être enregistrée."),
       );
+      const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const processingMs = Math.max(fresh.processingMs, t1 - t0);
+      setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt, pythonStatus });
+      setStage("done");
+      toast.success("Analyse enregistrée");
+    } catch {
+      setStage("idle");
+      toast.error("Analyse calculée, mais son enregistrement n’a pas été confirmé. Aucun résultat n’est publié.");
+    }
   };
 
   return (
