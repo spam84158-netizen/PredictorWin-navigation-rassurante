@@ -4,17 +4,16 @@ import type { GameDef } from "@/lib/engine/games";
 import { GameIdentityStrip, DataLoadStatus } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
 import { useGameData } from "@/hooks/use-game-data";
+import { useTimezone } from "@/components/predictorwin/timezone-provider";
+import { formatTimeInZone } from "@/lib/timezone";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
 const PICK_OPTIONS = [1, 2, 3, 4, 5] as const;
-function formatClock(value: number | null): string {
-  if (value === null) return "—";
-  return new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
 
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
+  const { timeZone } = useTimezone();
   const [mineCount, setMineCount] = useState(3);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
@@ -73,7 +72,7 @@ export function MinesModule({ game }: { game: GameDef }) {
           {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Probabilité théorique que {pickCount} choix soient tous sûrs <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sûres</strong></span></div>
-        <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatClock(launchedAt)}</strong></span><span>Traitement terminé <strong>{formatClock(completedAt)}</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatTimeInZone(launchedAt, timeZone)}</strong></span><span>Traitement terminé <strong>{formatTimeInZone(completedAt, timeZone)}</strong></span></div>
         <div className="pw-mines-result-meta"><span>Identifiant unique <strong>{analysisId ?? "—"}</strong></span></div>
         <div className="pw-mines-result-meta"><span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistrée" : saveState === "error" ? "À vérifier" : "—"}</strong></span></div>
         {saveError && <p className="pw-mines-reference-note" role="status">{saveError}</p>}
