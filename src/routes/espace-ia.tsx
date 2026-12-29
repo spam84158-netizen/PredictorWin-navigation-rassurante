@@ -39,6 +39,7 @@ function AiWorkspace() {
         try {
           const registered = await register({ data: { storagePath, originalName: file.name, mimeType: file.type as "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime", sizeBytes: file.size, prompt } });
           completed.push(registered.id);
+          setFiles((current) => current.filter((candidate) => candidate !== file));
         } catch (cause) {
           await storage.remove([storagePath]);
           throw cause;
@@ -51,7 +52,7 @@ function AiWorkspace() {
       toast.success(ids.length + " fichier(s) reçu(s) et enregistré(s).");
       void client.invalidateQueries({ queryKey: ["my-ai-media", user?.id] });
     },
-    onError: (cause) => setError(cause instanceof Error ? cause.message : "L'envoi a échoué."),
+    onError: (cause) => { setError(cause instanceof Error ? cause.message : "L'envoi a échoué."); void client.invalidateQueries({ queryKey: ["my-ai-media", user?.id] }); },
   });
 
   if (loading) return <Layout><main className="content-page access-gate"><div className="access-gate-card"><Clock3/><h1>Chargement de votre espace</h1></div></main></Layout>;
