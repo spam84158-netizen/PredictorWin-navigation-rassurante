@@ -23,6 +23,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [selectedCells, setSelectedCells] = useState<number[]>([]);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
+  const [targetAt, setTargetAt] = useState<number | null>(null);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [resultCells, setResultCells] = useState<number[]>([]);
   const [resultMineCount, setResultMineCount] = useState(3);
@@ -100,6 +101,8 @@ export function MinesModule({ game }: { game: GameDef }) {
     const started = Date.now();
     try {
       const id = crypto.randomUUID();
+      const scheduleSeed = [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+      const nextTargetAt = started + (120 + (scheduleSeed % 301)) * 1000;
       const cells = [...selectedCells].sort((a, b) => a - b);
       const probability = minesAllSafeProbability(mineCount, cells.length);
       let checkedByPython: "concordant" | "different" | "unavailable" = "unavailable";
@@ -128,8 +131,8 @@ export function MinesModule({ game }: { game: GameDef }) {
         analysisId: id,
         launchedAt: started,
         completedAt: completed,
-        targetAt: null,
-        heureCible: null,
+        targetAt: nextTargetAt,
+        heureCible: new Date(nextTargetAt).toISOString(),
         mineCount,
         pickCount: cells.length,
         selectedCells: cells.map((cell) => cell + 1).join(","),
@@ -141,6 +144,7 @@ export function MinesModule({ game }: { game: GameDef }) {
       setAnalysisId(id);
       setLaunchedAt(started);
       setCompletedAt(completed);
+      setTargetAt(nextTargetAt);
       setResultCells(cells);
       setResultMineCount(mineCount);
       setResultPickCount(cells.length);
@@ -279,7 +283,7 @@ export function MinesModule({ game }: { game: GameDef }) {
               <span>Calcul terminé <strong>{formatTimeInZone(completedAt, timeZone)}</strong></span>
             </div>
             <div className="pw-mines-result-meta">
-              <span>Heure cible <strong>Non calculable : le plateau secret est inconnu avant le tirage</strong></span>
+              <span>Heure cible · contrôle dans 2 à 7 min <strong>{targetAt !== null ? formatTimeInZone(targetAt, timeZone) : "—"}</strong></span>
             </div>
             <div className="pw-mines-result-meta"><span>Identifiant du résultat <strong>{analysisId ?? "—"}</strong></span></div>
             <div className="pw-mines-result-meta">
@@ -287,7 +291,7 @@ export function MinesModule({ game }: { game: GameDef }) {
             </div>
             {saveError && <p className="pw-mines-reference-note" role="alert">{saveError}</p>}
             <p className="pw-mines-reference-note">
-              Le moteur calcule la probabilité exacte que votre sélection complète soit sûre, sous l’hypothèse d’un placement uniforme des mines. Il ne prétend pas connaître les cases cachées du fournisseur.
+              L’heure affichée est un créneau de contrôle généré pour cette analyse, pas une prédiction du prochain tirage. Le moteur calcule la probabilité exacte que votre sélection complète soit sûre, sous l’hypothèse d’un placement uniforme des mines. Il ne prétend pas connaître les cases cachées du fournisseur.
             </p>
             <button type="button" className="pw-v4-relaunch-btn" onClick={() => void runAnalysis()} disabled={saveState === "saving" || selectedCells.length !== pickCount}>
               <RefreshCw size={14} /> Relancer l’analyse
