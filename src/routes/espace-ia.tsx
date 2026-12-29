@@ -72,7 +72,7 @@ function AiWorkspace() {
     <section className="ai-history-section"><div className="training-section-title"><span className="section-kicker">VOS ENVOIS</span><h2>Historique des fichiers</h2></div>
       {query.isPending ? <p>Chargement de l'historique…</p> : query.isError ? <div><p className="form-error">Impossible de charger les fichiers enregistrés.</p><button type="button" className="secondary-button" onClick={() => void query.refetch()}>Réessayer</button></div> : !query.data.items.length ? <div className="panel"><p>Aucun fichier envoyé pour le moment.</p></div> : <div className="ai-media-grid">{query.data.items.map((item: any) => <article className="panel ai-media-card" key={item.id}>
         {item.previewUrl && (item.mime_type.startsWith("video/") ? <video src={item.previewUrl} controls playsInline preload="metadata"/> : <a href={item.previewUrl} target="_blank" rel="noreferrer"><img src={item.previewUrl} alt={item.original_name}/></a>)}
-        <strong>{item.original_name}</strong><small>{new Date(item.created_at).toLocaleString("fr-FR")} · {(item.size_bytes / 1024 / 1024).toFixed(2)} Mo</small>
+        <strong>{item.original_name}</strong>{item.previewError && <p className="form-error">Aperçu indisponible : {item.previewError}</p>}<small>{new Date(item.created_at).toLocaleString("fr-FR")} · {(item.size_bytes / 1024 / 1024).toFixed(2)} Mo</small>
         <span className="status-badge">{item.status === "reviewed" ? "Consulté" : item.status === "rejected" ? "Refusé" : "Reçu · en attente"}</span>
         {item.prompt && <p>{item.prompt}</p>}
         {item.previewUrl && <a className="text-link" href={item.previewUrl} target="_blank" rel="noreferrer" download={item.original_name}>Ouvrir le fichier original</a>}
