@@ -266,6 +266,9 @@ export function MinesModule({ game }: { game: GameDef }) {
               <span>Analyse lancée <strong>{formatTimeInZone(launchedAt, timeZone)}</strong></span>
               <span>Calcul terminé <strong>{formatTimeInZone(completedAt, timeZone)}</strong></span>
             </div>
+            <div className="pw-mines-result-meta">
+              <span>Heure cible <strong>Non calculable : le plateau secret est inconnu avant le tirage</strong></span>
+            </div>
             <div className="pw-mines-result-meta"><span>Identifiant du résultat <strong>{analysisId ?? "—"}</strong></span></div>
             <div className="pw-mines-result-meta">
               <span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistré" : saveState === "error" ? "Échec d’enregistrement" : "En attente"}</strong></span>
