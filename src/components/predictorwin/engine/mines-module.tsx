@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Play, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { waitForAnalysisDuration } from "@/lib/engine/timing";
+import { useGameData } from "@/hooks/use-game-data";
+import { toast } from "sonner";
 import { AnalysisPipeline, GameIdentityStrip, type PipelineStage } from "./analysis-shell";
 
 const GRID_SIZE = 25;
@@ -13,6 +15,7 @@ function formatClock(value: number | null): string {
 }
 
 export function MinesModule({ game }: { game: GameDef }) {
+  const data = useGameData(game.id);
   const [stage, setStage] = useState<PipelineStage>("idle");
   const [mineCount, setMineCount] = useState(3);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
@@ -36,8 +39,10 @@ export function MinesModule({ game }: { game: GameDef }) {
     setStage("history");
     setStage("compute");
     await waitForAnalysisDuration(started);
-    setCompletedAt(Date.now());
+    const completed = Date.now();
+    setCompletedAt(completed);
     setStage("done");
+    void data.recordRun(0, { resume: `Repère de consultation ${formatClock(started + 76_000)} · ${referenceCells.length} cases repérées · ${mineCount} mines`, launchedAt: started, completedAt: completed, targetAt: started + 76_000, referenceCells, mineCount, simulation: true, simulationLabel: "Repères pédagogiques non prédictifs" }, false).then(() => toast.success("Résultat Mines enregistré"), () => toast.error("Résultat affiché, mais son enregistrement a échoué."));
   };
 
   const busy = stage !== "idle" && stage !== "done";
