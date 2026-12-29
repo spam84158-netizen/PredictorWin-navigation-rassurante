@@ -20,6 +20,7 @@ import { Route as InscriptionRouteImport } from './routes/inscription'
 import { Route as PlateformesRouteImport } from './routes/plateformes'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as HeureRouteImport } from './routes/heure'
 import { Route as JeuxIndexRouteImport } from './routes/jeux/index'
 import { Route as JeuxGameIdRouteImport } from './routes/jeux/$gameId'
 
@@ -73,6 +74,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HeureRoute = HeureRouteImport.update({
+  id: '/heure',
+  path: '/heure',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/plateformes': typeof PlateformesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/heure': typeof HeureRoute
   '/jeux/$gameId': typeof JeuxGameIdRoute
   '/jeux/': typeof JeuxIndexRoute
 }
@@ -149,6 +156,7 @@ export interface FileRouteTypes {
     | '/plateformes'
     | '/reset-password'
     | '/auth/callback'
+    | '/heure'
     | '/jeux/$gameId'
     | '/jeux/'
   fileRoutesByTo: FileRoutesByTo
@@ -195,6 +203,7 @@ export interface RootRouteChildren {
   PlateformesRoute: typeof PlateformesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  HeureRoute: typeof HeureRoute
   JeuxGameIdRoute: typeof JeuxGameIdRoute
   JeuxIndexRoute: typeof JeuxIndexRoute
 }
@@ -271,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/heure': {
+      id: '/heure'
+      path: '/heure'
+      fullPath: '/heure'
+      preLoaderRoute: typeof HeureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -307,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlateformesRoute: PlateformesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  HeureRoute: HeureRoute,
   JeuxGameIdRoute: JeuxGameIdRoute,
   JeuxIndexRoute: JeuxIndexRoute,
 }
