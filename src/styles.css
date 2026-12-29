@@ -3672,3 +3672,68 @@ html, body {
 .referral-progress-track { height: 9px; overflow: hidden; border-radius: 999px; background: #292724; }
 .referral-progress-track span { display: block; height: 100%; border-radius: inherit; background: #ff7a24; transition: width .25s ease; }
 .referral-code { margin-top: 16px; font-size: .9rem; }
+
+
+/* Single-screen verification hold after a proof is submitted. */
+.proof-wait-screen {
+  min-height: 100svh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: #080808;
+  color: #f5f5f5;
+}
+.proof-wait-card {
+  width: min(100%, 520px);
+  padding: clamp(24px, 6vw, 42px);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 24px;
+  background: #10100f;
+  text-align: left;
+}
+.proof-wait-card h1 {
+  margin: 22px 0 12px;
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.proof-wait-card > p {
+  color: #aaa9a5;
+  line-height: 1.7;
+}
+.proof-wait-countdown {
+  display: grid;
+  gap: 7px;
+  margin: 28px 0 20px;
+  padding: 22px;
+  border: 1px solid rgba(255,126,37,.3);
+  border-radius: 16px;
+  background: rgba(255,126,37,.07);
+  text-align: center;
+}
+.proof-wait-countdown span {
+  color: #ff852f;
+  font-size: clamp(2.8rem, 12vw, 4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+}
+.proof-wait-countdown small {
+  color: #b9b6b0;
+  font-size: .9rem;
+}
+.proof-wait-card .proof-wait-note {
+  margin: 0;
+  font-size: .9rem;
+}
+.partner-done-panel {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 28px;
+}
+.partner-done-panel .primary-button {
+  width: 100%;
+  justify-content: center;
+}
