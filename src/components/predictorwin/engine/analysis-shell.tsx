@@ -140,11 +140,10 @@ export function TemporalResultCard({ game, temporal, resultHeadline, multiplierV
     <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
       <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
       <div className="pw-v4-fields-grid pw-v4-clock-grid">
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure</small><strong className="pw-v4-mono">{clock?.hour ?? "—"}</strong></div>
         <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
         <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
       </div>
-      <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || resultHeadline}</strong></div>
+      {game.id !== "mines" && <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || resultHeadline}</strong></div>}
       {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer</button>}
     </section>
   );
