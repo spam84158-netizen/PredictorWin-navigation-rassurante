@@ -169,7 +169,7 @@ function Inscription() {
             <h2>Un guide, quand vous en avez besoin.</h2>
             <p>Retrouvez chaque étape du parcours expliquée pas à pas.</p>
           </div>
-          <Link className="primary-button" to="/formation">
+          <Link className="primary-button" to="/guide">
             Voir le guide <ArrowUpRight size={17} />
           </Link>
         </Reveal>
