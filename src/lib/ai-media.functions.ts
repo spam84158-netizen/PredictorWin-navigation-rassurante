@@ -82,7 +82,13 @@ export const getAdminAiMedia = createServerFn({ method: "GET" })
       const signed = await db.storage.from("predictorwin-ai-uploads").createSignedUrl(item.storage_path, 600);
       return { ...item, userEmail: emails.get(item.user_id) ?? "E-mail indisponible", previewUrl: signed.error ? null : signed.data?.signedUrl ?? null };
     }));
-    return { items };
+    const senderMap = new Map<string, { userId: string; email: string; fileCount: number; lastSentAt: string }>();
+    for (const item of items) {
+      const current = senderMap.get(item.user_id);
+      if (current) current.fileCount += 1;
+      else senderMap.set(item.user_id, { userId: item.user_id, email: item.userEmail, fileCount: 1, lastSentAt: item.created_at });
+    }
+    return { items, senders: [...senderMap.values()] };
   });
 
 export const reviewAiMedia = createServerFn({ method: "POST" })
