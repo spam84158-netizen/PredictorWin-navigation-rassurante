@@ -70,12 +70,13 @@ function Formation() {
                   </h2>
                   <p>
                     {error
-                      ? "Vérifiez votre connexion. Vous pouvez suivre les étapes écrites ci-dessous."
-                      : "La vidéo de bienvenue n’a pas encore été ajoutée. Retrouvez les étapes essentielles ci-dessous."}
+                      ? "Le lecteur n’a pas pu charger le fichier. Ouvrez la vidéo directement pour vérifier sa lecture."
+                      : "La vidéo de bienvenue n’est pas disponible pour le moment. Vous pouvez consulter les étapes écrites ci-dessous."}
                   </p>
+                  {error && <a className="secondary-button" href={welcomeVideo.url} target="_blank" rel="noopener noreferrer">Ouvrir la vidéo directement <ArrowUpRight size={15}/></a>}
                   <span className="video-status">
                     <Clock3 size={13} />
-                    {error ? "Lecture indisponible" : "Durée disponible après ajout de la vidéo"}
+                    {error ? "Fichier vidéo non chargé" : "Guide vidéo"}
                   </span>
                 </>
               )}
