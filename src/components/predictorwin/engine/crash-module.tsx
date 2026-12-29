@@ -180,7 +180,20 @@ export function CrashModule({ game }: { game: GameDef }) {
           completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
-        />
+        >
+          <div className="pw-analysis-launch-time">
+            <span>Cote de sécurité · probabilité estimée</span>
+            <strong>{fmt(output.cotes.safety)}× · {fmt(output.cotes.pSafety * 100, 1)} %</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Cote cible · probabilité estimée</span>
+            <strong>{fmt(output.cotes.target)}× · {fmt(output.cotes.pTarget * 100, 1)} %</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Source du calcul</span>
+            <strong>{output.cotes.source === "historique" ? "Historique réel lissé avec le RTP" : "Modèle RTP de référence"}</strong>
+          </div>
+        </TemporalResultCard>
       )}
     </main>
   );
