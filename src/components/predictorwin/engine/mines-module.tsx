@@ -180,7 +180,7 @@ export function MinesModule({ game }: { game: GameDef }) {
                 aria-label={`Case ${index + 1}${selected ? ", sélectionnée" : ""}`}
                 aria-pressed={selected}
                 onClick={() => toggleCell(index)}
-                disabled={saveState === "saving" || (!selected && selectedCells.length >= pickCount)}
+                disabled={saveState === "saving" || (!selected && selectedCells.length >= safeCells)}
               >
                 <span className="pw-mines-cell-number">{index + 1}</span>
                 {selected && <span className="sr-only">Sélectionnée</span>}
