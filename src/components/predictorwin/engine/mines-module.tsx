@@ -21,26 +21,30 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [mineCount, setMineCount] = useState(3);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<{ safeProbability: number; mineProbability: number; analyzedCells: number } | null>(null);
 
   const runAnalysis = async () => {
     if (stage !== "idle" && stage !== "done") return;
     const started = Date.now();
     setLaunchedAt(started);
     setCompletedAt(null);
+    setAnalysisResult(null);
     setStage("data");
     await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
     setStage("history");
-    // Sur une grille Mines équitable, chaque case non révélée a la même probabilité.
+    // Calculer séparément la probabilité exacte des 25 cases selon la loi uniforme.
     // Sans seed/état officiel du fournisseur, aucune coordonnée sûre n'est calculable.
     setStage("compute");
+    const cellResults = Array.from({ length: GRID_SIZE }, () => minesCellProbability(GRID_SIZE, mineCount, 0));
+    const firstCell = cellResults[0];
+    setAnalysisResult(firstCell ? { safeProbability: firstCell.safeProbability, mineProbability: firstCell.mineProbability, analyzedCells: cellResults.length } : null);
     await waitForAnalysisDuration(started);
     setCompletedAt(Date.now());
     setStage("done");
   };
 
   const busy = stage !== "idle" && stage !== "done";
-  const cellOdds = minesCellProbability(GRID_SIZE, mineCount, 0);
-  const safeProbability = cellOdds.safeProbability * 100;
+  const safeProbability = (analysisResult?.safeProbability ?? 0) * 100;
 
   return (
     <main className="engine-page pw-v4-page pw-accent-mines">
@@ -59,6 +63,7 @@ export function MinesModule({ game }: { game: GameDef }) {
               setMineCount(Math.max(1, Math.min(20, Number(event.target.value) || 1)));
               setStage("idle");
               setCompletedAt(null);
+              setAnalysisResult(null);
             }} />
             <b>/ 25</b>
           </div>
@@ -99,7 +104,7 @@ export function MinesModule({ game }: { game: GameDef }) {
 
             <div className="pw-mines-instructions">
               <strong><Clock3 size={15} /> Résultat du calcul</strong>
-              <p>Chaque case a la même probabilité théorique d'être libre : <b>{safeProbability.toFixed(1).replace(".", ",")} %</b>, sous l'hypothèse d'un tirage uniforme de {mineCount} mines sur 25 cases.</p>
+              <p>Les {analysisResult?.analyzedCells ?? 0} cases ont été évaluées. Probabilité théorique qu'une case soit libre : <b>{safeProbability.toFixed(1).replace(".", ",")} %</b> ; probabilité qu'elle contienne une mine : <b>{((analysisResult?.mineProbability ?? 0) * 100).toFixed(1).replace(".", ",")} %</b>, sous l'hypothèse d'un tirage uniforme de {mineCount} mines sur 25 cases.</p>
               <p><b>Cases à sélectionner : aucune coordonnée sûre ne peut être déterminée.</b> Le fournisseur ne transmet pas à PredictorWin la disposition secrète ni une graine vérifiable avant le choix.</p>
               <small>Analyse lancée à {formatClock(launchedAt)}. Calcul terminé à {formatClock(completedAt)}. Ces horaires décrivent le traitement, pas un moment gagnant.</small>
             </div>
