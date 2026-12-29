@@ -115,7 +115,7 @@ export function TowersModule({ game }: { game: GameDef }) {
   const displayFloors = [...previewLadder].reverse();
 
   return (
-    <main className="engine-page pw-v4-page pw-accent-towers">
+    <main className="engine-page pw-v4-page pw-analysis-page pw-accent-towers">
       <GameIdentityStrip game={game} dataCount={levels} sourceLabel="Étages" />
 
       <section className="pw-v4-panel">
@@ -307,8 +307,7 @@ export function TowersModule({ game }: { game: GameDef }) {
         <TemporalResultCard
           game={game}
           temporal={result.temporal}
-          resultHeadline={`Objectif E${result.main.step} · ${pct(result.main.survival)}`}
-          resultDetail={`Option sécurité E${result.safe.step} (${pct(result.safe.survival)} · ${fmt(result.safe.payoutMultiplier)}×)`}
+          resultHeadline={`Objectif étage E${result.main.step}`}
           multiplierValue={`${fmt(result.main.payoutMultiplier)}×`}
           multiplierLabel="Multiplicateur objectif"
           dataUsed={`Modèle exact binomial · ${result.safePerFloor}/${result.columns} sûres sur ${result.levels} étages`}
@@ -322,7 +321,7 @@ export function TowersModule({ game }: { game: GameDef }) {
             {result.ladder.slice().reverse().map((floor) => (
               <div className={`pw-analysis-tower-floor ${floor.step === result.main.step ? "is-target" : ""}`} key={floor.step}>
                 <strong>E{floor.step}</strong>
-                <div>{Array.from({ length: result.columns }, (_, column) => <i key={column} aria-hidden="true" />)}</div>
+                <div style={{ gridTemplateColumns: `repeat(${result.columns}, minmax(0, 1fr))` }}>{Array.from({ length: result.columns }, (_, column) => <i key={column} aria-hidden="true" />)}</div>
                 <span>{fmt(floor.payoutMultiplier)}×</span>
               </div>
             ))}
