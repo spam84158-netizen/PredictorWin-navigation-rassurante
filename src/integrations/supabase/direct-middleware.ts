@@ -37,7 +37,7 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" })
       const { supabaseAdmin } = await import("./direct-admin.server");
       const { data: ban, error: banError } = await (supabaseAdmin as any)
         .from("predictorwin_account_bans").select("user_id").eq("user_id", data.user.id).maybeSingle();
-      if (banError) throw new Error("Le statut de votre compte ne peut pas être vérifié. Réessayez.");
+      if (banError && banError.code !== "42P01") throw new Error("Le statut de votre compte ne peut pas être vérifié. Réessayez.");
       if (ban) throw new Error("Votre compte PredictorWin est temporairement suspendu. Contactez l’administration.");
     }
     return next({
