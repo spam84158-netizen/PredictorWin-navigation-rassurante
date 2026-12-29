@@ -12,6 +12,7 @@ import { Reveal } from "@/components/predictorwin/motion";
 import { GAMES } from "@/lib/engine/games";
 import { clearRuns, listRuns } from "@/lib/rounds.functions";
 import { getGameAccess } from "@/lib/onboarding.functions";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 import { pageHead } from "@/lib/predictorwin";
 
 export const Route = createFileRoute("/analyses")({
@@ -36,12 +37,13 @@ const methods = [
 
 function Analyses() {
   const { user } = useAccount();
+  const isAdmin = isPredictorWinAdmin(user?.email);
   const client = useQueryClient();
   const runsFn = useServerFn(listRuns);
   const clearFn = useServerFn(clearRuns);
   const accessFn = useServerFn(getGameAccess);
-  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn(), enabled: !!user });
-  const approved = access.data?.status === "approved";
+  const access = useQuery({ queryKey: ["game-access", user?.id], queryFn: () => accessFn(), enabled: !!user && !isAdmin });
+  const approved = isAdmin || access.data?.status === "approved";
   const runs = useQuery({ queryKey: ["runs", "all", user?.id], queryFn: () => runsFn({ data: {} }), enabled: !!user && approved });
   const clear = useMutation({
     mutationFn: clearFn,
@@ -68,7 +70,7 @@ function Analyses() {
           </h1>
           <p>Choisissez un jeu pour ouvrir son analyse, ou retrouvez vos derniers résultats.</p>
         </div>
-        {user && !approved && (
+        {user && !approved && !access.isPending && (
           <section className="prediction-config">
             <span className="section-kicker">ACCÈS PROTÉGÉ</span>
             <h2>{access.isPending ? "Vérification de votre inscription…" : access.isError ? "Statut indisponible" : "Votre espace est disponible."}</h2>
