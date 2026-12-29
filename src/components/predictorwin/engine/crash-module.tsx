@@ -173,7 +173,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           temporal={output.temporal}
           resultHeadline={`Cote ${fmt(output.cotes.target)}×`}
           multiplierValue={`${fmt(output.cotes.target)}×`}
-          multiplierLabel="Code"
+          multiplierLabel="Multiplicateur cible"
           dataUsed={`${output.report.n} tours analysés`}
           qualityScore={output.report.confidence.score}
           qualityLabel={output.report.dataQuality.status}
