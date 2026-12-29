@@ -255,7 +255,7 @@ export function TowersModule({ game }: { game: GameDef }) {
                   >
                     {Array.from({ length: preset.columns }, (_, col) => (
                       <div key={col} className="pw-v4-tower-cell">
-                        <span>{isScanned ? `${Math.round(floor.stepProbability * 100)} %` : "?"}</span>
+                        <span aria-hidden="true" />
                       </div>
                     ))}
                   </div>
