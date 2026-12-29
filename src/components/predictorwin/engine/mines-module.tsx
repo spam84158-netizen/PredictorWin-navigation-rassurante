@@ -21,6 +21,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [mineCount, setMineCount] = useState<MinePreset>(3);
   const [pickCount, setPickCount] = useState(1);
   const [selectedCells, setSelectedCells] = useState<number[]>([]);
+  const [gridVisible, setGridVisible] = useState(false);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
   const [targetAt, setTargetAt] = useState<number | null>(null);
@@ -165,9 +166,9 @@ export function MinesModule({ game }: { game: GameDef }) {
       <DataLoadStatus loading={data.loading} error={data.error} onRetry={data.retry} />
       <section className="pw-v4-panel pw-mines-analysis pw-analysis-config">
         <div className="pw-v4-panel-head">
-          <span className="pw-v4-kicker">PLATEAU 1WIN · 5 × 5</span>
-          <h2>Préparer votre analyse</h2>
-          <p>Choisissez le nombre de mines, puis touchez les cases que vous souhaitez évaluer.</p>
+          <span className="pw-v4-kicker">MINES CLASSIC · PLATEAU 5 × 5</span>
+          <h2>Configurer votre analyse</h2>
+          <p>Choisissez le nombre de pièges et le nombre de cases à sélectionner. Lancez ensuite l’analyse pour afficher la grille.</p>
         </div>
 
         <div className="pw-mines-choice-group" role="group" aria-label="Nombre de mines">
@@ -194,8 +195,9 @@ export function MinesModule({ game }: { game: GameDef }) {
           </div>
         </label>
 
+        {gridVisible && <>
         <div className="pw-mines-selection-head">
-          <strong>Sélectionnez {pickCount} case(s)</strong>
+          <strong>Sélectionnez obligatoirement {pickCount} case(s)</strong>
           <span aria-live="polite">{selectedCells.length} / {pickCount} choisie(s)</span>
           <button type="button" className="text-link" onClick={resetSelection} disabled={saveState === "saving"}>Effacer</button>
         </div>
@@ -234,11 +236,26 @@ export function MinesModule({ game }: { game: GameDef }) {
             Ce calcul complémentaire ne lance pas une analyse et ne propose aucune case sûre.
           </p>
         )}
-        <button type="button" className="launch-button" disabled={selectedCells.length !== pickCount || saveState === "saving"} onClick={() => void runAnalysis()}>
+        <button
+          type="button"
+          className="launch-button"
+          disabled={saveState === "saving" || (gridVisible && selectedCells.length !== pickCount)}
+          onClick={() => {
+            if (!gridVisible) {
+              setGridVisible(true);
+              setSelectedCells([]);
+              setPreviewProbability(null);
+              setSaveState("idle");
+              return;
+            }
+            void runAnalysis();
+          }}
+        >
           <span className="launch-glow" />
           <Calculator size={17} />
-          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : "LANCER L’ANALYSE"}
+          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : gridVisible ? "VALIDER MA SÉLECTION ET ANALYSER" : "LANCER L’ANALYSE"}
         </button>
+        </>}
 
         {completedAt !== null && resultProbability !== null && (
           <section className="pw-mines-result" aria-live="polite">
