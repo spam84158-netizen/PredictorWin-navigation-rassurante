@@ -1,13 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Clock3, Copy, FileUp, Image as ImageIcon, Info, LoaderCircle, Play, ShieldCheck, Ticket, Video } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Copy, FileUp, Image as ImageIcon, Info, LoaderCircle, Play, ShieldCheck, Ticket, Video } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { submitProof } from "@/lib/onboarding.functions";
 import { validateProofMeta } from "@/lib/proof-validation";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, partnerLinks, promoCodes } from "@/lib/predictorwin";
-import { getOnboarding } from "@/lib/onboarding.functions";
 import { PlatformLogo, PLATFORMS, SocialCard } from "@/components/predictorwin/logos";
 import { Reveal } from "@/components/predictorwin/motion";
 import { useAccount } from "@/hooks/use-account";
@@ -42,8 +40,6 @@ async function copyText(text: string) {
 
 function Inscription() {
   const { user } = useAccount();
-  const readOnboarding = useServerFn(getOnboarding);
-  const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 20000 });
   const [copied, setCopied] = useState("");
   const sendProof = useServerFn(submitProof);
   const [showProofUpload, setShowProofUpload] = useState(false);
@@ -64,7 +60,6 @@ function Inscription() {
       window.setTimeout(() => setCopied((c) => (c === code ? "" : c)), 2600);
     } else toast.error("Copie indisponible. Maintenez le doigt sur le code pour le copier.");
   }
-  const latestProof = onboarding.data?.proofs?.[0];
   async function uploadProof(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!proofFile || proofBusy) return;
@@ -78,7 +73,6 @@ function Inscription() {
       // Le serveur authentifié valide le fichier et l'envoie au bucket privé.
       // Cela évite l'appel Storage direct du navigateur qui renvoyait « Failed to fetch ».
       await sendProof({ data: payload });
-      await onboarding.refetch();
       window.location.assign("/espace");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
@@ -86,17 +80,6 @@ function Inscription() {
     } finally { setProofBusy(false); }
   }
   if (showProofUpload) return <Layout><main className="content-page"><button type="button" className="text-link" onClick={() => setShowProofUpload(false)}><ArrowLeft size={16}/> Retour aux liens et codes promo</button><section className="panel proof-upload-card"><span className="section-kicker">DERNIÈRE ÉTAPE · ENVOI DE LA PREUVE</span><h1>Envoyez votre photo ou vidéo.</h1><p>Choisissez un seul fichier montrant les étapes demandées. Masquez vos informations confidentielles avant l’envoi.</p><form onSubmit={(event) => void uploadProof(event)}><label className="upload-drop proof-drop" htmlFor="proof-file"><FileUp size={30}/><strong>{proofFile ? "Changer le fichier" : "Choisir une photo ou une vidéo"}</strong><span>{proofFile ? proofFile.name : "Touchez ici pour sélectionner un fichier"}</span><small>JPG, PNG, WebP, MP4, WebM ou MOV · 50 Mo maximum</small></label><input id="proof-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden onChange={(event) => { setProofFile(event.currentTarget.files?.[0] ?? null); setProofError(""); }}/>{proofFile && <div className="proof-preview-card">{proofFile.type.startsWith("video/") ? <video className="proof-media-preview" src={proofPreview} controls playsInline preload="metadata"/> : <img className="proof-media-preview" src={URL.createObjectURL(proofFile)} alt="Aperçu de la photo sélectionnée"/>}<div className="proof-preview-meta"><span>{proofFile.type.startsWith("video/") ? <Video size={16}/> : <ImageIcon size={16}/>} {proofFile.name}</span><span>{(proofFile.size / (1024 * 1024)).toFixed(1)} Mo</span></div></div>}{proofError && <p className="form-error" role="alert">{proofError}</p>}<button className="primary-button auth-submit" type="submit" disabled={!proofFile || proofBusy}>{proofBusy ? <><LoaderCircle size={18}/> Envoi en cours…</> : <><CheckCircle2 size={18}/> Envoyer ma preuve</>}</button></form><div className="notice"><ShieldCheck size={18}/><p>Votre fichier reste privé et sera transmis à l’équipe chargée de vérifier votre dossier.</p></div></section></main></Layout>;
-  if (false && user && latestProof?.status === "pending") {
-    return <Layout><main className="content-page"><section className="panel proof-status-page" aria-live="polite">
-      <span className="proof-status-icon"><Clock3 size={30} /></span>
-      <span className="section-kicker">DOSSIER DE VÉRIFICATION</span>
-      <h2>Votre demande est en cours de traitement.</h2>
-      <p>Votre photo ou vidéo a bien été reçue. Notre équipe vérifie votre dossier. Le résultat apparaîtra ici.</p>
-      {latestProof.preview_url && (latestProof.mime_type?.startsWith("video/") ? <video className="proof-media-preview" src={latestProof.preview_url} controls playsInline preload="metadata" /> : latestProof.mime_type?.startsWith("image/") ? <img className="proof-media-preview" src={latestProof.preview_url} alt="Preuve envoyée" /> : null)}
-      <div className="proof-status-line"><span>Statut</span><strong>En attente de vérification</strong></div>
-      <small>Vous n’avez rien d’autre à envoyer pour le moment.</small>
-    </section></main></Layout>;
-  }
   return (
     <Layout>
       <main className="content-page partner-page">
