@@ -139,7 +139,6 @@ export function GameIdentityStrip({
             {game.kicker} · {ENGINE_VERSION}
           </span>
           <h1>{game.name}</h1>
-          <p>{profile.subtitle}</p>
         </div>
       </div>
       <div className="pw-v4-hero-meta">
