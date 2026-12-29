@@ -40,7 +40,7 @@ describe("Mines interactive 5x5 selector", () => {
     const cells = within(grid).getAllByRole("button");
     fireEvent.click(cells[4]!);
     expect(cells[4]!).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("1 / 1 sélectionnée(s)")).toBeInTheDocument();
+    expect(screen.getByText("1 / 1 choisie(s)")).toBeInTheDocument();
     expect(cells[0]!).toBeDisabled();
     fireEvent.click(cells[4]!);
     expect(cells[4]!).toHaveAttribute("aria-pressed", "false");
@@ -51,7 +51,7 @@ describe("Mines interactive 5x5 selector", () => {
     mount();
     const selection = screen.getByTestId("mines-selection-grid");
     fireEvent.click(within(selection).getAllByRole("button")[12]!);
-    fireEvent.click(screen.getByRole("button", { name: /calculer la probabilité/i }));
+    fireEvent.click(screen.getByRole("button", { name: /lancer l’analyse/i }));
     const result = await screen.findByTestId("mines-result-grid");
     expect(within(result).getAllByText(/\d+/)).toHaveLength(25);
     expect(screen.getByText(/Probabilité théorique/)).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe("Mines interactive 5x5 selector", () => {
     fireEvent.click(screen.getByRole("button", { name: "7" }));
     const grid = screen.getByTestId("mines-selection-grid");
     expect(within(grid).getAllByRole("button")).toHaveLength(25);
-    expect(screen.getByText("0 / 1 sélectionnée(s)")).toBeInTheDocument();
+    expect(screen.getByText("0 / 1 choisie(s)")).toBeInTheDocument();
   });
 
   it.each(
