@@ -181,6 +181,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
           processingMs={output.processingMs}
+          completedAt={output.completedAt}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
