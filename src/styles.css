@@ -3301,3 +3301,37 @@ html.dark .platform-melbet .platform-dark-image { display: block !important; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Correctifs mobiles du formulaire d'authentification PredictorWin. */
+.direct-auth-form {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.direct-auth-form *,
+.direct-auth-form form,
+.direct-auth-form .auth-input-wrap,
+.direct-auth-form .google-signin {
+  min-width: 0;
+  max-width: 100%;
+}
+.direct-auth-form .google-signin {
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.direct-auth-form .google-signin iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+@media (max-width: 640px) {
+  .direct-auth-form {
+    overflow: hidden;
+  }
+  .direct-auth-form .google-signin {
+    justify-content: center;
+    padding: 8px;
+  }
+}
