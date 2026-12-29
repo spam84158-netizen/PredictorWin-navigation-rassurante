@@ -64,7 +64,7 @@ export function CrashModule({ game }: { game: GameDef }) {
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
-    if (busy || data.loading) return;
+    if (busy) return;
     setOutput(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
@@ -142,7 +142,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           type="button"
           className="launch-button"
           onClick={() => void runAnalysis()}
-          disabled={busy || data.loading}
+          disabled={busy}
         >
           <span className="launch-glow" />
           {busy ? <Plane size={20} style={{ transform: "translateY(-7px)", transition: "transform 450ms ease" }} /> : <Play size={18} />}
