@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Calculator, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { GameIdentityStrip, DataLoadStatus } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
 import { useGameData } from "@/hooks/use-game-data";
+import { analyzeMinesWithPython } from "@/lib/python-engine.functions";
+import { waitForAnalysisDuration } from "@/lib/engine/timing";
 import { useTimezone } from "@/components/predictorwin/timezone-provider";
 import { formatTimeInZone } from "@/lib/timezone";
 
@@ -14,6 +17,7 @@ const PICK_OPTIONS = [1, 2, 3, 4, 5] as const;
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
   const { timeZone } = useTimezone();
+  const runPythonMines = useServerFn(analyzeMinesWithPython);
   const [mineCount, setMineCount] = useState(3);
   const [pickCount, setPickCount] = useState(1);
   const [selectedCells, setSelectedCells] = useState<number[]>([]);
@@ -24,6 +28,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [resultMineCount, setResultMineCount] = useState(3);
   const [resultPickCount, setResultPickCount] = useState(1);
   const [resultProbability, setResultProbability] = useState<number | null>(null);
+  const [pythonStatus, setPythonStatus] = useState<"not-run" | "concordant" | "different" | "unavailable">("not-run");
   const [previewProbability, setPreviewProbability] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -35,6 +40,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     setSelectedCells([]);
     setCompletedAt(null);
     setResultProbability(null);
+    setPythonStatus("not-run");
     setPreviewProbability(null);
     setSaveState("idle");
     setSaveError(null);
@@ -86,31 +92,52 @@ export function MinesModule({ game }: { game: GameDef }) {
     const started = Date.now();
     try {
       const id = crypto.randomUUID();
-      const probability = minesAllSafeProbability(mineCount, selectedCells.length);
-      const finished = Date.now();
       const cells = [...selectedCells].sort((a, b) => a - b);
-      setAnalysisId(id);
-      setLaunchedAt(started);
-      setCompletedAt(finished);
-      setResultCells(cells);
-      setResultMineCount(mineCount);
-      setResultPickCount(cells.length);
-      setResultProbability(probability);
+      const probability = minesAllSafeProbability(mineCount, cells.length);
+      let checkedByPython: "concordant" | "different" | "unavailable" = "unavailable";
+
       setSaveState("saving");
       setSaveError(null);
+      try {
+        const python = await runPythonMines({ data: { mineCount, pickCount: cells.length } });
+        if (python.available) {
+          checkedByPython =
+            python.result.mineCount === mineCount &&
+            python.result.pickCount === cells.length &&
+            python.result.predictsCells === false &&
+            typeof python.result.safeProbability === "number" &&
+            Math.abs(python.result.safeProbability - probability) < 1e-12
+              ? "concordant"
+              : "different";
+        }
+      } catch {
+        checkedByPython = "unavailable";
+      }
 
+      await waitForAnalysisDuration(started);
+      const completed = Date.now();
       await data.recordRun(cells.length, {
         analysisId: id,
         launchedAt: started,
-        completedAt: finished,
+        completedAt: completed,
         targetAt: null,
         heureCible: null,
         mineCount,
         pickCount: cells.length,
         selectedCells: cells.map((cell) => cell + 1).join(","),
         safeProbability: probability,
+        pythonEngine: checkedByPython,
         resume: `${mineCount} mines · ${cells.length} case(s) choisie(s) · ${(probability * 100).toFixed(2)} % de probabilité théorique que toute la sélection soit sûre`,
       }, false);
+
+      setAnalysisId(id);
+      setLaunchedAt(started);
+      setCompletedAt(completed);
+      setResultCells(cells);
+      setResultMineCount(mineCount);
+      setResultPickCount(cells.length);
+      setResultProbability(probability);
+      setPythonStatus(checkedByPython);
       setSaveState("saved");
     } catch (error) {
       setSaveState("error");
@@ -216,6 +243,9 @@ export function MinesModule({ game }: { game: GameDef }) {
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique que toute la sélection soit sûre <strong>{(resultProbability * 100).toFixed(2).replace(".", ",")} %</strong></span>
               <span>Hypothèse <strong>placement uniforme, sans remise</strong></span>
+            </div>
+            <div className="pw-mines-result-meta">
+              <span>Contrôle indépendant Python <strong>{pythonStatus === "concordant" ? "Résultat concordant" : pythonStatus === "different" ? "Écart détecté" : "Moteur indisponible"}</strong></span>
             </div>
             <div className="pw-mines-result-meta">
               <span>Analyse lancée <strong>{formatTimeInZone(launchedAt, timeZone)}</strong></span>
