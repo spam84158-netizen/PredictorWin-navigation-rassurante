@@ -82,8 +82,8 @@ export function MinesModule({ game }: { game: GameDef }) {
 
     savingRef.current = true;
     const started = Date.now();
-    const id = crypto.randomUUID();
     try {
+      const id = crypto.randomUUID();
       const probability = minesAllSafeProbability(mineCount, selectedCells.length);
       const finished = Date.now();
       const cells = [...selectedCells].sort((a, b) => a - b);
@@ -105,7 +105,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         heureCible: null,
         mineCount,
         pickCount: cells.length,
-        selectedCells: cells.map((cell) => cell + 1),
+        selectedCells: cells.map((cell) => cell + 1).join(","),
         safeProbability: probability,
         method: "uniform_without_replacement",
         resume: `${mineCount} mines · ${cells.length} case(s) choisie(s) · ${(probability * 100).toFixed(2)} % de probabilité théorique que toute la sélection soit sûre`,
