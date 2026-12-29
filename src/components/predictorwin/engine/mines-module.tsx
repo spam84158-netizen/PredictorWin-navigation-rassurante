@@ -174,7 +174,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         <div className="pw-mines-choice-group" role="group" aria-label="Nombre de mines">
           <span>Nombre de mines · Mines Classic</span>
           <div>{MINE_OPTIONS.map((value) => (
-            <button key={value} type="button" className={mineCount === value ? "is-active" : ""} aria-pressed={mineCount === value} disabled={saveState === "saving"} onClick={() => changeMineCount(value)}>{value}</button>
+            <button key={value} type="button" className={mineCount === value ? "is-active" : ""} aria-pressed={mineCount === value} disabled={saveState === "saving" || gridVisible} onClick={() => changeMineCount(value)}>{value}</button>
           ))}</div>
         </div>
 
@@ -188,7 +188,7 @@ export function MinesModule({ game }: { game: GameDef }) {
               max={safeCells}
               step={1}
               value={pickCount}
-              disabled={saveState === "saving"}
+              disabled={saveState === "saving" || gridVisible}
               onChange={(event) => changePickCount(Number(event.target.value))}
             />
             <b>/ {safeCells}</b>
@@ -242,22 +242,6 @@ export function MinesModule({ game }: { game: GameDef }) {
           <Calculator size={17} />
           {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : gridVisible ? "VALIDER MA SÉLECTION ET ANALYSER" : "LANCER L’ANALYSE"}
         </button>
-        <button
-          type="button"
-          className="pw-v4-relaunch-btn pw-mines-probability-action"
-          disabled={selectedCells.length !== pickCount || saveState === "saving"}
-          onClick={() => setPreviewProbability(minesAllSafeProbability(mineCount, selectedCells.length))}
-        >
-          <Calculator size={16} /> Recalculer la probabilité
-        </button>
-        {previewProbability !== null && (
-          <p className="pw-mines-reference-note" role="status">
-            Probabilité théorique de réussite de votre sélection : <strong>{(previewProbability * 100).toFixed(2).replace(".", ",")} %</strong>.
-            Ce calcul complémentaire ne lance pas une analyse et ne propose aucune case sûre.
-          </p>
-        )}
-
-
         {completedAt !== null && resultProbability !== null && (
           <section className="pw-mines-result" aria-live="polite">
             <div className="pw-mines-result-head">
@@ -265,30 +249,10 @@ export function MinesModule({ game }: { game: GameDef }) {
               <strong className="pw-mines-count">{resultMineCount} mines · {GRID_SIZE - resultMineCount} cases sans mine</strong>
             </div>
 
-            <div className="pw-mines-selection-head">
-              <strong>Cases choisies par vous</strong>
-              <span>{resultCells.length} / {resultPickCount} cochée(s)</span>
+            <div className="pw-mines-result-meta">
+              <span>Votre sélection <strong>{resultCells.map((cell) => cell + 1).join(" · ")}</strong></span>
+              <span>Cases sélectionnées <strong>{resultCells.length} / {resultPickCount}</strong></span>
             </div>
-            <div className="pw-mines-board-live pw-mines-result-board pw-mines-select-board" role="group" aria-label="Grille de résultat Mines avec cases à cocher" data-testid="mines-result-grid">
-              {Array.from({ length: GRID_SIZE }, (_, index) => {
-                const selected = resultCells.includes(index);
-                return (
-                  <button
-                    key={index}
-                    type="button"
-                    className={`pw-mines-tile${selected ? " is-reference" : ""}`}
-                    aria-label={`Case ${index + 1}${selected ? ", cochée" : ", non cochée"}`}
-                    aria-pressed={selected}
-                    onClick={() => setResultCells((current) => current.includes(index) ? current.filter((cell) => cell !== index) : current.length < resultPickCount ? [...current, index] : current)}
-                  >
-                    <span className="pw-mines-cell-number">{index + 1}</span>
-                    {selected && <span className="sr-only">Case cochée par vous</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="pw-mines-reference-note">Vous pouvez cocher ou décocher les cases après le calcul. Ces cases représentent votre sélection, jamais des emplacements de mines connus ou prédits.</p>
-
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique pour les cases actuellement cochées <strong>{(minesAllSafeProbability(resultMineCount, resultCells.length) * 100).toFixed(2).replace(".", ",")} %</strong></span>
               <span>Hypothèse <strong>placement uniforme, sans remise</strong></span>
@@ -316,8 +280,18 @@ export function MinesModule({ game }: { game: GameDef }) {
             <p className="pw-mines-reference-note">
               L’heure affichée est un créneau de contrôle généré pour cette analyse, pas une prédiction du prochain tirage. Le moteur calcule la probabilité exacte que votre sélection complète soit sûre, sous l’hypothèse d’un placement uniforme des mines. Il ne prétend pas connaître les cases cachées du fournisseur.
             </p>
-            <button type="button" className="pw-v4-relaunch-btn" onClick={() => void runAnalysis()} disabled={saveState === "saving" || selectedCells.length !== pickCount}>
-              <RefreshCw size={14} /> Relancer l’analyse
+            <button type="button" className="pw-v4-relaunch-btn" onClick={() => {
+              setGridVisible(false);
+              setSelectedCells([]);
+              setCompletedAt(null);
+              setResultProbability(null);
+              setAnalysisId(null);
+              setLaunchedAt(null);
+              setTargetAt(null);
+              setSaveState("idle");
+              setSaveError(null);
+            }} disabled={saveState === "saving"}>
+              <RefreshCw size={14} /> Nouvelle analyse
             </button>
           </section>
         )}
