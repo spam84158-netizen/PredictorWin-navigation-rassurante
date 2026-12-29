@@ -13,13 +13,18 @@ export const getOnboarding = createServerFn({ method: "GET" })
         .maybeSingle(),
       context.supabase
         .from("proofs")
-        .select("id,original_name,status,created_at")
+        .select("id,original_name,status,created_at,file_path,mime_type")
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .limit(20),
     ]);
     if (profile.error || proofs.error) throw new Error("Votre parcours ne peut pas être chargé.");
-    return { profile: profile.data, proofs: proofs.data ?? [] };
+    const proofRows = proofs.data ?? [];
+    const withPreviews = await Promise.all(proofRows.map(async (proof) => {
+      const { data: signed } = await context.supabase.storage.from("proofs").createSignedUrl(proof.file_path, 60 * 60);
+      return { ...proof, preview_url: signed?.signedUrl ?? null };
+    }));
+    return { profile: profile.data, proofs: withPreviews };
   });
 export const savePlatform = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
