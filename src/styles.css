@@ -4041,3 +4041,9 @@ html, body {
 .pw-accent-mines .pw-v4-mines-legend { display:none !important; }
 .pw-accent-mines .pw-v4-mines-layout, .pw-accent-towers .pw-v4-towers-layout { display:block; }
 .pw-accent-mines .pw-v4-mines-actions, .pw-accent-towers .pw-v4-towers-side { display:grid; gap:12px; }
+
+/* Journal Instant Double / Gates : conserver uniquement les entrées nécessaires et le bouton d'analyse. */
+.pw-accent-double .pw-v4-panel-head, .pw-accent-olympus .pw-v4-panel-head,
+.pw-accent-double .pw-v4-journal-cfg, .pw-accent-olympus .pw-v4-journal-cfg,
+.pw-accent-double .sim-warning, .pw-accent-olympus .sim-warning { display:none !important; }
+.pw-v4-result-compact .pw-v4-fields-grid { margin:0; }
