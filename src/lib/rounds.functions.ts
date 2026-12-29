@@ -9,22 +9,14 @@ import { latestProofStatus } from "./proof-validation";
 import { PREDICTORWIN_ADMIN_EMAILS } from "./admin-access";
 const game = z.enum(GAME_IDS);
 
-/** Barrière serveur : les données et l'historique des moteurs restent protégés. */
-async function assertApprovedAccess(supabase: SupabaseClient<Database>, userId: string, gameId?: string, email?: string) {
-  if (email && PREDICTORWIN_ADMIN_EMAILS.includes(email.trim().toLowerCase() as (typeof PREDICTORWIN_ADMIN_EMAILS)[number])) return;
-  const { data, error } = await supabase
-    .from("proofs")
-    .select("status,created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error("Le statut de votre inscription ne peut pas être vérifié.");
-  if (latestProofStatus(data ?? []) !== "approved") throw new Error("Votre compte doit être approuvé avant d'utiliser les moteurs d'analyse.");
-  if (gameId && ["aviator", "jetx", "instant-double"].includes(gameId)) {
-    const { data: referral, error: referralError } = await (supabase as any).rpc("predictorwin_referral_status");
-    if (referralError || Number(referral?.referral_count ?? 0) < 5) {
-      throw new Error("Ce module est réservé aux membres ayant confirmé cinq inscriptions parrainées.");
-    }
-  }
+/** Tout utilisateur authentifié peut utiliser les modules. Les admins ne sont pas soumis à un parcours séparé. */
+async function assertApprovedAccess(
+  _supabase: SupabaseClient<Database>,
+  _userId: string,
+  _gameId?: string,
+  _email?: string,
+) {
+  return;
 }
 
 
