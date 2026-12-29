@@ -35,26 +35,23 @@ export const reviewProof = createServerFn({ method: "POST" })
   .inputValidator(z.object({ proofId: z.string().uuid(), status: z.enum(["approved", "rejected"]) }))
   .handler(async ({ data, context }) => {
     assertAdmin(context.claims as unknown as Record<string, unknown>);
-    const db = context.supabase as any;
-    // A review is a one-way, conditional transition from pending. Return the
-    // persisted row so the UI never reports success for a zero-row update.
-    const { data: updated, error } = await db.from("proofs")
-      .update({ status: data.status })
-      .eq("id", data.proofId)
-      .eq("status", "pending")
-      .select("id,user_id,status")
-      .maybeSingle();
+    const { data: result, error } = await (context.supabase as any).rpc("predictorwin_admin_review_proof", {
+      p_proof_id: data.proofId,
+      p_status: data.status,
+    });
     if (error) throw new Error("Décision impossible : " + error.message);
-    if (updated) return { updated: true, proofId: updated.id, userId: updated.user_id, status: updated.status };
-
-    const { data: existing, error: readError } = await db.from("proofs")
-      .select("id,user_id,status").eq("id", data.proofId).maybeSingle();
-    if (readError) throw new Error("Vérification de la décision impossible : " + readError.message);
-    if (!existing) throw new Error("Cette preuve n’existe plus ou n’est pas accessible.");
-    if (existing.status === data.status) {
-      return { updated: false, alreadyApplied: true, proofId: existing.id, userId: existing.user_id, status: existing.status };
+    const row = Array.isArray(result) ? result[0] : result;
+    if (!row?.proof_id || row.status !== data.status) {
+      throw new Error("La décision n’a pas été confirmée par Supabase.");
     }
-    throw new Error("Cette preuve a déjà été traitée. Actualisez la file avant de continuer.");
+    return {
+      updated: Boolean(row.changed),
+      alreadyApplied: !row.changed,
+      proofId: row.proof_id,
+      userId: row.user_id,
+      status: row.status,
+      notificationId: row.notification_id ?? null,
+    };
   });
 
 export const getAdminUsers = createServerFn({ method: "GET" })
