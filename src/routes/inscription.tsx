@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Clock3, Copy, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
+import { ArrowUpRight, Check, Clock3, Copy, Info, Play, ShieldCheck, Ticket, Upload } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -86,7 +86,7 @@ function Inscription() {
                 <h2>Créer votre compte 1win</h2>
               </div>
             </div>
-            <p>Deux liens mènent à la même inscription : si le premier ne s’ouvre pas chez vous, utilisez le second. Ouvrez-les uniquement après avoir lu les consignes ci-dessus.</p>
+            <p>Deux liens mènent à la même inscription : si le premier ne s’ouvre pas, utilisez le second. Consultez le guide avant de commencer.</p>
             <div className="partner-cta">
               {partnerLinks.map((link, i) => (
                 <a
@@ -137,7 +137,7 @@ function Inscription() {
             </div>
             <div className="notice">
               <Info size={16} />
-              <p>Les codes ne sont liés à aucun lien précis. Vérifiez leurs conditions sur 1win ; PredictorWin ne peut pas confirmer leur utilisation.</p>
+              <p>Chaque code peut avoir ses propres conditions. Consultez-les sur 1win avant de continuer.</p>
             </div>
           </Reveal>
         </div>
