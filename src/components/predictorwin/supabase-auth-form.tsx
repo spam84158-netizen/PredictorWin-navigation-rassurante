@@ -50,6 +50,8 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
           try {
             const { data, error: authError } = await getSupabase().auth.signInWithIdToken({ provider: "google", token: response.credential });
             if (authError) throw authError;
+            const referralCode = new URLSearchParams(window.location.search).get("ref")?.trim();
+            if (referralCode) await (getSupabase() as any).rpc("predictorwin_claim_referral_code", { p_code: referralCode.toUpperCase() });
             window.location.assign(destination(data.user?.email ?? ""));
           } catch {
             setError("Connexion Google impossible. Vérifiez la configuration du fournisseur Google dans Supabase.");
@@ -82,7 +84,8 @@ export function SupabaseAuthForm({ initialMode = "signin", returnTo }: { initial
         if (error) throw error;
         setMessage("Si un compte existe pour cette adresse, vous recevrez un lien pour choisir un nouveau mot de passe.");
       } else if (mode === "signup") {
-        const { error } = await auth.signUp({ email: address, password, options: { emailRedirectTo: window.location.origin + "/auth/callback" } });
+        const referralCode = new URLSearchParams(window.location.search).get("ref")?.trim();
+        const { error } = await auth.signUp({ email: address, password, options: { emailRedirectTo: window.location.origin + "/auth/callback", data: referralCode ? { referral_code: referralCode.toUpperCase() } : {} } });
         if (error) throw error;
         setMessage("Consultez votre boîte e-mail pour confirmer votre compte, puis connectez-vous.");
       } else {
