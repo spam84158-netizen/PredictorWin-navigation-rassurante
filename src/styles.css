@@ -3649,3 +3649,18 @@ html, body {
     flex-basis: 72vw;
   }
 }
+
+/* Account quick menu */
+.account-menu-wrap { position: relative; display: flex; align-items: center; }
+.account-menu-trigger { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 42px; border: 1px solid var(--line-soft); border-radius: 8px; color: var(--on-dark); background: var(--ink-deep); }
+.account-menu-panel { position: absolute; z-index: 80; top: calc(100% + 10px); right: 0; width: min(260px, calc(100vw - 36px)); padding: 8px; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--surface, #151311); box-shadow: 0 16px 44px rgba(0,0,0,.38); display: grid; gap: 3px; }
+.account-menu-panel a, .account-menu-panel button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 42px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--on-dark); text-align: left; font: inherit; font-size: 13px; text-decoration: none; }
+.account-menu-panel a:hover, .account-menu-panel button:hover { background: rgba(255,255,255,.07); }
+.account-menu-panel button { color: var(--primary); }
+@media (max-width: 760px) {
+  .site-header { gap: 12px; }
+  .header-actions { gap: 9px; }
+  .account-menu-trigger { width: 36px; height: 38px; }
+  .header-login.is-user { gap: 8px; padding: 8px 10px; }
+  .account-menu-panel { right: -42px; }
+}
