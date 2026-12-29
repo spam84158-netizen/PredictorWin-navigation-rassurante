@@ -41,8 +41,7 @@ export const submitProof = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => {
     if (!(input instanceof FormData)) throw new Error("Fichiers requis.");
     const files = input.getAll("files").filter((f): f is File => f instanceof File);
-    if (!files.length || files.length > 10) throw new Error("Choisissez au moins une photo ou vidéo, avec 10 fichiers maximum.");
-    if (files.reduce((total, file) => total + file.size, 0) > 100 * 1024 * 1024) throw new Error("La taille totale des preuves doit rester sous 100 Mo.");
+    if (files.length !== 1) throw new Error("Choisissez une seule photo ou une seule vidéo.");
     for (const file of files) {
       const error = validateProofMeta(file);
       if (error) throw new Error(`${file.name} : ${error}`);
