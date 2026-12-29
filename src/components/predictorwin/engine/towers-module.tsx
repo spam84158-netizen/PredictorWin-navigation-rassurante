@@ -79,29 +79,14 @@ export function TowersModule({ game }: { game: GameDef }) {
 
     await waitForAnalysisDuration(launchedAt);
     const completedAt = Date.now();
-    const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const processingMs = Math.max(0.1, t1 - t0);
 
     // Sans état secret du fournisseur, aucune colonne gagnante ne peut être identifiée.
-    setResult({
-      ladder,
-      main,
-      safe,
-      columns: preset.columns,
-      safePerFloor: preset.safe,
-      levels,
-      temporal,
-      processingMs,
-      analysisId,
-      completedAt,
-    });
-    setStage("done");
-
-    void data
-      .recordRun(
+    try {
+      await data.recordRun(
         0,
         {
-          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`, analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
+          resume: `${preset.label} · objectif ${main.step} étage(s) · sécurité ${safe.step} étage(s) · survie ${pct(main.survival)}`,
+          analysisId, completedAt, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           preset: presetId,
           niveaux: levels,
           objectif: main.step,
@@ -110,11 +95,27 @@ export function TowersModule({ game }: { game: GameDef }) {
           simulation: false,
         },
         false,
-      )
-      .then(
-        () => toast.success("Analyse Towers enregistrée"),
-        () => toast.error("Analyse calculée, mais elle n’a pas pu être enregistrée."),
       );
+      const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const processingMs = Math.max(0.1, t1 - t0);
+      setResult({
+        ladder,
+        main,
+        safe,
+        columns: preset.columns,
+        safePerFloor: preset.safe,
+        levels,
+        temporal,
+        processingMs,
+        analysisId,
+        completedAt,
+      });
+      setStage("done");
+      toast.success("Analyse Towers enregistrée");
+    } catch {
+      setStage("idle");
+      toast.error("Analyse calculée, mais son enregistrement n’a pas été confirmé. Aucun résultat n’est publié.");
+    }
   };
 
   // Ordre d'affichage de haut en bas (étage N au sommet, étage 1 à la base)
