@@ -276,6 +276,11 @@ export function MinesModule({ game }: { game: GameDef }) {
               <span>Hypothèse <strong>placement uniforme, sans remise</strong></span>
             </div>
             <div className="pw-mines-result-meta">
+              <span>Cote par défaut · sélection actuelle <strong>{(1 / minesAllSafeProbability(resultMineCount, resultCells.length)).toFixed(2).replace(".", ",")}×</strong></span>
+              <span>Cote pro · une case supplémentaire <strong>{(1 / minesAllSafeProbability(resultMineCount, Math.min(GRID_SIZE - resultMineCount, resultCells.length + 1))).toFixed(2).replace(".", ",")}×</strong></span>
+            </div>
+            <p className="pw-mines-reference-note">Cotes mathématiques brutes (inverse de la probabilité), sans commission ni garantie de gain. La cote pro correspond à une sélection d’une case supplémentaire.</p>
+            <div className="pw-mines-result-meta">
               <span>Contrôle indépendant Python <strong>{pythonStatus === "concordant" ? "Résultat concordant" : pythonStatus === "different" ? "Écart détecté" : "Moteur indisponible"}</strong></span>
             </div>
             <div className="pw-mines-result-meta">
