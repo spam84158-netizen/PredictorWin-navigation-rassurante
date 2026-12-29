@@ -76,6 +76,13 @@ function GamePage() {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><AlertCircle /><h1>Vérification indisponible</h1><p>Le statut de votre inscription n’a pas pu être vérifié. Réessayez dans un instant.</p><button className="primary-button" onClick={() => void access.refetch()}>Réessayer</button></div></main></Layout>;
   }
 
+  const referralLocked = ["jetx", "aviator", "instant-double"].includes(game.id) && (access.data?.referralCount ?? 0) < 5;
+  if (referralLocked) {
+    const count = access.data?.referralCount ?? 0;
+    const inviteUrl = typeof window !== "undefined" ? window.location.origin + "/connexion?ref=" + (access.data?.referralCode ?? "") : "";
+    return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><LockKeyhole /></span><span className="section-kicker">PARRAINAGE REQUIS · {game.name.toUpperCase()}</span><h1>Invitez 5 personnes pour ouvrir ce module.</h1><p>Votre progression : {count}/5 inscriptions confirmées. Partagez votre lien personnel. Dès que cinq personnes créent et confirment leur compte PredictorWin avec votre lien, {game.name} sera accessible.</p><button className="primary-button" onClick={() => void navigator.clipboard.writeText(inviteUrl)}>Copier mon lien de parrainage</button><Link className="secondary-button" to="/formation">Voir ma progression</Link></div></main></Layout>;
+  }
+
   if (access.data?.status !== "approved") {
     const pending = access.data?.status === "pending";
     const rejected = access.data?.status === "rejected";
