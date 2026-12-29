@@ -138,7 +138,7 @@ export function assessCrashTemporal(
       cadenceSeconds: win.cadenceSeconds,
       cadenceMeasured: win.cadenceMeasured,
       offsetSeconds: null,
-      exposure: null,
+      exposure,
       overlaps3to6Min: false,
     };
   }
