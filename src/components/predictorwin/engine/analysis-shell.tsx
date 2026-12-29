@@ -56,8 +56,8 @@ export function TemporalResultCard({
 }) {
   const profile = gameProfile(game.id);
   const { timeZone } = useTimezone();
-  const targetClock = temporal.proposedAt != null ? formatTimeInZone(temporal.proposedAt, timeZone) : "—";
-  const targetLabel = temporal.proposedAt != null ? "Heure estimée par les données" : "Heure cible non calculable";
+  const targetClock = temporal.proposedAt != null ? formatTimeInZone(temporal.proposedAt, timeZone) : "Non calculable";
+  const targetLabel = temporal.proposedAt != null ? "Heure estimée par les données" : "Heure cible · données insuffisantes ou tirage indépendant";
   const launchedClock = formatTimeInZone(temporal.launchedAt, timeZone);
   const completedClock = completedAt != null ? formatTimeInZone(completedAt, timeZone) : "—";
   return <section className={`pw-v4-result pw-v4-result-compact pw-analysis-result ${profile.accentClass}`} aria-live="polite">
