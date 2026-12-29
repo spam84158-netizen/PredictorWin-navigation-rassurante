@@ -98,7 +98,7 @@ export function JournalPanel({
       .recordRun(
         report.n,
         {
-          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, launchedAt, targetAt: launchedAt + 76_000, heureCible: new Date(launchedAt + 76_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }), heureCibleMode: "repere_de_consultation_non_predictif",
+          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, launchedAt, targetAt: null, heureCible: null, heureCibleMode: "aucune_estimation_disponible",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
           simulation: false,
@@ -229,6 +229,7 @@ export function JournalPanel({
           resultDetail={`${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %)`}
           multiplierValue={`${num(output.report.best)}×`}
           multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
+          processingMs={output.processingMs}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
