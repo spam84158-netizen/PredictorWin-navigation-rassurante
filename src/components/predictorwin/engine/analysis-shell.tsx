@@ -135,16 +135,18 @@ export function TemporalResultCard({ game, temporal, resultHeadline, multiplierV
   relaunchDisabled?: boolean; children?: ReactNode;
 }) {
   const profile = gameProfile(game.id);
-  const clock = temporal.proposedClock ?? temporal.launchedClock;
+  const clock = temporal.proposedClock;
   const launchClock = temporal.launchedClock;
   return (
     <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
       <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
       <div className="pw-v4-fields-grid pw-v4-clock-grid">
-        {game.family === "crash" && <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure de lancement</small><strong className="pw-v4-mono">{launchClock?.formatted ?? "—"}</strong></div>}
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure estimée</small><strong className="pw-v4-mono">{clock?.hour ?? "Non calculable"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute estimée</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde estimée</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Analyse lancée à</small><strong className="pw-v4-mono">{launchClock?.formatted ?? "—"}</strong></div>
       </div>
+      <p className="prediction-disclaimer">{temporal.reason}</p>
       {game.id !== "mines" && <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || resultHeadline}</strong></div>}
       {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer</button>}
     </section>
