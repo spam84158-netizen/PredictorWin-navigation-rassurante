@@ -6,18 +6,25 @@ import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 import { GAME_IDS, ENGINE_VERSION } from "@/lib/engine/games";
 
 import { latestProofStatus } from "./proof-validation";
+import { PREDICTORWIN_ADMIN_EMAILS } from "./admin-access";
 const game = z.enum(GAME_IDS);
 
 /** Barrière serveur : les données et l'historique des moteurs restent protégés. */
-async function assertApprovedAccess(supabase: SupabaseClient<Database>, userId: string) {
+async function assertApprovedAccess(supabase: SupabaseClient<Database>, userId: string, gameId?: string, email?: string) {
+  if (email && PREDICTORWIN_ADMIN_EMAILS.includes(email.trim().toLowerCase() as (typeof PREDICTORWIN_ADMIN_EMAILS)[number])) return;
   const { data, error } = await supabase
     .from("proofs")
     .select("status,created_at")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-;
+    .order("created_at", { ascending: false });
   if (error) throw new Error("Le statut de votre inscription ne peut pas être vérifié.");
   if (latestProofStatus(data ?? []) !== "approved") throw new Error("Votre compte doit être approuvé avant d'utiliser les moteurs d'analyse.");
+  if (gameId && ["aviator", "jetx", "instant-double"].includes(gameId)) {
+    const { data: referral, error: referralError } = await (supabase as any).rpc("predictorwin_referral_status");
+    if (referralError || Number(referral?.referral_count ?? 0) < 5) {
+      throw new Error("Ce module est réservé aux membres ayant confirmé cinq inscriptions parrainées.");
+    }
+  }
 }
 
 
@@ -41,7 +48,7 @@ export const listRounds = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ game }))
   .handler(async ({ data, context }): Promise<StoredRound[]> => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { data: rows, error } = await context.supabase
       .from("game_rounds")
       .select("id,value,observed_at,source")
@@ -72,7 +79,7 @@ export const addRounds = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("game_rounds").insert(
       data.rounds.map((r) => ({
         user_id: context.userId,
@@ -90,7 +97,7 @@ export const deleteRound = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.number().int().positive() }))
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, undefined, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("game_rounds").delete().eq("id", data.id);
     if (error) throw new Error("Le tour n'a pas été supprimé.");
     return { deleted: true };
@@ -100,7 +107,7 @@ export const clearRounds = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ game }))
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase
       .from("game_rounds")
       .delete()
@@ -114,7 +121,7 @@ export const listRuns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ game: game.optional() }))
   .handler(async ({ data, context }): Promise<StoredRun[]> => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     let query = context.supabase
       .from("analysis_runs")
       .select("id,game,computed_at,sample_size,engine_version,summary")
@@ -143,7 +150,7 @@ export const saveRun = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    await assertApprovedAccess(context.supabase, context.userId);
+    await assertApprovedAccess(context.supabase, context.userId, undefined, String((context.claims as Record<string, unknown>)["email"] ?? ""));
     const { error } = await context.supabase.from("analysis_runs").insert({
       user_id: context.userId,
       game: data.game,
