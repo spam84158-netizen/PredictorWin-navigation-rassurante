@@ -28,7 +28,7 @@ Votre catalogue de jeux.
             Chaque jeu a son moteur dédié.
           </h1>
           <p>
-Les cartes restent consultables. Pour lancer un moteur, connectez-vous et faites valider votre parcours partenaire. Après approbation, le jeu choisi s’ouvre directement.
+Ouvrez le jeu de votre choix pour accéder à son espace dédié. Chaque page porte le nom du jeu et présente son module d’analyse propre.
           </p>
         </div>
         <div className="games-list">
