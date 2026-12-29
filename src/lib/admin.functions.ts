@@ -20,7 +20,7 @@ export const getAdminProofQueue = createServerFn({ method: "GET" })
       db.rpc("predictorwin_admin_list_users"),
     ]);
     if (proofResult.error) throw new Error("Lecture des preuves impossible : " + proofResult.error.message);
-    if (usersResult.error) throw new Error("Lecture des comptes impossible : " + usersResult.error.message);
+    // A failure in the member-directory RPC must not hide the independent proof queue.
     const emails = new Map((usersResult.data ?? []).map((u: any) => [u.id, u.email]));
     const proofs = await Promise.all((proofResult.data ?? []).map(async (proof: any) => {
       if (proof.video_url) return { ...proof, user_email: emails.get(proof.user_id) ?? "E-mail indisponible", preview_url: null };
