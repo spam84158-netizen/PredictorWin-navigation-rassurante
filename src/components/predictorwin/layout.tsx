@@ -47,7 +47,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
       setSigningOut(false);
     }
   }
-  if (user && !admin && onboarding.isPending) {
+  if (false && user && !admin && onboarding.isPending) {
     return (
       <main className="proof-wait-screen" aria-live="polite">
         <div className="proof-wait-card">
@@ -59,7 +59,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
       </main>
     );
   }
-  if (user && !admin && latestProof?.status === "pending") {
+  if (false && user && !admin && latestProof?.status === "pending") {
     const totalSeconds = Math.ceil(remainingMs / 1000);
     const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
     const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
