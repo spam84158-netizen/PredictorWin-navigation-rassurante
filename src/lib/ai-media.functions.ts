@@ -96,9 +96,16 @@ export const reviewAiMedia = createServerFn({ method: "POST" })
   .inputValidator(z.object({ id: z.string().uuid(), status: z.enum(["reviewed","rejected"]), note: z.string().max(1000).default("") }))
   .handler(async ({ data, context }) => {
     assertAdmin(context.claims as unknown as Record<string, unknown>);
-    const { error } = await (context.supabase as any).from("ai_media_uploads").update({
+    const db = context.supabase as any;
+    const { data: updated, error } = await db.from("ai_media_uploads").update({
       status: data.status, admin_note: data.note, reviewed_at: new Date().toISOString(),
-    }).eq("id", data.id);
+    }).eq("id", data.id).eq("status", "pending").select("id,user_id,status").maybeSingle();
     if (error) throw new Error("Mise à jour du statut impossible : " + error.message);
-    return { updated: true };
+    if (updated) return { updated: true, id: updated.id, userId: updated.user_id, status: updated.status };
+    const { data: existing, error: readError } = await db.from("ai_media_uploads")
+      .select("id,user_id,status").eq("id", data.id).maybeSingle();
+    if (readError) throw new Error("Vérification du statut impossible : " + readError.message);
+    if (!existing) throw new Error("Ce fichier n’existe plus ou n’est pas accessible.");
+    if (existing.status === data.status) return { updated: false, alreadyApplied: true, id: existing.id, userId: existing.user_id, status: existing.status };
+    throw new Error("Ce fichier a déjà été traité. Actualisez la liste avant de continuer.");
   });
