@@ -153,7 +153,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       );
       const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
       const processingMs = Math.max(fresh.processingMs, t1 - t0);
-      setOutput({ report: fresh, temporal, processingMs, cotes, analysisId, completedAt, pythonStatus });
+      setOutput({ report: fresh, temporal, processingMs, cotes, proCotes, analysisId, completedAt, pythonStatus });
       setStage("done");
       toast.success("Analyse enregistrée");
     } catch {
