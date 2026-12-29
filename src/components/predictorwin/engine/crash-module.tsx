@@ -106,14 +106,14 @@ export function CrashModule({ game }: { game: GameDef }) {
     const temporal = fresh.n === 0 && !simulation
       ? {
           ...assessedTemporal,
-          label: "Estimation du modèle",
-          reason: `Estimation calculée à partir du RTP de référence et de la cadence de secours (${Math.round(fresh.window.cadenceSeconds)} s/tour). Aucun historique réel n'est encore disponible.`,
-          proposedAt: fresh.window.midAt,
-          proposedClock: fresh.window.midClock,
-          slotStartClock: fresh.window.startClock,
-          slotEndClock: fresh.window.endClock,
-          slotLabel: `${fresh.window.startClock.formatted} → ${fresh.window.endClock.formatted}`,
-          offsetSeconds: Math.round((fresh.window.midAt - launchedAt) / 1000),
+          label: "En attente de données",
+          reason: "",
+          proposedAt: null,
+          proposedClock: null,
+          slotStartClock: null,
+          slotEndClock: null,
+          slotLabel: "",
+          offsetSeconds: null,
         }
       : assessedTemporal;
 
@@ -163,18 +163,18 @@ export function CrashModule({ game }: { game: GameDef }) {
           {busy ? "ANALYSE EN COURS…" : "LANCER L’ANALYSE"}
         </button>
         <AnalysisPipeline stage={stage} processingMs={output?.processingMs} />
-        {data.error && <p className="form-error" role="alert">Les données du jeu ne sont pas disponibles. Réessayez.</p>}
+
       </section>
       {output && (
         <TemporalResultCard
           game={game}
           temporal={output.temporal}
-          resultHeadline={`Analyse temporelle · ${game.name}`}
-          multiplierValue={`${fmt(output.cotes.target)}×`}
+          resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
+          multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
-          dataUsed={`${output.report.n} tours analysés`}
-          qualityScore={output.report.confidence.score}
-          qualityLabel={output.report.dataQuality.status}
+          dataUsed={output.report.n > 0 ? `${output.report.n} tours analysés` : undefined}
+          qualityScore={output.report.n > 0 ? output.report.confidence.score : undefined}
+          qualityLabel={output.report.n > 0 ? output.report.dataQuality.status : undefined}
           processingMs={output.processingMs}
           simulation={output.simulation}
           onRelaunch={() => void runAnalysis()}
