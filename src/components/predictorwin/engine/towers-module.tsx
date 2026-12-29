@@ -326,6 +326,15 @@ export function TowersModule({ game }: { game: GameDef }) {
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         >
+          <div className="pw-analysis-launch-time">
+            <span>Cote par défaut · objectif choisi</span>
+            <strong>{fmt(result.main.payoutMultiplier)}×</strong>
+          </div>
+          <div className="pw-analysis-launch-time">
+            <span>Cote pro · palier supérieur</span>
+            <strong>{fmt(result.ladder[Math.min(result.levels, result.main.step + 1) - 1]?.payoutMultiplier ?? result.main.payoutMultiplier)}×</strong>
+          </div>
+          <p className="pw-mines-reference-note">La cote pro correspond au palier immédiatement supérieur lorsqu’il existe ; elle augmente le risque et ne révèle pas la colonne gagnante.</p>
           <div className="pw-analysis-tower-result" aria-label="Représentation des étages et colonnes">
             {result.ladder.slice().reverse().map((floor) => (
               <div className={`pw-analysis-tower-floor ${floor.step === result.main.step ? "is-target" : ""}`} key={floor.step}>
