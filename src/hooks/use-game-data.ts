@@ -126,6 +126,11 @@ export function useGameData(game: GameId) {
     removeRound,
     clearAll,
     recordRun,
+    refreshRounds: async () => {
+      const refreshed = await roundsQ.refetch();
+      if (refreshed.error) throw refreshed.error;
+      return refreshed.data ?? [];
+    },
     retry: () => {
       void roundsQ.refetch();
       void runsQ.refetch();
