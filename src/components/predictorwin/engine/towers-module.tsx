@@ -78,9 +78,8 @@ export function TowersModule({ game }: { game: GameDef }) {
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(0.1, t1 - t0);
 
-    const randomValues = new Uint32Array(levels);
-    crypto.getRandomValues(randomValues);
-    const recommendedColumns = Array.from(randomValues, (value) => value % preset.columns);
+    // Sans état secret du fournisseur, aucune colonne gagnante ne peut être identifiée.
+    const recommendedColumns: number[] = [];
 
     setResult({
       ladder,
@@ -309,14 +308,11 @@ export function TowersModule({ game }: { game: GameDef }) {
       </section>
 
       {result && (
-        <section className="pw-v4-panel pw-towers-picks">
-          <div className="pw-v4-panel-head"><span className="pw-v4-kicker">RÉSULTAT TOWERS</span><h2>Cases proposées par étage</h2></div>
-          <div className="pw-towers-picks-list">
-            {result.recommendedColumns.map((column, index) => (
-              <div key={index}><span>Étage {index + 1}</span><strong>Colonne {column + 1}</strong></div>
-            ))}
-          </div>
-          <small>Sélection indicative : les cases réelles sont tirées au hasard dans l’application et ne peuvent pas être garanties.</small>
+        <section className="pw-v4-panel pw-towers-picks" aria-live="polite">
+          <div className="pw-v4-panel-head"><span className="pw-v4-kicker">RÉSULTAT TOWERS</span><h2>Analyse des colonnes</h2></div>
+          <p>Aucune colonne sûre ne peut être identifiée avant le tirage secret du fournisseur. Chaque colonne a la même probabilité théorique selon la configuration de la table.</p>
+          <strong>Probabilité par colonne : {pct(result.safePerFloor / result.columns)}</strong>
+          <small>Ne sélectionne pas une colonne au motif qu'elle serait prédite : PredictorWin ne reçoit pas l'état secret du prochain étage.</small>
         </section>
       )}
       {result && (
