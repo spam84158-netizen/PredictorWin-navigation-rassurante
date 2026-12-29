@@ -55,7 +55,6 @@ export function CrashModule({ game }: { game: GameDef }) {
     () => autoCotes(rounds.map((r) => r.value), game.rtp ?? 0.97),
     [rounds, game.rtp],
   );
-  const target = output?.cotes.target ?? liveCotes.target;
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
@@ -108,13 +107,19 @@ export function CrashModule({ game }: { game: GameDef }) {
       .recordRun(
         fresh.n,
         {
-          resume: `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`, analysisId, completedAt, launchedAt, targetAt: temporal.proposedAt ?? null, heureCible: temporal.proposedAt ? new Date(temporal.proposedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : null, heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "aucune_estimation_disponible",
-          cible: cotes.target,
-          assurance: cotes.safety,
-          coteAuto: true,
-          chanceCible: Math.round(fresh.target.estimate * 1000) / 10,
-          fiabilite: fresh.confidence.score,
-          cadenceMesuree: fresh.window.cadenceMeasured,
+          resume: fresh.n >= MIN_RELIABLE_ROUNDS
+            ? `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`
+            : `${fresh.n} tour(s) réel(s) : échantillon insuffisant, aucune cote recommandée`,
+          analysisId, completedAt, launchedAt,
+          targetAt: temporal.proposedAt ?? null,
+          heureCible: temporal.proposedAt ? new Date(temporal.proposedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : null,
+          heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "aucune_estimation_disponible",
+          cible: fresh.n >= MIN_RELIABLE_ROUNDS ? cotes.target : null,
+          assurance: fresh.n >= MIN_RELIABLE_ROUNDS ? cotes.safety : null,
+          coteAuto: fresh.n >= MIN_RELIABLE_ROUNDS,
+          chanceCible: fresh.n >= MIN_RELIABLE_ROUNDS ? Math.round(fresh.target.estimate * 1000) / 10 : null,
+          fiabilite: fresh.n >= MIN_RELIABLE_ROUNDS ? fresh.confidence.score : null,
+          cadenceMesuree: fresh.n >= MIN_RELIABLE_ROUNDS && fresh.window.cadenceMeasured,
         },
         false,
       )
