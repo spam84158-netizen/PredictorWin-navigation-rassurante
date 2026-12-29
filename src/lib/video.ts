@@ -1,6 +1,5 @@
-/** Set to /videos/bienvenue.mp4 after placing the real file in public/videos,
- * or set VITE_WELCOME_VIDEO_URL to your HTTPS video URL. */
+/** Vidéo de bienvenue hébergée sur Catbox. URL directe MP4 lisible dans le lecteur. */
 export const welcomeVideo: { url: string; title: string } = {
-  url: import.meta.env["VITE_WELCOME_VIDEO_URL"] || "",
+  url: "https://files.catbox.moe/u2wv64.mp4",
   title: "Bien démarrer avec PredictorWin",
 };
