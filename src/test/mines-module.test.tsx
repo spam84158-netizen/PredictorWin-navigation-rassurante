@@ -71,11 +71,13 @@ describe("Mines interactive 5x5 selector", () => {
     expect(screen.queryByText("Historique des analyses")).not.toBeInTheDocument();
   });
 
-  it("updates the selectable count and disables picks above available safe cells", () => {
+  it("updates the maximum selectable picks to the number of remaining safe cells", () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "7" }));
     const grid = screen.getByTestId("mines-selection-grid");
+    const pickInput = screen.getByRole("spinbutton", { name: "Nombre de cases à évaluer" });
     expect(within(grid).getAllByRole("button")).toHaveLength(25);
+    expect(pickInput).toHaveAttribute("max", "18");
     expect(screen.getByText("0 / 1 choisie(s)")).toBeInTheDocument();
   });
 
@@ -86,9 +88,9 @@ describe("Mines interactive 5x5 selector", () => {
   )("completes the selection and result flow for $mines mines and $picks picks", async ({ mines, picks }) => {
     mount();
     const mineGroup = screen.getByRole("group", { name: "Nombre de mines" });
-    const pickGroup = screen.getByRole("group", { name: "Nombre de cases à sélectionner" });
+    const pickInput = screen.getByRole("spinbutton", { name: "Nombre de cases à évaluer" });
     fireEvent.click(within(mineGroup).getByRole("button", { name: String(mines) }));
-    fireEvent.click(within(pickGroup).getByRole("button", { name: String(picks) }));
+    fireEvent.change(pickInput, { target: { value: String(picks) } });
 
     const grid = screen.getByTestId("mines-selection-grid");
     const cells = within(grid).getAllByRole("button");
