@@ -73,14 +73,21 @@ La récupération envoie un e-mail vers `/reset-password`, vérifie le contexte 
 
 Accueil animé → **Continuer** → connexion email/Google → **/plateformes** → seule **1win** disponible → **/inscription** avec **Annuler** en haut → consignes → deux liens affiliés et deux codes d'origine → preuves → **/admin** → accès aux modules.
 
-Dans `/inscription`, le champ de fichiers accepte plusieurs captures ou une vidéo complète : jusqu'à 10 fichiers, 50 Mo chacun, 100 Mo au total. Captures demandées : formulaire/code promo, rechargement de 3 000 selon conditions/devise du partenaire, profil et identifiant. Masquer mots de passe, moyens de paiement et données confidentielles.
+Dans /inscription, le formulaire de preuve accepte une photo ou une vidéo par envoi (50 Mo maximum). Le navigateur transfère le fichier directement vers le bucket privé, puis une fonction serveur vérifie le chemin, la taille et la signature avant d'enregistrer la preuve. Captures demandées : formulaire/code promo, rechargement de 3 000 selon conditions/devise du partenaire, profil et identifiant. Masquer mots de passe, moyens de paiement et données confidentielles.
 
-Les fichiers vont dans **Supabase Storage → bucket privé `proofs` → dossier `<id-utilisateur>/`**. Le propriétaire et l'admin via URL signée peuvent les examiner. Les fichiers ne sont jamais sauvegardés dans le navigateur.
+Les preuves d'inscription vont dans le bucket privé Supabase Storage `proofs`, dans le dossier de l'identifiant utilisateur. Le propriétaire et l'admin via URL signée peuvent les examiner. Les fichiers ne sont jamais publiés.
 
 Si l'envoi vidéo échoue, le champ **« Impossible d'envoyer la vidéo ? Collez son lien ici »** accepte un lien HTTPS. L'application n'envoie pas votre fichier à un autre service : vous choisissez où il est hébergé et donnez à l'admin l'accès nécessaire. Ce lien reste une preuve en attente ; l'admin l'ouvre manuellement. Un lien n'est ni une validation automatique ni la garantie que le fichier existe.
 
-Pour administrer : créer/confirmer votre compte Supabase avec une adresse de `PREDICTORWIN_ADMIN_EMAILS`, vous connecter puis ouvrir `/admin`. Les autorisations sont vérifiées côté serveur avec Supabase `getUser()` ; la clé serveur n'est jamais exposée au navigateur.
+Pour administrer : créer/confirmer votre compte Supabase avec une adresse de PREDICTORWIN_ADMIN_EMAILS, vous connecter puis ouvrir /admin. L'onglet Médias IA liste les fichiers envoyés depuis /espace-ia, avec utilisateur, date, type, aperçu, lecture vidéo et ouverture du fichier original. Les autorisations sont vérifiées côté serveur avec Supabase `getUser()` ; la clé serveur n'est jamais exposée au navigateur.
 
+## 6 bis. Espace IA et centre de formation
+
+- /espace-ia accepte jusqu'à 10 fichiers par envoi : captures, photos et vidéos (50 Mo par fichier), avec une demande textuelle facultative.
+- Les fichiers IA sont stockés séparément dans le bucket privé predictorwin-ai-uploads. La table public.ai_media_uploads conserve le propriétaire, le nom d'origine, le type MIME, la taille, la demande et l'état.
+- L'administration consulte ces envois dans /admin → Médias IA. Les URL d'aperçu sont signées et temporaires ; les fichiers ne sont pas publics.
+- Le centre /formation comporte un parcours par jeu. Il se débloque à 15 comptes parrainés ayant confirmé leur e-mail ; les trois comptes administrateurs autorisés y accèdent directement.
+- L'enregistrement des médias est actif ; l'analyse automatique d'images/vidéos n'est pas simulée. Elle nécessite un fournisseur multimodal connecté.
 ## 6. Où placer VOTRE vidéo de présentation ?
 
 - Fichier : `public/videos/bienvenue.mp4`, puis `VITE_WELCOME_VIDEO_URL=/videos/bienvenue.mp4`.
