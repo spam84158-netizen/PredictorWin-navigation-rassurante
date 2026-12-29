@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAccount } from "@/hooks/use-account";
@@ -90,6 +90,30 @@ export function useGameData(game: GameId) {
     },
     [persisted, saveM, game],
   );
+
+  const retryPendingRuns = useCallback(async () => {
+    if (!persisted || localRuns.length === 0) return;
+    for (const run of localRuns) {
+      try {
+        await saveM.mutateAsync({
+          data: { game: run.game, sampleSize: run.sampleSize, summary: run.summary },
+        });
+        setLocalRuns((prev) =>
+          prev.filter((item) => item.summary["analysisId"] !== run.summary["analysisId"]),
+        );
+      } catch {
+        // Keep the run visible in the session history until the connection is restored.
+      }
+    }
+  }, [persisted, localRuns, saveM.mutateAsync]);
+
+  useEffect(() => {
+    if (!persisted) return;
+    const retry = () => { void retryPendingRuns(); };
+    window.addEventListener("online", retry);
+    if (navigator.onLine) retry();
+    return () => window.removeEventListener("online", retry);
+  }, [persisted, retryPendingRuns]);
 
   return {
     persisted,
