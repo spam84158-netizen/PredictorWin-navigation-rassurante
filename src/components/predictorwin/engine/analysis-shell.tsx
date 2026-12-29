@@ -125,7 +125,7 @@ export function GameIdentityStrip({ game }: { game: GameDef; dataCount?: number;
 
 export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs?: number | null | undefined }) {
   if (stage === "idle" || stage === "done") return null;
-  return <div className="pw-v4-pipeline pw-v4-pipeline-compact" role="status" aria-live="polite"><span className="pw-analysis-spinner" aria-hidden="true" /><span>Analyse en cours…</span></div>;
+  return <div className="pw-v4-pipeline pw-v4-pipeline-compact" role="status" aria-live="polite"><div className="pw-v4-progress-copy"><span className="pw-analysis-spinner" aria-hidden="true" /><span>Analyse en cours · traitement de 5 secondes</span></div><div className="pw-v4-progress-track" role="progressbar" aria-label="Progression de l’analyse" aria-valuemin={0} aria-valuemax={100}><span /></div></div>;
 }
 
 export function TemporalResultCard({ game, temporal, resultHeadline, multiplierValue, multiplierLabel = "Code", onRelaunch, relaunchDisabled = false }: {
