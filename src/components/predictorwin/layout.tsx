@@ -16,6 +16,11 @@ import { SocialIcons } from "./logos";
 import { isPredictorWinAdmin } from "@/lib/admin-access";
 import { getActiveNotifications } from "@/lib/admin.functions";
 
+function MemberNotifications({ items }: { items: { id: string; image_url: string | null; title: string; body: string; created_at: string }[] }) {
+  const { timeZone } = useTimezone();
+  return <section className="member-notifications" aria-label="Notifications PredictorWin">{items.map((item) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{formatDateTimeInZone(item.created_at, timeZone)}</small></div></article>)}</section>;
+}
+
 export function Layout({ children, minimal = false }: { children: ReactNode; minimal?: boolean }) {
   const { user } = useAccount();
   const admin = isPredictorWinAdmin(user?.email);
@@ -55,6 +60,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         </nav>}
         <div className="header-actions">
           <ThemeToggle />
+          {!minimal && <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="mobile-toggle" aria-label="Plus de paramètres"><MoreVertical size={19}/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
           {!minimal && <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Plus de paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
           {!minimal && (user ? (
             <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
@@ -67,7 +73,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           </button>}
         </div>
       </header>
-      {user && notifications.data?.notifications?.length ? <section className="member-notifications" aria-label="Notifications PredictorWin">{notifications.data.notifications.map((item: { id: string; image_url: string | null; title: string; body: string; created_at: string }) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString("fr-FR")}</small></div></article>)}</section> : null}
+      {user && notifications.data?.notifications?.length ? <MemberNotifications items={notifications.data.notifications} /> : null}
       {!minimal && typeof window !== "undefined" && window.location.pathname !== "/" && <div className="pw-global-back-wrap"><button type="button" className="pw-global-back" onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.assign("/jeux"); }}><ArrowLeft size={18} aria-hidden="true" /><span>Retour</span></button></div>}
       <div className="page-enter">{children}</div>
       <footer className="site-footer">
