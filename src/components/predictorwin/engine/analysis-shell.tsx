@@ -76,3 +76,26 @@ export function TemporalResultCard({
     {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14}/> Relancer l’analyse</button>}
   </section>;
 }
+
+
+export function DataLoadStatus({
+  loading,
+  error,
+  onRetry,
+}: {
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}) {
+  if (!loading && !error) return null;
+  return (
+    <div className="sim-warning" role={error ? "alert" : "status"}>
+      <span>
+        {error
+          ? "L’historique n’a pas pu être chargé. Le calcul théorique reste disponible ; vos données seront réessayées."
+          : "Chargement de votre historique…"}
+      </span>
+      {error && <button type="button" className="text-link" onClick={onRetry}>Réessayer</button>}
+    </div>
+  );
+}
