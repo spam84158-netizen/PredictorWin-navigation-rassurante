@@ -4276,3 +4276,12 @@ html, body {
   .pw-global-back-wrap { width: calc(100% - 24px); margin-top: 8px; }
   .pw-global-back { min-height: 40px; padding-inline: 13px; }
 }
+
+
+.pw-mines-selection-head { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px; color:var(--muted-foreground); font-size:12px; }
+.pw-mines-selection-head strong { color:var(--foreground); margin-right:auto; }
+.pw-mines-select-board { margin-top:10px; }
+.pw-mines-select-board button { min-width:0; width:100%; padding:0; cursor:pointer; touch-action:manipulation; }
+.pw-mines-select-board button:disabled { opacity:.55; cursor:not-allowed; }
+.pw-mines-select-board button:focus-visible { outline:3px solid var(--primary); outline-offset:2px; }
+.pw-mines-select-board button.is-reference { background:linear-gradient(145deg,#385d16,#1d390b); border-color:var(--primary); }
