@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ShieldCheck, X, MoreVertical, LogOut, ClipboardList, Ticket, BookOpen } from "lucide-react";
+import { Menu, ShieldCheck, X, LogOut, ClipboardList, Ticket, BookOpen } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Clock3 } from "lucide-react";
 import { getOnboarding } from "@/lib/onboarding.functions";
-import { useQueryClient } from "@tanstack/react-query";
 import { getSupabase } from "@/integrations/supabase/direct-client";
 import { useAccount } from "@/hooks/use-account";
 import { isPredictorWinAdmin } from "@/lib/admin-access";
@@ -20,9 +19,8 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
   const readOnboarding = useServerFn(getOnboarding);
   const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 10000 });
   const [open, setOpen] = useState(false);
-  const [accountMenu, setAccountMenu] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const close = () => { setOpen(false); setAccountMenu(false); };
+  const close = () => setOpen(false);
   const initial = (user?.name ?? user?.email ?? "P").slice(0, 1).toUpperCase();
   const admin = isPredictorWinAdmin(user?.email);
   const latestProof = onboarding.data?.proofs?.[0];
@@ -74,28 +72,18 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/jeux" onClick={close}>Catalogue des jeux</Link>
           <Link to="/analyses" onClick={close}>Centre d’analyse</Link>
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
-          <Link to="/formation" onClick={close}>Guides & conseils</Link>
+          <Link to="/formation" onClick={close}><BookOpen size={16}/> Guide de démarrage</Link>
+          {user && <Link to="/inscription" onClick={close}><Ticket size={16}/> Liens et codes promo</Link>}
+          {admin && <Link to="/admin" onClick={close}><ClipboardList size={16}/> Administration</Link>}
+          {user && <button type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</button>}
         </nav>}
         <div className="header-actions">
           <ThemeToggle />
           {!minimal && (user ? (
-            <>
-              <Link className="header-login is-user" to="/espace">
-                {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-                Mon espace
-              </Link>
-              <div className="account-menu-wrap">
-                <button type="button" className="account-menu-trigger" aria-label="Ouvrir les options du compte" aria-expanded={accountMenu} onClick={() => setAccountMenu((value) => !value)}>
-                  <MoreVertical size={21}/>
-                </button>
-                {accountMenu && <div className="account-menu-panel">
-                  <Link to="/inscription" onClick={close}><Ticket size={16}/> Liens et codes promo</Link>
-                  <Link to="/formation" onClick={close}><BookOpen size={16}/> Guide de démarrage</Link>
-                  {admin && <Link to="/admin" onClick={close}><ClipboardList size={16}/> Administration</Link>}
-                  <button type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</button>
-                </div>}
-              </div>
-            </>
+            <Link className="header-login is-user" to="/espace">
+              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
+              Mon espace
+            </Link>
           ) : <SignInControl />)}
           {!minimal && <button className="mobile-toggle" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
