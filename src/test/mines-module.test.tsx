@@ -4,6 +4,11 @@ import { MinesModule } from "@/components/predictorwin/engine/mines-module";
 import { TimezoneProvider } from "@/components/predictorwin/timezone-provider";
 import { getGame } from "@/lib/engine/games";
 
+vi.mock("@tanstack/react-start", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-start")>();
+  return { ...actual, useServerFn: () => async () => ({ available: false, reason: "test" }) };
+});
+
 vi.mock("@/lib/engine/timing", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/engine/timing")>();
   return { ...actual, waitForAnalysisDuration: vi.fn().mockResolvedValue(undefined) };
