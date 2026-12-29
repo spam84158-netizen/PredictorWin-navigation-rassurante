@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+
 import { GAMES, type GameDef } from "@/lib/engine/games";
 import { GameVisual } from "./game-visuals";
 import { Tilt } from "./motion";
@@ -110,6 +110,33 @@ export function GameReel({ paused: controlledPaused, onPausedChange }: { paused?
         {paused ? <Play size={13} /> : <Pause size={13} />}
         {paused ? "Reprendre le défilement" : "Mettre en pause"}
       </button>
+    </div>
+  );
+}
+
+/** Tous les jeux, en liste de cartes horizontales. */
+export function GameCards() {
+  return (
+    <div className="game-wide-grid">
+      {GAMES.map((g, i) => (
+        <GameCard key={g.id} game={g} eager={i < 2} />
+      ))}
+    </div>
+  );
+}/** Jeux présentés dans une liste horizontale que l'utilisateur fait défiler au doigt. */
+export function GameReel() {
+  return (
+    <div className="game-reel-wrap">
+      <div className="game-reel">
+        <div className="game-reel-set">
+          {GAMES.map((g, i) => (
+            <Link key={g.id} to="/jeux/$gameId" params={{ gameId: g.id }} className="reel-game">
+              <GameVisual id={g.id} name={g.name} eager={i < 3} />
+              <span>{g.name}<ArrowUpRight size={14} /></span>
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
