@@ -5,8 +5,6 @@ import type { Database } from "@/integrations/supabase/portable-types";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 import { GAME_IDS, ENGINE_VERSION } from "@/lib/engine/games";
 
-import { latestProofStatus } from "./proof-validation";
-import { PREDICTORWIN_ADMIN_EMAILS } from "./admin-access";
 const game = z.enum(GAME_IDS);
 
 /** Tout utilisateur authentifié peut utiliser les modules. Les admins ne sont pas soumis à un parcours séparé. */
