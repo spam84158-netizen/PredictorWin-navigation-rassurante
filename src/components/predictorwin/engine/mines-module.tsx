@@ -73,18 +73,18 @@ export function MinesModule({ game }: { game: GameDef }) {
         <span>Cases sélectionnées pour le calcul</span>
         <div>{PICK_OPTIONS.map((value) => <button key={value} type="button" className={pickCount === value ? "is-active" : ""} aria-pressed={pickCount === value} disabled={value > safeCells} onClick={() => {setPickCount(value);setCompletedAt(null);setSelectedCells((current) => current.slice(0, value));}}>{value}</button>)}</div>
       </div>
-      <div className="pw-mines-selection-head"><strong>Choisissez {pickCount} case(s) sur la grille</strong><span>{selectedCells.length} / {pickCount} sélectionnée(s)</span><button type="button" className="text-link" onClick={() => {setSelectedCells([]);setCompletedAt(null);}}>Réinitialiser</button></div>
-      <div className="pw-mines-board-live pw-mines-select-board" role="group" aria-label="Grille interactive Mines 5 par 5">
+      <div className="pw-mines-selection-head"><strong>Grille de sélection — touchez {pickCount} case(s)</strong><span>{selectedCells.length} / {pickCount} sélectionnée(s)</span><button type="button" className="text-link" onClick={() => {setSelectedCells([]);setCompletedAt(null);}}>Réinitialiser</button></div>
+      <div className="pw-mines-board-live pw-mines-select-board" role="group" aria-label="Grille interactive Mines 5 par 5" data-testid="mines-selection-grid">
         {Array.from({length: GRID_SIZE}, (_, index) => {
           const selected = selectedCells.includes(index);
-          return <button key={index} type="button" className={`pw-mines-tile${selected ? " is-reference" : ""}`} aria-label={`Case ${index + 1}${selected ? ", sélectionnée" : ""}`} aria-pressed={selected} onClick={() => toggleCell(index)} disabled={!selected && selectedCells.length >= pickCount}><i/>{selected && <span className="sr-only">Sélectionnée</span>}</button>;
+          return <button key={index} type="button" className={`pw-mines-tile${selected ? " is-reference" : ""}`} aria-label={`Case ${index + 1}${selected ? ", sélectionnée" : ""}`} aria-pressed={selected} onClick={() => toggleCell(index)} disabled={!selected && selectedCells.length >= pickCount}><span className="pw-mines-cell-number">{index + 1}</span>{selected && <span className="sr-only">Sélectionnée</span>}</button>;
         })}
       </div>
       <button type="button" className="launch-button" disabled={selectedCells.length !== pickCount} onClick={runAnalysis}><span className="launch-glow"/><Calculator size={17}/>{completedAt ? "RECALCULER LA PROBABILITÉ" : "CALCULER LA PROBABILITÉ"}</button>
       {completedAt !== null && <section className="pw-mines-result" aria-live="polite">
         <div className="pw-mines-result-head"><div><span className="pw-v4-kicker">RÉSULTAT MINES</span><h2>Grille 5 × 5</h2></div><strong className="pw-mines-count">{safeCells} cases sans mine · {mineCount} mines</strong></div>
-        <div className="pw-mines-board-live" role="img" aria-label="Grille des cases sélectionnées par l’utilisateur. Aucune case n’est déclarée sûre.">
-          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className={`pw-mines-tile${selectedCells.includes(index) ? " is-reference" : ""}`} aria-hidden="true"><i/></span>)}
+        <div className="pw-mines-board-live pw-mines-result-board" role="img" aria-label="Grille des cases sélectionnées par l’utilisateur. Aucune case n’est déclarée sûre." data-testid="mines-result-grid">
+          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className={`pw-mines-tile${selectedCells.includes(index) ? " is-reference" : ""}`} aria-hidden="true"><span className="pw-mines-cell-number">{index + 1}</span></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Probabilité théorique que les {pickCount} cases choisies soient toutes sûres <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sans mine</strong></span></div>
         <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatTimeInZone(launchedAt, timeZone)}</strong></span><span>Traitement terminé <strong>{formatTimeInZone(completedAt, timeZone)}</strong></span></div>
