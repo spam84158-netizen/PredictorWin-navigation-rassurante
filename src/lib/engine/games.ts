@@ -94,7 +94,7 @@ export const GAMES: readonly GameDef[] = [
     name: "Mines",
     family: "mines",
     kicker: "GRILLE 5 × 5",
-    tagline: "Probabilité théorique des cases sur le plateau 1win de 25 cases.",
+    tagline: "Plateau 5 × 5 et réglages Mines Classic : 1, 3, 5 ou 7 pièges.",
     rtp: null,
     rtpNote: "Non confirmé sur la fiche 1win consultée",
     editor: "1win Games",
