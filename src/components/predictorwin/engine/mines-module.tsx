@@ -12,12 +12,13 @@ import { formatTimeInZone } from "@/lib/timezone";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
+type MinePreset = (typeof MINE_OPTIONS)[number];
 
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
   const { timeZone } = useTimezone();
   const runPythonMines = useServerFn(analyzeMinesWithPython);
-  const [mineCount, setMineCount] = useState(3);
+  const [mineCount, setMineCount] = useState<MinePreset>(3);
   const [pickCount, setPickCount] = useState(1);
   const [selectedCells, setSelectedCells] = useState<number[]>([]);
   const [launchedAt, setLaunchedAt] = useState<number | null>(null);
@@ -63,7 +64,7 @@ export function MinesModule({ game }: { game: GameDef }) {
 
   const changeMineCount = (value: number) => {
     if (!MINE_OPTIONS.includes(value as (typeof MINE_OPTIONS)[number])) return;
-    const nextMineCount = value;
+    const nextMineCount = value as MinePreset;
     const nextSafeCells = GRID_SIZE - nextMineCount;
     const nextPickCount = Math.min(pickCount, nextSafeCells);
     setMineCount(nextMineCount);
