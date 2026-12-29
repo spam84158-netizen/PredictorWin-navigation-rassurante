@@ -42,16 +42,16 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           <Link to="/analyses" onClick={close}>Centre d’analyse</Link>
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide vidéo</Link>
-          <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>
-          {admin && <Link to="/admin" onClick={close}><ShieldCheck size={16}/> Administration</Link>}
+          {!admin && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
+          {admin && <Link to="/admin" className="main-nav-registration admin-nav-entry" onClick={close}><ShieldCheck size={16}/> Tableau administrateur</Link>}
           {user && <button className="main-nav-signout" type="button" disabled={signingOut} onClick={() => void signOut()}><LogOut size={16}/> <span>{signingOut ? "Déconnexion…" : "Se déconnecter"}</span></button>}
         </nav>}
         <div className="header-actions">
           <ThemeToggle />
           {!minimal && (user ? (
-            <Link className="header-login is-user" to="/espace">
+            <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
               {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-              Mon espace
+              {admin ? "Administration" : "Mon espace"}
             </Link>
           ) : <SignInControl />)}
           {!minimal && <button className="mobile-toggle" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
