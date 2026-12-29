@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShieldCheck, X, MoreVertical, LogOut, ClipboardList, Ticket, BookOpen } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Clock3 } from "lucide-react";
+import { getOnboarding } from "@/lib/onboarding.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { getSupabase } from "@/integrations/supabase/direct-client";
 import { useAccount } from "@/hooks/use-account";
@@ -13,12 +17,24 @@ import { SocialIcons } from "./logos";
 export function Layout({ children, minimal = false }: { children: ReactNode; minimal?: boolean }) {
   const { user } = useAccount();
   const query = useQueryClient();
+  const readOnboarding = useServerFn(getOnboarding);
+  const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 10000 });
   const [open, setOpen] = useState(false);
   const [accountMenu, setAccountMenu] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const close = () => { setOpen(false); setAccountMenu(false); };
   const initial = (user?.name ?? user?.email ?? "P").slice(0, 1).toUpperCase();
   const admin = isPredictorWinAdmin(user?.email);
+  const latestProof = onboarding.data?.proofs?.[0];
+  const [remainingMs, setRemainingMs] = useState(30 * 60 * 1000);
+  useEffect(() => {
+    if (!latestProof || latestProof.status !== "pending") return;
+    const deadline = new Date(latestProof.created_at).getTime() + 30 * 60 * 1000;
+    const update = () => setRemainingMs(Math.max(0, deadline - Date.now()));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [latestProof?.created_at, latestProof?.status]);
   async function signOut() {
     if (signingOut) return;
     setSigningOut(true);
@@ -29,6 +45,26 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
     } else {
       setSigningOut(false);
     }
+  }
+  if (user && !admin && latestProof?.status === "pending") {
+    const totalSeconds = Math.ceil(remainingMs / 1000);
+    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+    return (
+      <main className="proof-wait-screen" aria-live="polite">
+        <div className="proof-wait-card">
+          <span className="proof-status-icon"><Clock3 size={30} /></span>
+          <span className="section-kicker">VÉRIFICATION DE VOTRE DOSSIER</span>
+          <h1>Votre demande est en cours de traitement.</h1>
+          <p>Votre preuve a été reçue. Vous serez informé dès que l’équipe aura terminé sa vérification.</p>
+          <div className="proof-wait-countdown">
+            <span>{minutes}:{seconds}</span>
+            <small>{remainingMs > 0 ? "Temps estimé de traitement" : "La vérification est toujours en cours"}</small>
+          </div>
+          <p className="proof-wait-note">Gardez cette page ouverte ou revenez plus tard. Votre accès sera rétabli après la décision de l’équipe.</p>
+        </div>
+      </main>
+    );
   }
   return (
     <div className="site">
