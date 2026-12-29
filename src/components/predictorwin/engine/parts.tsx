@@ -9,6 +9,8 @@ import { GameVisual } from "../game-visuals";
 import { catalogueMedia } from "@/lib/catalogue-media";
 import { SignInControl } from "../auth-controls";
 import { CountUp, formatClock, formatDateTime, useNow } from "../motion";
+import { useTimezone } from "@/components/predictorwin/timezone-provider";
+import { formatTimeInZone, formatDateTimeInZone } from "@/lib/timezone";
 
 export type DataSource = "vos-tours" | "simulation" | "modele";
 
