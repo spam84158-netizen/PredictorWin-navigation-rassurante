@@ -4,17 +4,27 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/portable-types";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 import { GAME_IDS, ENGINE_VERSION } from "@/lib/engine/games";
+import { PREDICTORWIN_ADMIN_EMAILS } from "@/lib/admin-access";
 
 const game = z.enum(GAME_IDS);
 
-/** Tout utilisateur authentifié peut utiliser les modules. Les admins ne sont pas soumis à un parcours séparé. */
+/** Vérifie l'accès réel côté serveur ; l'interface seule ne constitue jamais une autorisation. */
 async function assertApprovedAccess(
-  _supabase: SupabaseClient<Database>,
+  supabase: SupabaseClient<Database>,
   _userId: string,
-  _gameId?: string,
-  _email?: string,
+  gameId?: string,
+  email?: string,
 ) {
-  return;
+  const normalizedEmail = (email ?? "").trim().toLowerCase();
+  if (PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin.toLowerCase() === normalizedEmail)) return;
+
+  const rpcName = gameId ? "predictorwin_has_game_access" : "predictorwin_has_access";
+  const args = gameId ? { p_game: gameId } : {};
+  const { data: allowed, error } = await (supabase as any).rpc(rpcName, args);
+  if (error) throw new Error("Le statut de validation de votre compte ne peut pas être vérifié. Réessayez.");
+  if (allowed !== true) {
+    throw new Error("Accès bloqué : votre compte doit être validé par l’administration avant d’utiliser les analyses.");
+  }
 }
 
 
