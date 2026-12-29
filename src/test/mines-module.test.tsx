@@ -10,6 +10,7 @@ vi.mock("@/hooks/use-game-data", () => ({
     error: null,
     retry: vi.fn(),
     recordRun: vi.fn().mockResolvedValue(undefined),
+    runs: [],
   }),
 }));
 
