@@ -151,18 +151,21 @@ export const saveRun = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
-    const { error } = await context.supabase.from("analysis_runs").upsert(
-      {
-        user_id: context.userId,
-        game: data.game,
-        sample_size: data.sampleSize,
-        engine_version: ENGINE_VERSION,
-        summary: data.summary,
-      },
-      { onConflict: "user_id,analysis_id", ignoreDuplicates: true },
-    );
-    if (error) throw new Error("L'analyse n'a pas été enregistrée.");
-    return { saved: true };
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const { error } = await context.supabase.from("analysis_runs").upsert(
+        {
+          user_id: context.userId,
+          game: data.game,
+          sample_size: data.sampleSize,
+          engine_version: ENGINE_VERSION,
+          summary: data.summary,
+        },
+        { onConflict: "user_id,analysis_id", ignoreDuplicates: true },
+      );
+      if (!error) return { saved: true };
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+    throw new Error("L'analyse est calculée, mais son enregistrement n'a pas abouti après une nouvelle tentative.");
   });
 
 export const clearRuns = createServerFn({ method: "POST" })
