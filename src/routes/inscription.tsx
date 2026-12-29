@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Copy, FileUp, Image as ImageIcon, Info, LoaderCircle, Play, ShieldCheck, Ticket, Video } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { submitProof } from "@/lib/onboarding.functions";
+import { registerUploadedProof } from "@/lib/onboarding.functions";
+import { getSupabase } from "@/integrations/supabase/direct-client";
 import { validateProofMeta } from "@/lib/proof-validation";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, partnerLinks, promoCodes } from "@/lib/predictorwin";
@@ -43,7 +44,7 @@ function Inscription() {
   const { user } = useAccount();
   const isAdmin = isPredictorWinAdmin(user?.email);
   const [copied, setCopied] = useState("");
-  const sendProof = useServerFn(submitProof);
+  const registerProof = useServerFn(registerUploadedProof);
   const [showProofUpload, setShowProofUpload] = useState(false);
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofPreview, setProofPreview] = useState("");
@@ -70,11 +71,22 @@ function Inscription() {
       const validation = validateProofMeta(proofFile);
       if (validation) throw new Error(validation);
       if (!user) throw new Error("Connectez-vous avant d’envoyer votre preuve.");
-      const payload = new FormData();
-      payload.append("files", proofFile, proofFile.name);
-      // Le serveur authentifié valide le fichier et l'envoie au bucket privé.
-      // Cela évite l'appel Storage direct du navigateur qui renvoyait « Failed to fetch ».
-      await sendProof({ data: payload });
+      const extension = proofFile.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "").toLowerCase() || "bin";
+      const filePath = user.id + "/" + crypto.randomUUID() + "." + extension;
+      const storage = getSupabase().storage.from("proofs");
+      const stored = await storage.upload(filePath, proofFile, { contentType: proofFile.type, upsert: false });
+      if (stored.error) throw new Error("Envoi vers le stockage privé impossible : " + stored.error.message);
+      try {
+        await registerProof({ data: {
+          filePath,
+          originalName: proofFile.name,
+          mimeType: proofFile.type as "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/webm" | "video/quicktime",
+          sizeBytes: proofFile.size,
+        } });
+      } catch (cause) {
+        await storage.remove([filePath]);
+        throw cause;
+      }
       window.location.assign("/espace");
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
