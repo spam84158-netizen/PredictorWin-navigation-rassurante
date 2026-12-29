@@ -29,7 +29,6 @@ export function MinesModule({ game }: { game: GameDef }) {
   const savingRef = useRef(false);
 
   const safeCells = GRID_SIZE - mineCount;
-  const safeProbability = minesAllSafeProbability(mineCount, pickCount);
 
   const resetSelection = () => {
     setSelectedCells([]);
