@@ -25,4 +25,10 @@ Dans le panneau `/admin`, l'administrateur publie un titre, un message et, facul
 
 ## Preuves
 
-Le formulaire d'inscription envoie maintenant le fichier par la fonction serveur authentifiée `submitProof`, au lieu d'effectuer un envoi direct depuis le navigateur vers Storage. Le serveur vérifie le type, la signature et la taille du fichier avant de créer le dossier en attente.
+Le formulaire d'inscription et ProofPanel transfèrent maintenant les fichiers directement vers le bucket privé Storage, puis appellent une fonction serveur authentifiée qui vérifie le chemin, le type, la signature et la taille avant de créer la preuve. Cela évite de faire transiter un fichier vidéo de 50 Mo dans le corps d'une Server Function.
+
+## Médias de l'espace IA et formation
+
+La migration `supabase/migrations/202612291900_ai_media_uploads.sql` a été appliquée au projet PredictorWin. Elle crée la table `public.ai_media_uploads`, le bucket privé `predictorwin-ai-uploads` (50 Mo, images et vidéos autorisées) et les politiques RLS propriétaire/administrateur. Ne pas recréer la table manuellement.
+
+Le centre de formation utilise un seuil distinct de 15 inscriptions confirmées par e-mail. Le compteur provient de `predictorwin_referral_status`, qui compte les profils liés au code du parrain et dont l'adresse e-mail est confirmée. Les restrictions de cinq parrainages conservées pour certains modules de jeu ne sont pas modifiées par ce seuil de formation.
