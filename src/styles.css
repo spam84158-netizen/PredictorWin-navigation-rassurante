@@ -3899,3 +3899,58 @@ html, body {
     line-height: 1.35;
   }
 }
+
+
+/* Harmonisation PredictorWin — gabarit compact, navigation mobile alignée. */
+.content-page { width: min(100% - 40px, 1120px); margin-inline: auto; padding: 30px 0 48px; }
+.page-title { margin: 22px 0 26px; }
+.page-title .eyebrow { margin-bottom: 12px; }
+.page-title h1 { font-size: clamp(27px, 4.1vw, 43px); line-height: 1.13; letter-spacing: -1.45px; }
+.page-title > p { max-width: 690px; margin-top: 12px; font-size: 13px; line-height: 1.7; }
+.panel, .partner-card, .access-gate-card { border-radius: 16px; }
+.partner-card { padding: clamp(17px, 2.8vw, 26px); }
+.partner-card-head { gap: 14px; }
+.partner-card-head h2 { font-size: clamp(17px, 2.4vw, 22px); line-height: 1.25; }
+.partner-card > p, .panel > p { font-size: 12px; line-height: 1.7; }
+.primary-button, .secondary-button { min-height: 42px; padding: 10px 16px; border-radius: 9px; font-size: 12px; }
+.site-header { height: 76px; gap: 18px; }
+.brand { font-size: 22px; }
+.site-footer { padding: 26px 5.5%; gap: 22px; }
+.main-nav.is-open { gap: 2px; }
+.main-nav.is-open > a, .main-nav.is-open > button { min-height: 46px; padding: 11px 10px; line-height: 1.3; }
+.main-nav.is-open > .main-nav-signout { display:flex; align-items:center; gap:11px; min-height:46px; padding:12px 10px; margin-top:7px; border-top:1px solid var(--line-soft); }
+.proof-wait-screen { min-height: 100svh; display:grid; place-items:center; padding:22px; background:var(--background); }
+.proof-wait-card { width:min(100%, 560px); padding:clamp(24px, 5vw, 42px); border:1px solid var(--border); border-radius:20px; background:var(--card); text-align:left; }
+.proof-wait-card h1 { margin-top:18px; font-size:clamp(25px, 4vw, 36px); line-height:1.18; letter-spacing:-1.2px; }
+.proof-wait-card > p { margin-top:12px; font-size:13px; line-height:1.7; color:var(--muted-foreground); }
+.proof-wait-countdown { display:flex; flex-direction:column; gap:5px; margin-top:24px; padding:17px 18px; border:1px solid var(--border); border-radius:13px; background:var(--background); }
+.proof-wait-countdown > span { font-family:var(--mono-font, monospace); font-size:clamp(30px, 6vw, 44px); line-height:1.1; letter-spacing:2px; color:var(--primary); font-variant-numeric:tabular-nums; }
+.proof-wait-countdown small { font-size:11px; color:var(--muted-foreground); }
+.proof-wait-note { margin-top:17px !important; }
+.pw-guide-hero { border-radius:18px; }
+.pw-guide-step { border-radius:13px; }
+.pw-guide-video-card { border-radius:16px; overflow:hidden; }
+.pw-guide-steps-section { margin-top:42px; }
+@media (max-width:760px) {
+  .content-page { width:calc(100% - 32px); padding:22px 0 34px; }
+  .site-header { height:68px; margin-inline:16px; gap:12px; }
+  .brand { font-size:19px; gap:7px; letter-spacing:-.7px; }
+  .brand svg { width:27px; height:27px; }
+  .header-actions { gap:9px; }
+  .header-login { gap:8px; padding:8px 10px; font-size:11px; }
+  .header-login .user-initial { width:29px; height:29px; }
+  .mobile-toggle { width:38px; height:38px; display:grid; place-items:center; padding:5px; }
+  .main-nav.is-open { top:68px; left:0; right:0; width:100%; padding:12px 18px 16px; border-radius:0 0 14px 14px; }
+  .site-footer { padding:23px 16px; flex-wrap:wrap; gap:14px; }
+  .site-footer > div { width:100%; }
+  .footer-risk { margin-left:0; }
+  .page-title h1 { font-size:clamp(26px, 7.6vw, 36px); letter-spacing:-1.1px; }
+  .partner-layout { gap:14px; }
+  .partner-card { padding:17px; }
+  .partner-open { min-height:72px; padding:15px; }
+  .proof-upload-card { padding:17px; }
+  .proof-drop { min-height:142px; padding:18px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
