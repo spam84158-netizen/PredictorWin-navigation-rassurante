@@ -4218,3 +4218,5 @@ html, body {
 .pw-analysis-page .pw-v4-tower-cell span { display:none !important; }
 .pw-analysis-page .pw-v4-tower-cell { min-height:34px; }
 .pw-analysis-page .pw-v4-tower-floor { min-height:44px; }
+
+.pw-mines-neutral-status { display:block; width:fit-content; margin:12px auto 0; padding:6px 10px; border:1px solid var(--border); border-radius:999px; color:var(--muted-foreground); font-size:10px; font-weight:700; }
