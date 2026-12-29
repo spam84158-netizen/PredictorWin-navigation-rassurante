@@ -52,6 +52,7 @@ export function ProofPanel({ userId }: { userId: string }) {
       <span className="section-kicker">DOSSIER DE VÉRIFICATION</span>
       <h2>Votre demande est en cours de traitement.</h2>
       <p>Votre photo ou vidéo a bien été reçue. Notre équipe vérifie les informations. Vous pourrez retrouver le résultat dans cet espace.</p>
+      {latest?.preview_url && (latest.mime_type?.startsWith("video/") ? <video className="proof-media-preview" src={latest.preview_url} controls playsInline preload="metadata"/> : latest.mime_type?.startsWith("image/") ? <img className="proof-media-preview" src={latest.preview_url} alt="Votre preuve envoyée"/> : null)}
       <div className="proof-status-line"><span>Statut</span><strong>En attente de vérification</strong></div>
       <small>Vous n’avez rien d’autre à envoyer pour le moment.</small>
     </section>;
