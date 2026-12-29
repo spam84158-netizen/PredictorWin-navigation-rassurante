@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ShieldCheck, X, LogOut, Ticket, BookOpen } from "lucide-react";
+import { Menu, ShieldCheck, X, LogOut, Ticket, BookOpen, MoreVertical } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,8 +20,9 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
   const readOnboarding = useServerFn(getOnboarding);
   const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 10000 });
   const [open, setOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const close = () => setOpen(false);
+  const close = () => { setOpen(false); setAccountMenuOpen(false); };
   const initial = (user?.name ?? user?.email ?? "P").slice(0, 1).toUpperCase();
   const latestProof = onboarding.data?.proofs?.[0];
   const [remainingMs, setRemainingMs] = useState(30 * 60 * 1000);
@@ -81,10 +82,24 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         <div className="header-actions">
           <ThemeToggle />
           {!minimal && (user ? (
-            <Link className="header-login is-user" to="/espace">
-              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-              Mon espace
-            </Link>
+            <>
+              <Link className="header-login is-user" to="/espace">
+                {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
+                Mon espace
+              </Link>
+              <div className="account-menu-wrap">
+                <button type="button" className="account-menu-trigger" aria-label="Ouvrir les options du compte" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((value) => !value)}>
+                  <MoreVertical size={20} />
+                </button>
+                {accountMenuOpen && <div className="account-menu-panel">
+                  <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide de démarrage</Link>
+                  <Link to="/inscription" onClick={close}><Ticket size={16}/> Liens et codes promo</Link>
+                  <Link to="/formation" onClick={close}><BookOpen size={16}/> Formation</Link>
+                  {admin && <Link to="/admin" onClick={close}><ShieldCheck size={16}/> Administration</Link>}
+                  <button type="button" disabled={signingOut} onClick={() => { close(); void signOut(); }}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</button>
+                </div>}
+              </div>
+            </>
           ) : <SignInControl />)}
           {!minimal && <button className="mobile-toggle" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
