@@ -46,6 +46,13 @@ export function ProofPanel({ userId }: { userId: string }) {
   const approved = latest?.status === "approved";
   const rejected = latest?.status === "rejected";
 
+  if (query.isPending) {
+    return <section className="panel proof-status-page" role="status"><span className="proof-status-icon"><Clock3 size={28}/></span><h2>Chargement de votre dossier</h2><p>Les liens partenaires et les codes restent disponibles pendant cette vérification.</p></section>;
+  }
+  if (query.isError) {
+    return <section className="panel proof-status-page"><h2>Votre dossier ne peut pas être chargé.</h2><p>Réessayez pour afficher l’état de votre preuve.</p><button type="button" className="secondary-button" onClick={() => void query.refetch()}>Réessayer</button></section>;
+  }
+
   if (submitted || (pending && !file)) {
     return <section className="panel proof-status-page" aria-live="polite">
       <span className="proof-status-icon"><Clock3 size={30}/></span>
