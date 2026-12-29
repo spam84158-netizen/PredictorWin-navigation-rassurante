@@ -139,18 +139,28 @@ export const saveRun = createServerFn({ method: "POST" })
     z.object({
       game,
       sampleSize: z.number().int().min(0).max(100_000),
-      summary: z.record(z.string().max(40), z.union([z.string().max(200), z.number(), z.boolean(), z.null()])),
+      summary: z
+        .record(z.string().max(40), z.union([z.string().max(200), z.number(), z.boolean(), z.null()]))
+        .refine(
+          (summary) =>
+            typeof summary["analysisId"] === "string" &&
+            z.string().uuid().safeParse(summary["analysisId"]).success,
+          { message: "Identifiant d’analyse manquant ou invalide." },
+        ),
     }),
   )
   .handler(async ({ data, context }) => {
     await assertApprovedAccess(context.supabase, context.userId, data.game, String((context.claims as Record<string, unknown>)["email"] ?? ""));
-    const { error } = await context.supabase.from("analysis_runs").insert({
-      user_id: context.userId,
-      game: data.game,
-      sample_size: data.sampleSize,
-      engine_version: ENGINE_VERSION,
-      summary: data.summary,
-    });
+    const { error } = await context.supabase.from("analysis_runs").upsert(
+      {
+        user_id: context.userId,
+        game: data.game,
+        sample_size: data.sampleSize,
+        engine_version: ENGINE_VERSION,
+        summary: data.summary,
+      },
+      { onConflict: "user_id,analysis_id", ignoreDuplicates: true },
+    );
     if (error) throw new Error("L'analyse n'a pas été enregistrée.");
     return { saved: true };
   });
