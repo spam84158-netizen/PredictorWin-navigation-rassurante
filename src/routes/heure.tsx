@@ -9,12 +9,20 @@ import { Layout } from "@/components/predictorwin/layout";
 
 export const Route = createFileRoute("/heure")({ component: HeurePage });
 
+type TimezoneCatalogEntry = {
+  zone: string;
+  countryCode: string;
+  countryName: string;
+  city: string;
+  aliases: readonly string[];
+};
+
 const countryNames = new Intl.DisplayNames(["fr"], { type: "region" });
-const zones = TIMEZONE_CATALOG.map((item) => ({
+const zones = (TIMEZONE_CATALOG as readonly TimezoneCatalogEntry[]).map((item) => ({
   country: item.countryCode ? countryNames.of(item.countryCode) ?? item.countryName : item.countryName,
   city: item.city,
   zone: item.zone,
-  aliases: [...item.aliases] as string[],
+  aliases: [...item.aliases],
 }));
 
 function HeurePage() {
