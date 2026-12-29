@@ -3,6 +3,14 @@ import type { GameDef } from "./games";
 
 export type TemporalStatus = "in-window" | "outside-window" | "unavailable";
 
+export const ANALYSIS_PROCESSING_MS = 5_000;
+
+/** Keep the visible analysis processing period at five seconds from user launch. */
+export async function waitForAnalysisDuration(startedAt: number): Promise<void> {
+  const remaining = ANALYSIS_PROCESSING_MS - (Date.now() - startedAt);
+  if (remaining > 0) await new Promise<void>((resolve) => window.setTimeout(resolve, remaining));
+}
+
 export const WINDOW_MIN_SECONDS = 180; // 3 minutes
 export const WINDOW_MAX_SECONDS = 360; // 6 minutes
 
