@@ -98,7 +98,7 @@ export function JournalPanel({
       .recordRun(
         report.n,
         {
-          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`,
+          resume: `Retour mesuré ${num(report.meanReturn * 100, 1)} % · gains ${report.wins}/${report.n}`, launchedAt, targetAt: launchedAt + 76_000, heureCible: new Date(launchedAt + 76_000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }), heureCibleMode: "repere_de_consultation_non_predictif",
           retour: Math.round(report.meanReturn * 1000) / 10,
           fiabilite: report.confidence.score,
           simulation: false,
