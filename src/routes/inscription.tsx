@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Check, CheckCircle2, Clock3, Copy, FileUp, Image as ImageIcon, Info, LoaderCircle, Play, ShieldCheck, Ticket, Video } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { submitProof } from "@/lib/onboarding.functions";
@@ -57,7 +57,7 @@ function Inscription() {
     } else toast.error("Copie indisponible. Maintenez le doigt sur le code pour le copier.");
   }
   const latestProof = onboarding.data?.proofs?.[0];
-  async function uploadProof(event: React.FormEvent<HTMLFormElement>) {
+  async function uploadProof(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!proofFile || proofBusy) return;
     setProofBusy(true); setProofError("");
