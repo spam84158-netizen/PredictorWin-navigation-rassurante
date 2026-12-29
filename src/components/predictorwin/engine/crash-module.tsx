@@ -172,6 +172,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
           multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
+          processingMs={output.processingMs}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
