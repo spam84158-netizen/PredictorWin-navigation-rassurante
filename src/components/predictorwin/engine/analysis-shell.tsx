@@ -161,174 +161,29 @@ export function GameIdentityStrip({
   );
 }
 
-export function AnalysisPipeline({
-  stage,
-  processingMs,
-}: {
-  stage: PipelineStage;
-  processingMs?: number | null | undefined;
-}) {
-  if (stage === "idle") return null;
-  const order: PipelineStage[] = ["data", "history", "compute", "timing", "done"];
-  const currentIndex = order.indexOf(stage);
-
-  return (
-    <div className="pw-v4-pipeline" role="status" aria-live="polite">
-      <div className="pw-v4-pipeline-steps">
-        {PIPELINE_STEPS.map((step, idx) => {
-          const isDone = stage === "done" || currentIndex > idx;
-          const isActive = stage !== "done" && currentIndex === idx;
-          return (
-            <div
-              key={step.id}
-              className={`pw-v4-step ${isDone ? "is-done" : ""} ${isActive ? "is-active" : ""}`}
-            >
-              <span className="pw-v4-step-dot">
-                {isDone ? <CheckCircle2 size={13} /> : <span>{idx + 1}</span>}
-              </span>
-              <span className="pw-v4-step-label">{step.label}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="pw-v4-pipeline-foot">
-        {stage === "done" ? (
-          <span>
-            Traitement réel terminé{processingMs != null ? ` en ${processingMs.toFixed(1).replace(".", ",")} ms` : ""}.
-          </span>
-        ) : (
-          <span>Traitement réel en cours ({PIPELINE_STEPS[Math.min(currentIndex, PIPELINE_STEPS.length - 1)]?.label.toLowerCase()})…</span>
-        )}
-      </div>
-    </div>
-  );
+export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs?: number | null | undefined }) {
+  if (stage === "idle" || stage === "done") return null;
+  return <div className="pw-v4-pipeline pw-v4-pipeline-compact" role="status" aria-live="polite"><span className="pw-analysis-spinner" aria-hidden="true" /><span>Analyse en cours…</span></div>;
 }
 
-export function TemporalResultCard({
-  game,
-  temporal,
-  resultHeadline,
-  resultDetail,
-  multiplierValue,
-  multiplierLabel = "Cote / Multiplicateur",
-  dataUsed,
-  qualityScore,
-  qualityLabel,
-  processingMs,
-  simulation = false,
-  onRelaunch,
-  relaunchDisabled = false,
-  children,
-}: {
-  game: GameDef;
-  temporal: TemporalAssessment;
-  resultHeadline: string;
-  resultDetail?: string;
-  multiplierValue: string;
-  multiplierLabel?: string;
-  dataUsed: string;
-  qualityScore: number;
-  qualityLabel: string;
-  processingMs: number;
-  simulation?: boolean;
-  onRelaunch?: () => void;
-  relaunchDisabled?: boolean;
-  children?: ReactNode;
+export function TemporalResultCard({ game, temporal, resultHeadline, multiplierValue, multiplierLabel = "Code", onRelaunch, relaunchDisabled = false }: {
+  game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
+  multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
+  qualityLabel?: string; processingMs?: number; simulation?: boolean; onRelaunch?: () => void;
+  relaunchDisabled?: boolean; children?: ReactNode;
 }) {
   const profile = gameProfile(game.id);
-  const statusClass =
-    temporal.status === "in-window"
-      ? "is-in-window"
-      : temporal.status === "outside-window"
-        ? "is-outside-window"
-        : "is-unavailable";
-
-  const hourDisplay = temporal.proposedClock ? temporal.proposedClock.hour : "—";
-  const minuteDisplay = temporal.proposedClock ? temporal.proposedClock.minute : "—";
-  const secondDisplay = temporal.proposedClock ? temporal.proposedClock.second : "—";
-
-  const pct = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
-
+  const clock = temporal.proposedClock;
   return (
-    <section className={`pw-v4-result ${profile.accentClass}`} aria-live="polite">
-      <div className="pw-v4-result-head">
-        <div>
-          <span className="pw-v4-kicker">
-            RÉSULTAT STRUCTURÉ · {game.name.toUpperCase()}
-            {simulation ? " · MODE ENTRAÎNEMENT" : ""}
-          </span>
-          <h2>Rapport d’analyse</h2>
-        </div>
-        <div className="pw-v4-head-badges">
-          <span className={`pw-v4-status-badge ${statusClass}`}>
-            {temporal.status === "in-window" ? (
-              <ShieldCheck size={14} />
-            ) : temporal.status === "outside-window" ? (
-              <AlertTriangle size={14} />
-            ) : (
-              <ShieldAlert size={14} />
-            )}
-            {temporal.label}
-          </span>
-          <span className="pw-v4-quality-badge">
-            <Gauge size={14} />
-            Qualité {qualityScore}/100 ({qualityLabel})
-          </span>
-        </div>
+    <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
+      <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
+      <div className="pw-v4-fields-grid pw-v4-clock-grid">
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure</small><strong className="pw-v4-mono">{clock?.hour ?? "—"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
+        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
       </div>
-
-      {/* Champs strictement séparés : HEURE / MINUTE / SECONDE / CRÉNEAU / RÉSULTAT / COTE */}
-      <div className="pw-v4-fields-grid">
-        <div className="pw-v4-field-tile pw-v4-time-tile">
-          <small>
-            <Clock3 size={12} /> Heure
-          </small>
-          <strong className="pw-v4-mono">{hourDisplay}</strong>
-        </div>
-        <div className="pw-v4-field-tile pw-v4-time-tile">
-          <small>
-            <Clock3 size={12} /> Minute
-          </small>
-          <strong className="pw-v4-mono">{minuteDisplay}</strong>
-        </div>
-        <div className="pw-v4-field-tile pw-v4-time-tile">
-          <small>
-            <Clock3 size={12} /> Seconde
-          </small>
-          <strong className="pw-v4-mono">{secondDisplay}</strong>
-        </div>
-        <div className="pw-v4-field-tile pw-v4-slot-tile">
-          <small>Créneau proposé</small>
-          <strong className="pw-v4-mono">{temporal.slotLabel}</strong>
-        </div>
-        <div className="pw-v4-field-tile pw-v4-outcome-tile">
-          <small>
-            <Target size={12} /> Résultat
-          </small>
-          <strong>{resultHeadline}</strong>
-          {resultDetail && <span>{resultDetail}</span>}
-        </div>
-        <div className="pw-v4-field-tile pw-v4-odds-tile">
-          <small>
-            <Flame size={12} /> {multiplierLabel}
-          </small>
-          <strong className="pw-v4-mono">{multiplierValue}</strong>
-        </div>
-      </div>
-
-      {children}
-
-      {onRelaunch && (
-        <button
-          type="button"
-          className="pw-v4-relaunch-btn"
-          onClick={onRelaunch}
-          disabled={relaunchDisabled}
-        >
-          <RefreshCw size={14} /> Nouvelle analyse
-        </button>
-      )}
-
+      <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || resultHeadline}</strong></div>
+      {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer</button>}
     </section>
   );
 }
