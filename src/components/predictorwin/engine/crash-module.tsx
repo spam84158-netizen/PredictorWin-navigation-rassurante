@@ -159,6 +159,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       {output && (
         <TemporalResultCard
           game={game}
+          simulation={output.simulation}
           analysisId={output.analysisId}
           temporal={output.temporal}
           resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
