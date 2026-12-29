@@ -22,7 +22,6 @@ import {
 
 const fmt = (value: number, digits = 2) =>
   Number.isFinite(value) ? value.toFixed(digits).replace(".", ",") : "—";
-const pct = (value: number) => `${(value * 100).toFixed(1).replace(".", ",")} %`;
 
 interface CrashAnalysisOutput {
   report: CrashReport;
@@ -61,7 +60,6 @@ export function CrashModule({ game }: { game: GameDef }) {
     [rounds, game.rtp],
   );
   const target = output?.cotes.target ?? liveCotes.target;
-  const safeSafety = output?.cotes.safety ?? liveCotes.safety;
   const busy = stage !== "idle" && stage !== "done";
 
   const runAnalysis = async () => {
