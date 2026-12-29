@@ -36,9 +36,25 @@ export const reviewProof = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     assertAdmin(context.claims as unknown as Record<string, unknown>);
     const db = context.supabase as any;
-    const { error } = await db.from("proofs").update({ status: data.status }).eq("id", data.proofId);
+    // A review is a one-way, conditional transition from pending. Return the
+    // persisted row so the UI never reports success for a zero-row update.
+    const { data: updated, error } = await db.from("proofs")
+      .update({ status: data.status })
+      .eq("id", data.proofId)
+      .eq("status", "pending")
+      .select("id,user_id,status")
+      .maybeSingle();
     if (error) throw new Error("Décision impossible : " + error.message);
-    return { updated: true, status: data.status };
+    if (updated) return { updated: true, proofId: updated.id, userId: updated.user_id, status: updated.status };
+
+    const { data: existing, error: readError } = await db.from("proofs")
+      .select("id,user_id,status").eq("id", data.proofId).maybeSingle();
+    if (readError) throw new Error("Vérification de la décision impossible : " + readError.message);
+    if (!existing) throw new Error("Cette preuve n’existe plus ou n’est pas accessible.");
+    if (existing.status === data.status) {
+      return { updated: false, alreadyApplied: true, proofId: existing.id, userId: existing.user_id, status: existing.status };
+    }
+    throw new Error("Cette preuve a déjà été traitée. Actualisez la file avant de continuer.");
   });
 
 export const getAdminUsers = createServerFn({ method: "GET" })
