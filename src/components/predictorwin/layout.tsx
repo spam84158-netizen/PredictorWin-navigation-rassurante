@@ -49,7 +49,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         <Brand />
         {!minimal && <nav className={open ? "main-nav is-open" : "main-nav"} aria-label="Navigation principale">
           <Link to="/jeux" onClick={close}>Catalogue des jeux</Link>
-          <Link to="/analyses" onClick={close}>Centre d’analyse</Link>
+          <Link to="/analyses" onClick={close}>Analyse</Link>
           <Link to="/espace" onClick={close}><Users size={16}/> Espace partenaire</Link>
           <Link to="/communaute" onClick={close}>Communauté officielle</Link>
           <Link to="/guide" onClick={close}><BookOpen size={16}/> Guide vidéo</Link>
@@ -63,7 +63,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
             <DropdownMenuContent align="end" className="predictor-header-menu">
               <div className="header-menu-preferences"><span>Apparence</span><ThemeToggle /></div>
               <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/jeux")}>Catalogue des jeux</DropdownMenuItem>
-              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/analyses")}>Centre d’analyse</DropdownMenuItem>
+              <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/analyses")}>Analyse</DropdownMenuItem>
               <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/espace")}>Espace partenaire</DropdownMenuItem>
               <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/communaute")}>Communauté officielle</DropdownMenuItem>
               <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/guide")}>Guides et conseils</DropdownMenuItem>
