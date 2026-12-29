@@ -268,7 +268,7 @@ export function MinesModule({ game }: { game: GameDef }) {
             <p className="pw-mines-reference-note">Vous pouvez cocher ou décocher les cases après le calcul. Ces cases représentent votre sélection, jamais des emplacements de mines connus ou prédits.</p>
 
             <div className="pw-mines-result-meta">
-              <span>Probabilité théorique que toute la sélection soit sûre <strong>{(resultProbability * 100).toFixed(2).replace(".", ",")} %</strong></span>
+              <span>Probabilité théorique pour les cases actuellement cochées <strong>{(minesAllSafeProbability(resultMineCount, resultCells.length) * 100).toFixed(2).replace(".", ",")} %</strong></span>
               <span>Hypothèse <strong>placement uniforme, sans remise</strong></span>
             </div>
             <div className="pw-mines-result-meta">
