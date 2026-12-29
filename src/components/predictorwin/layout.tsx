@@ -58,6 +58,12 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
           {!user && <Link to="/inscription" className="main-nav-registration" onClick={close}><UserRoundPlus size={16}/> Inscription</Link>}
         </nav>}
         <div className="header-actions">
+          {!minimal && (user ? (
+            <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
+              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
+              {admin ? "Administration" : "Mon espace"}
+            </Link>
+          ) : <SignInControl />)}
           {!minimal && <DropdownMenu>
             <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Ouvrir le menu principal" aria-haspopup="menu" title="Menu" style={{ width: 44, height: 44, minWidth: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><MoreVertical size={22}/></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="predictor-header-menu">
@@ -74,12 +80,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
               {user && <DropdownMenuItem disabled={signingOut} onSelect={() => void signOut()}><LogOut size={16}/> {signingOut ? "Déconnexion…" : "Se déconnecter"}</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>}
-          {!minimal && (user ? (
-            <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
-              {user.image ? <img src={user.image} alt="" /> : <span className="user-initial">{initial}</span>}
-              {admin ? "Administration" : "Mon espace"}
-            </Link>
-          ) : <SignInControl />)}
         </div>
       </header>
       {user && notifications.data?.notifications?.length ? <MemberNotifications items={notifications.data.notifications} /> : null}
