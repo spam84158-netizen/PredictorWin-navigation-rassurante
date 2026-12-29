@@ -4208,10 +4208,6 @@ html, body {
 .pw-analysis-page .pw-v4-config-grid > .pw-v4-input-box:last-child { display:none !important; }
 
 
-.pw-mines-range { display:grid; gap:6px; max-width:360px; margin-top:14px; color:var(--muted-foreground); font-size:11px; font-weight:700; }
-.pw-mines-range input { width:100%; accent-color:var(--primary); }
-.pw-mines-range > span:last-child { display:flex; justify-content:space-between; align-items:center; font:600 10px var(--mono-font); }
-.pw-mines-range b { color:var(--primary); font-size:13px; }
 
 
 .pw-analysis-page .pw-v4-tower-floor-meta { display:none !important; }
