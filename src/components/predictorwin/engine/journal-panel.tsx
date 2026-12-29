@@ -229,12 +229,6 @@ export function JournalPanel({
           resultDetail={`${output.report.wins}/${output.report.n} gains (${num(output.report.hitRate.p * 100, 1)} %)`}
           multiplierValue={`${num(output.report.best)}×`}
           multiplierLabel={isSlots ? "Meilleur spin observé" : "Plus fort retour observé"}
-          dataUsed={`${output.report.n} entrée(s) réelle(s)${
-            liveCadence.measured ? " horodatée(s)" : ""
-          }`}
-          qualityScore={output.report.confidence.score}
-          qualityLabel={output.report.confidence.level}
-          processingMs={output.processingMs}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
