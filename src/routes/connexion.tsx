@@ -6,6 +6,7 @@ import { SupabaseAuthForm } from "@/components/predictorwin/supabase-auth-form";
 import { safeReturnTo } from "@/lib/auth-navigation";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead } from "@/lib/predictorwin";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 
 export const Route = createFileRoute("/connexion")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signin" | "signup" | "forgot"; returnTo?: string } => ({
@@ -52,8 +53,8 @@ function Connexion() {
               <>
                 <h2>Vous êtes connecté.</h2>
                 <p className="auth-description">{user.name ?? user.email ?? "Votre compte PredictorWin"}</p>
-                <Link className="primary-button auth-submit" to="/plateformes">
-                  Choisir mon application <ArrowRight size={17} />
+                <Link className="primary-button auth-submit" to={isPredictorWinAdmin(user.email) ? "/admin" : "/plateformes"}>
+                  {isPredictorWinAdmin(user.email) ? "Ouvrir l’administration" : "Choisir mon application"} <ArrowRight size={17} />
                 </Link>
                 <AccountControls />
               </>
