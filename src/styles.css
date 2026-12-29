@@ -4407,3 +4407,35 @@ html, body {
   .pw-mines-history-item { padding: 10px; gap: 8px; }
   .pw-mines-history-item strong { font-size: 12px; }
 }
+
+
+/* Mines: replace the legacy blue board with the established dark/orange UI.
+   The result board is deliberately distinct from the editable selection board. */
+.pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--border) 85%, white 8%);
+  background: linear-gradient(145deg, #292d34, #171a20);
+  box-shadow: inset 0 1px 0 #ffffff0c, inset 0 -2px 4px #0008;
+}
+.pw-mines-analysis .pw-mines-select-board > button.pw-mines-tile.is-reference {
+  color: #fff3df;
+  border: 2px solid #f59e0b;
+  background: linear-gradient(145deg, #a94d13, #71300d);
+  box-shadow: inset 0 0 0 1px #ffb44b, 0 0 12px #f59e0b38;
+}
+.pw-mines-result-board {
+  border-color: #f59e0b55;
+  background: linear-gradient(145deg, #171a20, #0c0e12);
+}
+.pw-mines-result-board .pw-mines-tile {
+  color: var(--muted-foreground);
+  border-color: #ffffff18;
+  background: linear-gradient(145deg, #292d34, #171a20);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+}
+.pw-mines-result-board .pw-mines-tile.is-reference {
+  color: #fff3df;
+  border: 2px solid #f59e0b;
+  background: linear-gradient(145deg, #a94d13, #71300d);
+  box-shadow: inset 0 0 0 1px #ffb44b, 0 0 12px #f59e0b38;
+}
