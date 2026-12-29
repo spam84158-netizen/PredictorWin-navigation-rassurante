@@ -327,10 +327,7 @@ export function MinesModule({ game }: { game: GameDef }) {
               </tbody>
             </table>
           </div>
-          <p className="prediction-disclaimer">
-            Les mines sont réparties aléatoirement dans cette grille pédagogique. Sélectionnez des cases pour comprendre le fonctionnement du calcul des probabilités. Cet exercice ne reproduit pas une partie en cours.
-          </p>
-        </TemporalResultCard>
+      </TemporalResultCard>
       )}
     </main>
   );
