@@ -20,8 +20,8 @@ export const getOnboarding = createServerFn({ method: "GET" })
     if (notifications.error) throw new Error("Les notifications de validation ne peuvent pas être chargées. Réessayez.");
     const proofRows = proofs.data ?? [];
     const withPreviews = await Promise.all(proofRows.map(async (proof) => {
-      const { data: signed } = await context.supabase.storage.from("proofs").createSignedUrl(proof.file_path, 60 * 60);
-      return { ...proof, preview_url: signed?.signedUrl ?? null, preview_error: signed ? null : "URL signée indisponible" };
+      const { data: signed, error: signedError } = await context.supabase.storage.from("proofs").createSignedUrl(proof.file_path, 60 * 60);
+      return { ...proof, preview_url: signed?.signedUrl ?? null, preview_error: signedError?.message ?? null };
     }));
     return { profile: profile.error ? null : profile.data, proofs: withPreviews, notifications: notifications.data ?? [] };
   });
