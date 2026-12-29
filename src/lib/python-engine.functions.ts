@@ -56,7 +56,7 @@ export const analyzeCrashWithPython = createServerFn({ method: "POST" })
 export const analyzeMinesWithPython = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
-    mineCount: z.number().int().min(1).max(24),
+    mineCount: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(7)]),
     pickCount: z.number().int().min(0).max(25),
   }))
   .handler(async ({ data }) => {
