@@ -3,6 +3,7 @@ import { Calculator, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { GameIdentityStrip } from "./analysis-shell";
 import { minesAllSafeProbability } from "@/lib/engine/mines-probability";
+import { useGameData } from "@/hooks/use-game-data";
 
 const GRID_SIZE = 25;
 const MINE_OPTIONS = [1, 3, 5, 7] as const;
@@ -13,13 +14,38 @@ function formatClock(value: number | null): string {
 }
 
 export function MinesModule({ game }: { game: GameDef }) {
+  const data = useGameData(game.id);
   const [mineCount, setMineCount] = useState(3);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
+  const [analysisId, setAnalysisId] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [pickCount, setPickCount] = useState(1);
 
   const runAnalysis = () => {
+    const launchedAt = Date.now();
     const calculatedAt = Date.now();
+    const id = crypto.randomUUID();
+    const probability = minesAllSafeProbability(mineCount, pickCount);
+    setAnalysisId(id);
     setCompletedAt(calculatedAt);
+    setSaveState("saving");
+    setSaveError(null);
+    void data.recordRun(0, {
+      analysisId: id,
+      launchedAt,
+      completedAt: calculatedAt,
+      targetAt: null,
+      heureCible: null,
+      mineCount,
+      pickCount,
+      safeProbability: probability,
+      method: "uniform_without_replacement",
+      resume: `${mineCount} mines · ${pickCount} case(s) · ${(probability * 100).toFixed(2)} % de chances que toutes soient sûres`,
+    }, false).then(
+      () => setSaveState("saved"),
+      () => { setSaveState("error"); setSaveError("Le calcul est affiché, mais son enregistrement n’a pas été confirmé."); },
+    );
   };
 
   const safeCells = GRID_SIZE - mineCount;
@@ -44,7 +70,9 @@ export function MinesModule({ game }: { game: GameDef }) {
           {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Probabilité théorique que {pickCount} choix soient tous sûrs <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sûres</strong></span></div>
-        <div className="pw-mines-result-meta"><span>Calcul effectué <strong>{formatClock(completedAt)}</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Calcul effectué <strong>{formatClock(completedAt)}</strong></span><span>Identifiant <strong>{analysisId ?? "—"}</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistrée" : saveState === "error" ? "À vérifier" : "—"}</strong></span></div>
+        {saveError && <p className="pw-mines-reference-note" role="status">{saveError}</p>}
         <div className="pw-mines-result-meta"><span>Classement individuel <strong>Non disponible</strong></span><span>Mines configurées <strong>{mineCount}</strong></span></div>
         <p className="pw-mines-reference-note">Toutes les cases ont la même probabilité de base sous l’hypothèse d’un placement uniforme. Aucune case n’est mise en avant : aucun historique vérifié ne permet actuellement d’établir un biais statistique. Le calcul ci-dessus concerne une sélection de cases, pas une prédiction de leur emplacement.</p>
         <button type="button" className="pw-v4-relaunch-btn" onClick={runAnalysis}><RefreshCw size={14}/> Relancer l’analyse</button>
