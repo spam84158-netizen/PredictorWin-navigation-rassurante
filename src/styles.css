@@ -4212,3 +4212,9 @@ html, body {
 .pw-mines-range input { width:100%; accent-color:var(--primary); }
 .pw-mines-range > span:last-child { display:flex; justify-content:space-between; align-items:center; font:600 10px var(--mono-font); }
 .pw-mines-range b { color:var(--primary); font-size:13px; }
+
+
+.pw-analysis-page .pw-v4-tower-floor-meta { display:none !important; }
+.pw-analysis-page .pw-v4-tower-cell span { display:none !important; }
+.pw-analysis-page .pw-v4-tower-cell { min-height:34px; }
+.pw-analysis-page .pw-v4-tower-floor { min-height:44px; }
