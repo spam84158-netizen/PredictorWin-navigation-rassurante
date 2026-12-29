@@ -1,5 +1,6 @@
 import {
   Play,
+  Plane,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -144,7 +145,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           disabled={busy || data.loading}
         >
           <span className="launch-glow" />
-          <Play size={18} />
+          {busy ? <Plane size={20} style={{ transform: "translateY(-7px)", transition: "transform 450ms ease" }} /> : <Play size={18} />}
           {busy ? "ANALYSE EN COURS…" : "LANCER L’ANALYSE"}
         </button>
         <AnalysisPipeline stage={stage} processingMs={output?.processingMs} />
