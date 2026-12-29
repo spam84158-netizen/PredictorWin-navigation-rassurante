@@ -136,10 +136,12 @@ export function TemporalResultCard({ game, temporal, resultHeadline, multiplierV
 }) {
   const profile = gameProfile(game.id);
   const clock = temporal.proposedClock ?? temporal.launchedClock;
+  const launchClock = temporal.launchedClock;
   return (
     <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
       <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
       <div className="pw-v4-fields-grid pw-v4-clock-grid">
+        {game.family === "crash" && <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure de lancement</small><strong className="pw-v4-mono">{launchClock?.hour ?? "—"}</strong></div>}
         <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
         <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
       </div>
