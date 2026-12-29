@@ -41,7 +41,6 @@ async function copyText(text: string) {
 function Inscription() {
   const { user, loading } = useAccount();
   const [copied, setCopied] = useState("");
-  const [showPartnerLinks, setShowPartnerLinks] = useState(false);
   async function copy(code: string) {
     if (await copyText(code)) {
       setCopied(code);
@@ -63,11 +62,6 @@ function Inscription() {
           <GameReel />
         </section>
 
-        <section className="partner-instructions panel">
-          <div className="partner-card-head"><span className="partner-icon"><LogOut size={23} /></span><div><span className="section-kicker">AVANT D’OUVRIR LE PARTENAIRE</span><h2>Préparez votre session 1win</h2></div></div>
-          <p>Déconnectez les sessions 1win déjà ouvertes sur cet appareil avant de poursuivre. Si vous possédez déjà un compte, respectez les conditions de 1win : ne créez pas de compte en double si cela est interdit. PredictorWin ne demande jamais votre mot de passe 1win.</p>
-          {user ? <button type="button" className="primary-button" onClick={() => setShowPartnerLinks(true)}>{showPartnerLinks ? "Liens disponibles ci-dessous" : "J’ai compris · Afficher les liens"} <ArrowUpRight size={16}/></button> : <SignInControl className="primary-button" callbackURL="/inscription">Créer mon compte ou me connecter <ArrowUpRight size={16}/></SignInControl>}
-        </section>
         <div className="notice"><Info size={18}/><p>Prenez une capture à chaque étape : formulaire avec code promo (masquez les informations confidentielles), rechargement de 3 000 selon la devise et les conditions du partenaire, puis profil avec votre identifiant 1win. Vous pouvez aussi enregistrer une vidéo complète de A à Z. Un dépôt ne garantit aucun gain ni prédiction fiable.</p></div>
         <ol className="partner-steps" aria-label="Étapes de l’inscription">
           <li>
@@ -91,7 +85,7 @@ function Inscription() {
         </ol>
 
         <div className="partner-layout">
-          <Reveal as="section" className="partner-card">
+          <Reveal as="section" className="partner-card" id="partner-links">
             <div className="partner-card-head">
               <PlatformLogo name="1Win" size="lg" />
               <div>
@@ -101,7 +95,7 @@ function Inscription() {
             </div>
             <p>Deux liens mènent à la même inscription : si le premier ne s’ouvre pas chez vous, utilisez le second. Ouvrez-les uniquement après avoir lu les consignes ci-dessus.</p>
             <div className="partner-cta">
-              {showPartnerLinks ? partnerLinks.map((link, i) => (
+              {partnerLinks.map((link, i) => (
                 <a
                   className={i === 0 ? "partner-open is-main" : "partner-open"}
                   href={link.url}
@@ -115,7 +109,7 @@ function Inscription() {
                   </span>
                   <ArrowUpRight size={22} />
                 </a>
-              )) : <p className="notice-text">Les liens apparaîtront après confirmation de lecture des consignes ci-dessus.</p>}
+              ))}
             </div>
             <div className="notice">
               <ShieldCheck size={16} />
