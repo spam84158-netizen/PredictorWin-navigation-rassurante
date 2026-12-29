@@ -4202,18 +4202,8 @@ html, body {
 .pw-analysis-tower-floor.is-target { border-color:var(--primary); background:color-mix(in oklab,var(--primary) 8%,var(--background)); }
 .pw-analysis-tower-floor.is-target > strong { color:var(--primary); }
 
-.pw-analysis-page .pw-v4-panel-head p { display:none !important; }
-.pw-analysis-page .pw-v4-journal-cfg,.pw-analysis-page .sim-warning { display:none !important; }
-.pw-analysis-page .pw-v4-towers-side .pw-v4-live-mini-stats { display:none !important; }
-.pw-analysis-page .pw-v4-config-grid > .pw-v4-input-box:last-child { display:none !important; }
-
-
-
-
-.pw-analysis-page .pw-v4-tower-floor-meta { display:none !important; }
-.pw-analysis-page .pw-v4-tower-cell span { display:none !important; }
-.pw-analysis-page .pw-v4-tower-cell { min-height:34px; }
-.pw-analysis-page .pw-v4-tower-floor { min-height:44px; }
+/* Preserve game-specific controls, explanatory copy and result details.
+   Do not globally hide configuration fields or journal warnings. */
 
 .pw-mines-neutral-status { display:block; width:fit-content; margin:12px auto 0; padding:6px 10px; border:1px solid var(--border); border-radius:999px; color:var(--muted-foreground); font-size:10px; font-weight:700; }
 
