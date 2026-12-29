@@ -45,6 +45,7 @@ function HeurePage() {
     const id = window.setInterval(() => setNow(Date.now()), 250);
     return () => window.clearInterval(id);
   }, []);
+  const detectedLocation = zones.find((item) => item.zone === timeZone);
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase("fr");
     return zones.filter((item) => !q || [item.country, item.city, item.zone].some((v) => v.toLocaleLowerCase("fr").includes(q)));
@@ -68,7 +69,7 @@ function HeurePage() {
     <section className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 text-sm font-medium"><Clock3 size={17}/> Heure locale actuelle</div>
       <div className="mt-3 font-mono text-4xl font-semibold tabular-nums">{formatDateTimeInZone(now, timeZone)}</div>
-      <p className="mt-2 text-sm text-muted-foreground">{timeZone} · {selectedTimeZone ? "Fuseau choisi" : "Fuseau de l’appareil (automatique)"}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{detectedLocation ? `${detectedLocation.country} · ${detectedLocation.city} · ` : ""}{timeZone} · {selectedTimeZone ? "Fuseau choisi" : "Fuseau de l’appareil (automatique)"}</p>
     </section>
     <section className="mt-5 rounded-xl border border-border bg-card p-5">
       <h2 className="font-semibold">Fuseau horaire</h2>
