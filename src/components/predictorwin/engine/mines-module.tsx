@@ -13,7 +13,6 @@ import {
 export function MinesModule({ game }: { game: GameDef }) {
   const [stage, setStage] = useState<PipelineStage>("idle");
   const [result, setResult] = useState<ReturnType<typeof assessNonCrashTemporal> | null>(null);
-  const [code, setCode] = useState("—");
 
   const runAnalysis = async () => {
     if (stage !== "idle" && stage !== "done") return;
@@ -33,7 +32,6 @@ export function MinesModule({ game }: { game: GameDef }) {
       cadenceMeasured: false,
       eventProbabilityPerRound: target.survival,
     });
-    setCode(`${target.payoutMultiplier.toFixed(2)}×`);
     setResult(temporal);
     setStage("done");
   };
@@ -54,9 +52,9 @@ export function MinesModule({ game }: { game: GameDef }) {
         <TemporalResultCard
           game={game}
           temporal={result}
-          resultHeadline={code}
-          multiplierValue={code}
-          multiplierLabel="Code"
+          resultHeadline="Mines"
+          multiplierValue=""
+          multiplierLabel=""
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         />
