@@ -40,6 +40,7 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [resultMineCount, setResultMineCount] = useState(3);
   const [resultPickCount, setResultPickCount] = useState(1);
   const [resultProbability, setResultProbability] = useState<number | null>(null);
+  const [previewProbability, setPreviewProbability] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const savingRef = useRef(false);
@@ -51,6 +52,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     setSelectedCells([]);
     setCompletedAt(null);
     setResultProbability(null);
+    setPreviewProbability(null);
     setSaveState("idle");
     setSaveError(null);
   };
@@ -59,6 +61,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     if (savingRef.current || !Number.isInteger(index) || index < 0 || index >= GRID_SIZE) return;
     setCompletedAt(null);
     setResultProbability(null);
+    setPreviewProbability(null);
     setSaveState("idle");
     setSaveError(null);
     setSelectedCells((current) =>
@@ -192,10 +195,24 @@ export function MinesModule({ game }: { game: GameDef }) {
           })}
         </div>
 
+        <button
+          type="button"
+          className="pw-v4-relaunch-btn pw-mines-probability-action"
+          disabled={selectedCells.length !== pickCount || saveState === "saving"}
+          onClick={() => setPreviewProbability(minesAllSafeProbability(mineCount, selectedCells.length))}
+        >
+          <Calculator size={16} /> Recalculer la probabilité
+        </button>
+        {previewProbability !== null && (
+          <p className="pw-mines-reference-note" role="status">
+            Probabilité théorique de réussite de votre sélection : <strong>{(previewProbability * 100).toFixed(2).replace(".", ",")} %</strong>.
+            Ce calcul complémentaire ne lance pas une analyse et ne propose aucune case sûre.
+          </p>
+        )}
         <button type="button" className="launch-button" disabled={selectedCells.length !== pickCount || saveState === "saving"} onClick={() => void runAnalysis()}>
           <span className="launch-glow" />
           <Calculator size={17} />
-          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : completedAt ? "RECALCULER LA PROBABILITÉ" : "LANCER L’ANALYSE"}
+          {saveState === "saving" ? "ENREGISTREMENT DU RÉSULTAT…" : "LANCER L’ANALYSE"}
         </button>
 
         {completedAt !== null && resultProbability !== null && (
