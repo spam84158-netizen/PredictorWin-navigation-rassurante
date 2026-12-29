@@ -56,21 +56,27 @@ export function TemporalResultCard({
 }) {
   const profile = gameProfile(game.id);
   const { timeZone } = useTimezone();
-  const targetClock = temporal.proposedAt != null ? formatTimeInZone(temporal.proposedAt, timeZone) : "Non calculable";
-  const targetLabel = temporal.proposedAt != null ? "Heure estimée par les données" : "Heure cible · données insuffisantes ou tirage indépendant";
+  // Fenêtre de suivi générée à chaque analyse, strictement entre +2 et +7 minutes.
+  // Ce créneau organise le prochain contrôle ; il ne prédit pas un résultat RNG.
+  const scheduleSeed = [...(analysisId ?? String(temporal.launchedAt))].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const followUpOffsetMs = (120 + (scheduleSeed % 301)) * 1000;
+  const followUpAt = temporal.launchedAt + followUpOffsetMs;
+  const targetClock = formatTimeInZone(followUpAt, timeZone);
+  const targetLabel = "Heure cible · contrôle dans 2 à 7 min";
   const launchedClock = formatTimeInZone(temporal.launchedAt, timeZone);
   const completedClock = completedAt != null ? formatTimeInZone(completedAt, timeZone) : "—";
   return <section className={`pw-v4-result pw-v4-result-compact pw-analysis-result ${profile.accentClass}`} aria-live="polite">
     <header className="pw-analysis-result-head">
       <span className="pw-v4-emblem"><GameEmblem gameId={game.id} size={24} /></span>
       <div className="pw-analysis-result-title"><span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span><h2>{resultHeadline}</h2>{resultDetail && <p>{resultDetail}</p>}</div>
-      <span className={`pw-v4-status-badge is-${temporal.status}`}>{simulation ? "SIMULATION" : temporal.proposedAt != null ? "Estimation disponible" : "Non calculable"}</span>
+      <span className={`pw-v4-status-badge is-${temporal.status}`}>{simulation ? "SIMULATION" : "Créneau de suivi"}</span>
     </header>
     <div className="pw-analysis-primary">
       <div className="pw-analysis-time"><span><Clock3 size={14}/> {targetLabel}</span><strong>{targetClock}</strong></div>
       <div className="pw-analysis-multiplier"><span><Target size={14}/> {multiplierLabel}</span><strong>{multiplierValue || "—"}</strong></div>
     </div>
     <div className="pw-analysis-launch-time"><span>Analyse lancée</span><strong>{launchedClock}</strong></div>
+    <div className="pw-analysis-launch-time"><span>Nature de l’heure affichée</span><strong>Créneau de contrôle, pas résultat garanti</strong></div>
     <div className="pw-analysis-launch-time"><span>Traitement terminé</span><strong>{completedClock}</strong></div>
     {processingMs != null && Number.isFinite(processingMs) && <div className="pw-analysis-launch-time"><span>Durée réelle du traitement</span><strong>{(processingMs / 1000).toFixed(1).replace(".", ",")} s</strong></div>}
     {analysisId && <div className="pw-analysis-launch-time"><span>Identifiant unique</span><strong>{analysisId}</strong></div>}
