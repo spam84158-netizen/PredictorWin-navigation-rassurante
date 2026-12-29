@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 import { validateProofMeta, matchesProofSignature, latestProofStatus } from "./proof-validation";
+import { PREDICTORWIN_ADMIN_EMAILS } from "./admin-access";
 
 export const getOnboarding = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -73,6 +74,10 @@ export const submitProof = createServerFn({ method: "POST" })
 export const getGameAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const email = String((context.claims as Record<string, unknown>).email ?? "").trim().toLowerCase();
+    if (PREDICTORWIN_ADMIN_EMAILS.includes(email as (typeof PREDICTORWIN_ADMIN_EMAILS)[number])) {
+      return { status: "approved" as const, referralCount: 5, referralRequired: 5, referralCode: "", isAdmin: true };
+    }
     const { data, error } = await context.supabase.from("proofs").select("status,created_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false });
     if (error) throw new Error("Le statut de votre inscription ne peut pas être vérifié.");
@@ -80,7 +85,7 @@ export const getGameAccess = createServerFn({ method: "GET" })
     if (referralError || !referral) throw new Error("Votre progression de parrainage ne peut pas être vérifiée.");
     return {
       status: latestProofStatus(data ?? []), referralCount: Number(referral.referral_count ?? 0),
-      referralRequired: 5, referralCode: String(referral.referral_code ?? ""),
+      referralRequired: 5, referralCode: String(referral.referral_code ?? ""), isAdmin: false,
     };
   });
 
