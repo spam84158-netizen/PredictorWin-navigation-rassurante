@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAccount } from "@/hooks/use-account";
 import { useTimezone } from "@/components/predictorwin/timezone-provider";
 import { formatDateTimeInZone } from "@/lib/timezone";
+import { Layout } from "@/components/predictorwin/layout";
 
 export const Route = createFileRoute("/heure")({ component: HeurePage });
 
@@ -35,6 +36,10 @@ const zones = [
 ];
 
 function HeurePage() {
+  return <Layout><HeureContent /></Layout>;
+}
+
+function HeureContent() {
   const { user } = useAccount();
   const { timeZone, selectedTimeZone, loading, saveTimeZone } = useTimezone();
   const [search, setSearch] = useState("");
