@@ -31,6 +31,8 @@ interface CrashAnalysisOutput {
   processingMs: number;
   simulation: boolean;
   cotes: AutoCotes;
+  analysisId: string;
+  completedAt: number;
 }
 
 export function CrashModule({ game }: { game: GameDef }) {
@@ -69,6 +71,7 @@ export function CrashModule({ game }: { game: GameDef }) {
     setOutput(null);
     const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const launchedAt = Date.now();
+    const analysisId = crypto.randomUUID();
 
     setStage("data");
     await new Promise((r) => window.requestAnimationFrame(() => r(undefined)));
@@ -118,17 +121,18 @@ export function CrashModule({ game }: { game: GameDef }) {
       : assessedTemporal;
 
     await waitForAnalysisDuration(launchedAt);
+    const completedAt = Date.now();
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(fresh.processingMs, t1 - t0);
 
-    setOutput({ report: fresh, temporal, processingMs, simulation, cotes });
+    setOutput({ report: fresh, temporal, processingMs, simulation, cotes, analysisId, completedAt });
     setStage("done");
 
     void data
       .recordRun(
         fresh.n,
         {
-          resume: `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`, launchedAt, targetAt: temporal.proposedAt ?? null, heureCible: temporal.proposedAt ? new Date(temporal.proposedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : null, heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "aucune_estimation_disponible",
+          resume: `Cible ${fmt(cotes.target)}× · sécurité ${fmt(cotes.safety)}× · ${temporal.slotLabel}`, analysisId, completedAt, launchedAt, targetAt: temporal.proposedAt ?? null, heureCible: temporal.proposedAt ? new Date(temporal.proposedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : null, heureCibleMode: temporal.proposedAt ? "estimation_issue_des_donnees" : "aucune_estimation_disponible",
           cible: cotes.target,
           assurance: cotes.safety,
           coteAuto: true,
@@ -168,6 +172,7 @@ export function CrashModule({ game }: { game: GameDef }) {
       {output && (
         <TemporalResultCard
           game={game}
+          analysisId={output.analysisId}
           temporal={output.temporal}
           resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
           multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
