@@ -3737,3 +3737,69 @@ html, body {
   width: 100%;
   justify-content: center;
 }
+
+
+/* Accueil mobile : proportions maîtrisées, cartes de jeux moyennes et contenu mieux équilibré. */
+@media (max-width: 760px) {
+  .welcome-page {
+    width: min(100%, 520px);
+    margin-inline: auto;
+    overflow-x: clip;
+  }
+  .welcome-intro {
+    padding: 24px 18px 10px;
+  }
+  .welcome-intro h1 {
+    font-size: clamp(43px, 12vw, 58px);
+    line-height: 1.04;
+    margin: 20px 0 15px;
+  }
+  .welcome-phrases {
+    height: 25px;
+    font-size: 15px;
+  }
+  .welcome-intro > p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .platform-ribbon {
+    padding: 16px 0 8px;
+  }
+  .platform-ribbon-set {
+    gap: 24px;
+    padding-right: 24px;
+  }
+  .platform-ribbon .platform-logo {
+    width: 100px;
+    height: 26px;
+  }
+  .game-reel {
+    padding: 8px 12px 12px;
+  }
+  .game-reel-set {
+    gap: 14px;
+    padding-right: 14px;
+  }
+  .game-reel .reel-game {
+    width: min(42vw, 150px);
+    flex-basis: min(42vw, 150px);
+    gap: 8px;
+  }
+  .game-reel .reel-game .game-visual {
+    height: 126px;
+  }
+  .game-reel .reel-game > span:last-child {
+    font-size: 11px;
+  }
+  .welcome-continue {
+    padding: 22px 18px 30px;
+    gap: 12px;
+  }
+  .welcome-button {
+    width: min(100%, 320px);
+    min-height: 52px;
+  }
+  .welcome-footer {
+    padding-inline: 18px;
+  }
+}
