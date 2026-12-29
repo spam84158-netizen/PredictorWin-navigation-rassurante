@@ -13,12 +13,12 @@
 
 ### 1. Lucky Jet — 1win Games
 
-- Le catalogue 1win consulté présente Lucky Jet comme un jeu Crash de 1win Games : multiplicateur croissant, encaissement avant la fin du tour, deux mises et auto-cashout.
+- La fiche 1win consultée présente Lucky Jet comme un jeu Crash de 1win Games : multiplicateur croissant, encaissement avant la fin du tour, deux mises et auto-cashout. La même fiche indique « Provably Fair » et décrit un hash d'engagement affiché avant le tour, puis un salt disponible dans l'historique ; elle ne publie toutefois pas l'algorithme complet nécessaire pour reproduire indépendamment le résultat.
 - Modèle admissible : distribution de survie du multiplicateur, taux de tours atteignant des seuils, intervalles de Wilson, calibration walk-forward et comparaison à un modèle théorique **uniquement si le RTP et la formule exacte de cette version sont confirmés**.
 - Non démontré : formule publique de génération cryptographique, accès anticipé au résultat ou biais exploitable.
 - Décision : ne pas appliquer par défaut la formule d'Aviator/Spribe ou une formule générique Bustabit à Lucky Jet. Obtenir les paramètres et l'écran de vérification propres à la version 1win avant de calculer une probabilité théorique fournisseur.
 
-Source : [catalogue 1win — description des jeux 1win Games](https://1win.com/ja/casino/play/v_1winGames%3ASpeednCash).
+Source : [fiche officielle 1win — Lucky Jet](https://1win.com/uz/casino/play/v_1winGames%3ALuckyJet).
 
 ### 2. Aviator — SPRIBE
 
@@ -62,7 +62,7 @@ Sources : [1win — Mines Classic](https://1win.com/casino/play/v_1winGames%3AMi
 - Modèle admissible après identification : si chaque étage a c cases dont s sûres, indépendamment et uniformément, la survie jusqu'à n étages vaut `(s/c)^n`. Pour des paramètres variables, multiplier les probabilités conditionnelles étage par étage.
 - Décision : aucun RTP ou preset ne doit être présenté comme officiel tant que l'écran de règles du fournisseur utilisé dans le compte 1win n'a pas été vérifié. Les presets actuels de PredictorWin sont des hypothèses de calcul, pas des données confirmées de la table.
 
-Source de contexte, non preuve de la version utilisée : [Roobet — Towers](https://roobet.com/towers).
+La page de catalogue 1win consultée identifie également un jeu distinct, Tower Rush de Galaxsys. Cela ne suffit pas à prouver qu'il s'agit du module « Towers » actuellement ciblé par PredictorWin. Source de contexte : [1win — jeux Crash et Tower Rush](https://1win.com/casino/fast-games/crash-games).
 
 ### 7. Instant Double — 1win Games
 
@@ -75,7 +75,7 @@ Source indépendante à confirmer par les règles en jeu : [TrueProb — revue 1
 ### 8. Gates of Olympus — Pragmatic Play
 
 - Pragmatic Play décrit un slot vidéo à six rouleaux et cinq rangées, mécanisme « Pay Anywhere », symboles gagnants qui disparaissent (Tumble), multiplicateurs aléatoires et tours gratuits. La version standard et Gates of Olympus 1000 sont deux produits distincts.
-- La fiche 1win consultée annonce 94,50 % de RTP pour la version standard, alors que d'autres documents de règles peuvent décrire des variantes ou configurations différentes. Le RTP doit donc provenir de la fiche exacte de la version distribuée et ne pas être recopié depuis une version 1000 ou un autre opérateur.
+- La fiche 1win consultée annonce 94,50 % de RTP pour la version standard. Le registre de PredictorWin a été aligné sur cette valeur pour cette version, avec une note demandant de confirmer la variante active ; d'autres documents de règles peuvent décrire des variantes ou configurations différentes. Le RTP doit donc provenir de la fiche exacte de la version distribuée et ne pas être recopié depuis une version 1000 ou un autre opérateur.
 - Modèle admissible : analyse descriptive des retours par spin, distribution des gains, fréquence des bonus et volatilité ; test hors échantillon uniquement si le journal contient les spins complets et la configuration du jeu. Le modèle ne doit pas prétendre prévoir le prochain spin.
 - Non démontré : stratégie de séquence, heure favorable ou prédiction fiable des symboles.
 
