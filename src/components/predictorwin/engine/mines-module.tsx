@@ -40,7 +40,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     <section className="pw-v4-panel pw-mines-analysis pw-analysis-config">
       <div className="pw-v4-panel-head"><span className="pw-v4-kicker">PLATEAU 1WIN · 5 × 5</span><h2>Paramètres de la grille</h2></div>
       <label className="pw-v4-input-box"><span>Nombre de mines</span><div className="pw-v4-input-wrap"><input type="number" min={1} max={MINE_LIMIT} value={mineCount} disabled={busy} onChange={(event) => { setMineCount(Math.max(1, Math.min(MINE_LIMIT, Number(event.target.value) || 1))); setStage("idle"); setCompletedAt(null); }}/><b>/ {MINE_LIMIT}</b></div></label>
-      <div className="pw-mines-presets" aria-label="Réglages rapides du nombre de mines">{[1,2,3,5,7,10,15,20,24].map((value) => <button key={value} type="button" className={mineCount === value ? "is-active" : ""} disabled={busy} onClick={() => {setMineCount(value);setStage("idle");setCompletedAt(null);}}>{value}</button>)}</div>
+      <label className="pw-mines-range"><span>Réglage des mines</span><input type="range" min={1} max={MINE_LIMIT} step={1} value={mineCount} disabled={busy} onChange={(event) => {setMineCount(Number(event.target.value));setStage("idle");setCompletedAt(null);}}/><span>1 <b>{mineCount}</b> 24</span></label>
       <button type="button" className="launch-button" onClick={() => void runAnalysis()} disabled={busy}><span className="launch-glow"/><Play size={17}/>{busy ? "ANALYSE EN COURS…" : completedAt ? "RELANCER L’ANALYSE" : "LANCER L’ANALYSE"}</button>
       <AnalysisPipeline stage={stage}/>
       {completedAt !== null && <section className="pw-mines-result" aria-live="polite">
