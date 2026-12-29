@@ -4,4 +4,4 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { nitro } from "nitro/vite";
-export default defineConfig({ plugins: [tsconfigPaths(), tanstackStart({ server: { entry: "server" } }), nitro({ preset: "node-server" }), react(), tailwindcss()], server: { host: "0.0.0.0", port: 3000 } });
+export default defineConfig({ plugins: [tsconfigPaths(), tanstackStart({ server: { entry: "server" } }), nitro(), react(), tailwindcss()], server: { host: "0.0.0.0", port: 3000 } });
