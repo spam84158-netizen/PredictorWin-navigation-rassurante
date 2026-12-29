@@ -264,75 +264,7 @@ export function JournalPanel({
           processingMs={output.processingMs}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
-        >
-          <div className="metric-row pw-v4-journal-metrics">
-            <Metric label="Fréquence gain (IC95)">
-              {num(output.report.hitRate.p * 100, 1)} %
-            </Metric>
-            <Metric label="Résultat net">
-              {output.report.net > 0 ? "+" : ""}
-              {num(output.report.net, 1)} u
-            </Metric>
-            <Metric label="Drawdown max">-{num(output.report.drawdown, 1)} u</Metric>
-            <Metric label="Écart-type (volatilité)">{num(output.report.std, 2)}</Metric>
-          </div>
-
-          <div className="pw-v4-streak-grid">
-            <div className="pw-v4-streak-card">
-              <span>
-                <TrendingUp size={14} /> Série gagnante
-              </span>
-              <strong>
-                Actuelle : {output.report.winningStreak.current} · Record :{" "}
-                {output.report.winningStreak.longest}
-              </strong>
-            </div>
-            <div className="pw-v4-streak-card">
-              <span>
-                <TrendingDown size={14} /> Série sans gain (&le; 1×)
-              </span>
-              <strong>
-                Actuelle : {output.report.losingStreak.current} · Record :{" "}
-                {output.report.losingStreak.longest}
-              </strong>
-            </div>
-            <div className="pw-v4-streak-card">
-              <span>
-                {isSlots ? <Flame size={14} /> : <Activity size={14} />}
-                {isSlots ? " Z-score vs 96,5 %" : " Récent (20 derniers)"}
-              </span>
-              <strong>
-                {isSlots
-                  ? output.report.zVsPublished != null
-                    ? `${num(output.report.zVsPublished, 2)} σ`
-                    : "—"
-                  : output.report.recentReturn != null
-                    ? `${num(output.report.recentReturn * 100, 1)} %`
-                    : "20+ requis"}
-              </strong>
-            </div>
-          </div>
-
-          {sparkPath && (
-            <div className="pw-v4-spark-wrap">
-              <div className="pw-v4-spark-head">
-                <span>
-                  <BarChart3 size={13} /> Évolution cumulée nette (unités)
-                </span>
-                <span className="pw-v4-mono">
-                  {output.report.net >= 0 ? "+" : ""}
-                  {num(output.report.net, 1)} u
-                </span>
-              </div>
-              <svg viewBox="0 0 320 64" className="pw-v4-spark" role="img" aria-label="Courbe cumulée de la session">
-                <line x1="0" y1="32" x2="320" y2="32" stroke="currentColor" strokeOpacity="0.16" strokeDasharray="3 3" />
-                <path d={sparkPath} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-          )}
-
-          <p className="prediction-disclaimer">{output.report.verdict}</p>
-        </TemporalResultCard>
+        />
       )}
     </>
   );
