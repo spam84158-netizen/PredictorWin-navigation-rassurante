@@ -9,6 +9,7 @@ import { SignInControl } from "@/components/predictorwin/auth-controls";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, formatDuration } from "@/lib/predictorwin";
 import { welcomeVideo } from "@/lib/video";
+import { isPredictorWinAdmin } from "@/lib/admin-access";
 export const Route = createFileRoute("/formation")({
   head: () =>
     pageHead(
@@ -21,18 +22,19 @@ function Formation() {
   const [duration, setDuration] = useState("--:--:--");
   const [error, setError] = useState(false);
   const { user, loading } = useAccount();
+  const isAdmin = isPredictorWinAdmin(user?.email);
   const readReferral = useServerFn(getReferralStatus);
-  const referral = useQuery({ queryKey: ["referral-status", user?.id], queryFn: () => readReferral(), enabled: Boolean(user), refetchInterval: 20000 });
-  if (loading || (user && referral.isPending)) {
+  const referral = useQuery({ queryKey: ["referral-status", user?.id], queryFn: () => readReferral(), enabled: Boolean(user) && !isAdmin, refetchInterval: 20000 });
+  if (loading || (user && !isAdmin && referral.isPending)) {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><Clock3 /></span><h1>Vérification de votre accès.</h1><p>Nous chargeons votre progression de parrainage.</p></div></main></Layout>;
   }
   if (!user) {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><LockKeyhole /></span><h1>Connectez-vous pour accéder à la formation.</h1><p>La formation complète est débloquée après cinq inscriptions confirmées grâce à votre lien personnel.</p><SignInControl className="primary-button" callbackURL="/formation">Se connecter</SignInControl></div></main></Layout>;
   }
-  if (referral.isError || !referral.data) {
+  if (!isAdmin && (referral.isError || !referral.data)) {
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><h1>Progression indisponible.</h1><p>Impossible de vérifier vos inscriptions parrainées. Réessayez.</p><button className="primary-button" onClick={() => void referral.refetch()}>Réessayer</button></div></main></Layout>;
   }
-  if (!referral.data.unlocked) {
+  if (!isAdmin && !referral.data?.unlocked) {
     const inviteUrl = window.location.origin + "/connexion?ref=" + referral.data.code;
     return <Layout><main className="content-page access-gate"><div className="access-gate-card"><span className="access-gate-icon"><Users /></span><span className="section-kicker">DÉBLOCAGE DE LA FORMATION</span><h1>Invitez 5 personnes pour accéder à la formation.</h1><p>Vous avez {referral.data.count}/5 inscriptions confirmées. Partagez votre lien personnel. Chaque personne doit créer son compte PredictorWin et confirmer son adresse e-mail.</p><div className="referral-progress"><strong>{referral.data.count} / 5</strong><div className="referral-progress-track"><span style={{ width: Math.min(100, referral.data.count / 5 * 100) + "%" }} /></div></div><button className="primary-button" onClick={() => void navigator.clipboard.writeText(inviteUrl)}>Copier mon lien de parrainage</button><p className="referral-code">Code personnel : <strong>{referral.data.code}</strong></p></div></main></Layout>;
   }
