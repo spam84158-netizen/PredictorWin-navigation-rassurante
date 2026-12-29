@@ -64,4 +64,26 @@ describe("Mines interactive 5x5 selector", () => {
     expect(within(grid).getAllByRole("button")).toHaveLength(25);
     expect(screen.getByText("0 / 1 sélectionnée(s)")).toBeInTheDocument();
   });
+
+  it.each(
+    [1, 3, 5, 7].flatMap((mines) =>
+      [1, 2, 3, 4, 5].map((picks) => ({ mines, picks })),
+    ),
+  )("completes the selection and result flow for $mines mines and $picks picks", async ({ mines, picks }) => {
+    mount();
+    const mineGroup = screen.getByRole("group", { name: "Nombre de mines" });
+    const pickGroup = screen.getByRole("group", { name: "Nombre de cases à sélectionner" });
+    fireEvent.click(within(mineGroup).getByRole("button", { name: String(mines) }));
+    fireEvent.click(within(pickGroup).getByRole("button", { name: String(picks) }));
+
+    const grid = screen.getByTestId("mines-selection-grid");
+    const cells = within(grid).getAllByRole("button");
+    for (let index = 0; index < picks; index += 1) fireEvent.click(cells[index]!);
+
+    expect(screen.getByText(`${picks} / ${picks} choisie(s)`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /lancer l’analyse/i }));
+    expect(await screen.findByTestId("mines-result-grid")).toBeInTheDocument();
+    expect(screen.getByText(/Probabilité théorique/)).toBeInTheDocument();
+    expect(await screen.findByText("Enregistré")).toBeInTheDocument();
+  });
 });
