@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
 import { GameVisual } from "@/components/predictorwin/game-visuals";
 import { Layout } from "@/components/predictorwin/layout";
@@ -94,21 +94,6 @@ function Analyses() {
           ))}
         </section>
 
-        <div className="section-heading" style={{ marginTop: 24 }}>
-          <div>
-            <span className="section-kicker">SÉPARATION DES ESPACES</span>
-            <p>Les résultats enregistrés se retrouvent dans Mon espace. Les explications et les leçons sont dans Formation.</p>
-          </div>
-          <Link className="text-link" to="/espace">
-            Mon espace <ArrowUpRight size={15} />
-          </Link>
-        </div>
-        <div className="section-heading">
-          <div>
-            <Activity size={16} />
-            <span>Un résultat n’est publié qu’après calcul et confirmation de son enregistrement.</span>
-          </div>
-        </div>
       </main>
     </Layout>
   );
