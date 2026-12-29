@@ -45,7 +45,7 @@ export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs
 
 export function TemporalResultCard({
   game, temporal, resultHeadline, resultDetail, multiplierValue, multiplierLabel = "Multiplicateur",
-  onRelaunch, relaunchDisabled = false, children,
+  onRelaunch, relaunchDisabled = false, children, processingMs,
 }: {
   game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
   multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
