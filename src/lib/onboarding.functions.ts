@@ -73,13 +73,16 @@ export const submitProof = createServerFn({ method: "POST" })
 /** Tout compte PredictorWin authentifié accède immédiatement aux modules. */
 export const getGameAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => ({
-    status: "approved" as const,
-    referralCount: 0,
-    referralRequired: 0,
-    referralCode: "",
-    isAdmin: false,
-  }));
+  .handler(async ({ context }) => {
+    const email = String(context.claims.email ?? "").trim().toLowerCase();
+    return {
+      status: "approved" as const,
+      referralCount: 0,
+      referralRequired: 0,
+      referralCode: "",
+      isAdmin: PREDICTORWIN_ADMIN_EMAILS.some((admin) => admin === email),
+    };
+  });
 
 /**
  * Enregistre les métadonnées d'un fichier déjà envoyé directement vers Supabase Storage.
