@@ -52,13 +52,13 @@ function Formation() {
               {welcomeVideo.url && !error ? (
                 <video
                   controls
-                  preload="none"
+                  preload="metadata"
                   playsInline
                   onLoadedMetadata={(e) => setDuration(formatDuration(e.currentTarget.duration))}
                   onError={() => setError(true)}
                   aria-label="Vidéo de bienvenue PredictorWin"
                 >
-                  <source src={welcomeVideo.url} />
+                  <source src={welcomeVideo.url} type="video/mp4" />
                 </video>
               ) : (
                 <>
@@ -133,14 +133,16 @@ function Formation() {
           </aside>
         </div>
         <div className="training-below">
-          <section className="panel">
-            <h2>En attendant, suivez ces étapes.</h2>
+          <section className="panel training-account-steps">
+            <h2>Avant d’utiliser votre lien partenaire</h2>
             <ol>
-              <li>Ouvrez la page d’inscription partenaire.</li>
-              <li>Copiez un code et choisissez votre lien.</li>
-              <li>Sur 1win, vérifiez les conditions du code.</li>
-              <li>Revenez sur PredictorWin pour découvrir les jeux.</li>
+              <li>Ouvrez votre application ou votre site 1win.</li>
+              <li>Déconnectez-vous de tout compte 1win déjà ouvert sur cet appareil.</li>
+              <li>Revenez sur PredictorWin et ouvrez la page des liens et codes promotionnels.</li>
+              <li>Utilisez le lien partenaire affiché, puis suivez les instructions de création de compte.</li>
+              <li>Appliquez le code promotionnel indiqué et vérifiez ses conditions avant de continuer.</li>
             </ol>
+            <p className="training-important">Attention : cette déconnexion concerne uniquement votre compte 1win. Ne partagez jamais votre mot de passe.</p>
             <Link className="text-link" to="/inscription">
               Préparer mon inscription <ArrowUpRight size={15} />
             </Link>
