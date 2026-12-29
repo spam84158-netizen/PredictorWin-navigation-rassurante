@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { Menu, ShieldCheck, X, LogOut, UserRoundPlus, BookOpen, BrainCircuit, GraduationCap } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -62,6 +63,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         </div>
       </header>
       {user && notifications.data?.notifications?.length ? <section className="member-notifications" aria-label="Notifications PredictorWin">{notifications.data.notifications.map((item: { id: string; image_url: string | null; title: string; body: string; created_at: string }) => <article className="member-notification" key={item.id}>{item.image_url && <img src={item.image_url} alt="" loading="lazy" />}<div><span className="section-kicker">INFORMATION PREDICTORWIN</span><h2>{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString("fr-FR")}</small></div></article>)}</section> : null}
+      {!minimal && typeof window !== "undefined" && window.location.pathname !== "/" && <div className="pw-global-back-wrap"><button type="button" className="pw-global-back" onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.assign("/jeux"); }}><ArrowLeft size={18} aria-hidden="true" /><span>Retour</span></button></div>}
       <div className="page-enter">{children}</div>
       <footer className="site-footer">
         <div><Brand /><p>Comprendre. Mesurer. Garder le contrôle.</p></div>
