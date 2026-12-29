@@ -20,13 +20,11 @@ function formatClock(value: number | null): string {
 
 export function MinesModule({ game }: { game: GameDef }) {
   const [mineCount, setMineCount] = useState(3);
-  const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
   const [pickCount, setPickCount] = useState(1);
 
   const runAnalysis = () => {
     const calculatedAt = Date.now();
-    setLaunchedAt(calculatedAt);
     setCompletedAt(calculatedAt);
   };
 
