@@ -13,7 +13,7 @@
 
 ### 1. Lucky Jet — 1win Games
 
-- La fiche 1win consultée présente Lucky Jet comme un jeu Crash de 1win Games : multiplicateur croissant, encaissement avant la fin du tour, deux mises et auto-cashout. La même fiche indique « Provably Fair » et décrit un hash d'engagement affiché avant le tour, puis un salt disponible dans l'historique ; elle ne publie toutefois pas l'algorithme complet nécessaire pour reproduire indépendamment le résultat.
+- La fiche 1win consultée présente Lucky Jet comme un jeu Crash de 1win Games : multiplicateur croissant, encaissement avant la fin du tour, deux mises et auto-cashout. La même fiche indique « Provably Fair » et décrit un hash d'engagement affiché avant le tour, puis un salt disponible dans l'historique ; elle ne publie toutefois pas l'algorithme complet nécessaire pour reproduire indépendamment le résultat. Les fiches secondaires consultées divergent entre 97 % et 97,5 % de RTP ; le registre conserve 97 % comme hypothèse de calcul, à confirmer dans l'écran d'information de la version active.
 - Modèle admissible : distribution de survie du multiplicateur, taux de tours atteignant des seuils, intervalles de Wilson, calibration walk-forward et comparaison à un modèle théorique **uniquement si le RTP et la formule exacte de cette version sont confirmés**.
 - Non démontré : formule publique de génération cryptographique, accès anticipé au résultat ou biais exploitable.
 - Décision : ne pas appliquer par défaut la formule d'Aviator/Spribe ou une formule générique Bustabit à Lucky Jet. Obtenir les paramètres et l'écran de vérification propres à la version 1win avant de calculer une probabilité théorique fournisseur.
@@ -39,11 +39,11 @@ Source : [règles SmartSoft distribuées par Sunbet (PDF)](https://www.sunbet.co
 
 ### 4. Spaceman — Pragmatic Play
 
-- Pragmatic Play décrit Spaceman comme un jeu Crash : multiplicateur croissant, encaissement avant l'arrêt, auto-cashout et historique/statistiques. Les règles publiées précisent que la valeur finale est prédéterminée aléatoirement et que le choix du joueur n'affecte pas le résultat.
+- Pragmatic Play décrit Spaceman comme un jeu Crash : multiplicateur croissant, encaissement avant l'arrêt, auto-cashout et historique/statistiques. Les règles publiées précisent que la valeur finale est prédéterminée aléatoirement et que le choix du joueur n'affecte pas le résultat. Les règles de jeu consultées indiquent un RTP théorique de 95,50 % ; c'est la valeur désormais utilisée dans le registre PredictorWin.
 - Modèle admissible : distribution de survie et analyse du retour mesuré, en tenant compte du cashout partiel 50 %, du plafond et du RTP de la version effectivement distribuée.
 - Non démontré : un signal temporel ou visuel permettant de connaître le point de crash avant sa publication.
 
-Sources : [Pragmatic Play — Spaceman](https://www.pragmaticplay.com/en/games/spaceman/); [règles Spaceman (PDF)](https://cdn.yesplay.bet/assets/documents/pragmatic-play-spaceman-rules.pdf).
+Sources : [Pragmatic Play — Spaceman](https://www.pragmaticplay.com/en/games/spaceman/); [règles Spaceman (PDF, RTP 95,50 %)](https://cdn-sp.kertn.net/assets/cms/App_Data/20e8c524-e223-48de-9382-7401c87cd065/PDFs/GameRules/Pragmatic/GamerulesEN/SpacemanEN.pdf).
 
 ### 5. Mines — 1win Games
 
