@@ -3954,3 +3954,26 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Alternative de lecture illustrée, légère et adaptée au mobile. */
+.pw-guide-read-card { display:grid; grid-template-columns:76px minmax(0,1fr) auto; align-items:center; gap:18px; margin-top:24px; padding:18px 20px; border:1px solid var(--border); border-radius:15px; background:linear-gradient(110deg,color-mix(in oklab,var(--primary) 9%,var(--card)),var(--card) 72%); }
+.pw-guide-read-visual { position:relative; width:68px; height:68px; display:grid; place-items:center; border:1px solid color-mix(in oklab,var(--primary) 35%,var(--border)); border-radius:14px; color:var(--primary); background:var(--background); overflow:hidden; }
+.pw-guide-read-visual i { position:absolute; left:15px; right:13px; height:2px; border-radius:2px; background:var(--muted-foreground); opacity:.65; transform-origin:left; animation:pw-guide-write 2.2s steps(18,end) infinite; }
+.pw-guide-read-visual i:nth-of-type(1) { bottom:18px; }
+.pw-guide-read-visual i:nth-of-type(2) { bottom:12px; animation-delay:.25s; }
+.pw-guide-read-visual i:nth-of-type(3) { bottom:6px; right:25px; animation-delay:.5s; }
+.pw-guide-read-copy h2 { margin-top:4px; font-size:clamp(16px,2.4vw,21px); line-height:1.25; }
+.pw-guide-read-copy p { margin-top:5px; color:var(--muted-foreground); font-size:12px; line-height:1.6; }
+.pw-guide-step p { animation:pw-guide-type 1.1s steps(28,end) both; }
+.pw-guide-step:nth-child(2) p { animation-delay:.12s; }
+.pw-guide-step:nth-child(3) p { animation-delay:.24s; }
+.pw-guide-step:nth-child(4) p { animation-delay:.36s; }
+@keyframes pw-guide-write { 0% { transform:scaleX(.12); opacity:.25; } 65%,100% { transform:scaleX(1); opacity:.7; } }
+@keyframes pw-guide-type { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+@media (max-width:760px) {
+ .pw-guide-read-card { grid-template-columns:54px minmax(0,1fr); gap:12px; padding:14px; }
+ .pw-guide-read-visual { width:52px; height:58px; }
+ .pw-guide-read-card > .pw-guide-primary { grid-column:1/-1; width:100%; }
+}
+@media (prefers-reduced-motion:reduce) { .pw-guide-step p,.pw-guide-read-visual i { animation:none !important; clip-path:none !important; } }
