@@ -23,9 +23,9 @@ export const getAdminProofQueue = createServerFn({ method: "GET" })
     // A failure in the member-directory RPC must not hide the independent proof queue.
     const emails = new Map((usersResult.data ?? []).map((u: any) => [u.id, u.email]));
     const proofs = await Promise.all((proofResult.data ?? []).map(async (proof: any) => {
-      if (proof.video_url) return { ...proof, user_email: emails.get(proof.user_id) ?? "E-mail indisponible", preview_url: null };
+      if (proof.video_url) return { ...proof, user_email: emails.get(proof.user_id) ?? "E-mail indisponible", preview_url: null, preview_error: null };
       const { data, error } = await db.storage.from("proofs").createSignedUrl(proof.file_path, 300);
-      return { ...proof, user_email: emails.get(proof.user_id) ?? "E-mail indisponible", preview_url: error ? null : data?.signedUrl ?? null };
+      return { ...proof, user_email: emails.get(proof.user_id) ?? "E-mail indisponible", preview_url: error ? null : data?.signedUrl ?? null, preview_error: error?.message ?? null };
     }));
     return { proofs };
   });
