@@ -21,6 +21,14 @@ export function MinesModule({ game }: { game: GameDef }) {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [pickCount, setPickCount] = useState(1);
+  const [selectedCells, setSelectedCells] = useState<number[]>([]);
+
+  const toggleCell = (index: number) => {
+    setCompletedAt(null);
+    setSelectedCells((current) => current.includes(index)
+      ? current.filter((cell) => cell !== index)
+      : current.length < pickCount ? [...current, index] : current);
+  };
 
   const runAnalysis = () => {
     const launchedAt = Date.now();
@@ -63,15 +71,22 @@ export function MinesModule({ game }: { game: GameDef }) {
       </div>
       <div className="pw-mines-choice-group" role="group" aria-label="Nombre de cases sélectionnées">
         <span>Cases sélectionnées pour le calcul</span>
-        <div>{PICK_OPTIONS.map((value) => <button key={value} type="button" className={pickCount === value ? "is-active" : ""} aria-pressed={pickCount === value} disabled={value > safeCells} onClick={() => setPickCount(value)}>{value}</button>)}</div>
+        <div>{PICK_OPTIONS.map((value) => <button key={value} type="button" className={pickCount === value ? "is-active" : ""} aria-pressed={pickCount === value} disabled={value > safeCells} onClick={() => {setPickCount(value);setCompletedAt(null);setSelectedCells((current) => current.slice(0, value));}}>{value}</button>)}</div>
       </div>
-      <button type="button" className="launch-button" onClick={runAnalysis}><span className="launch-glow"/><Calculator size={17}/>{completedAt ? "RECALCULER LA PROBABILITÉ" : "CALCULER LA PROBABILITÉ"}</button>
+      <div className="pw-mines-selection-head"><strong>Choisissez {pickCount} case(s) sur la grille</strong><span>{selectedCells.length} / {pickCount} sélectionnée(s)</span><button type="button" className="text-link" onClick={() => {setSelectedCells([]);setCompletedAt(null);}}>Réinitialiser</button></div>
+      <div className="pw-mines-board-live pw-mines-select-board" role="group" aria-label="Grille interactive Mines 5 par 5">
+        {Array.from({length: GRID_SIZE}, (_, index) => {
+          const selected = selectedCells.includes(index);
+          return <button key={index} type="button" className={`pw-mines-tile${selected ? " is-reference" : ""}`} aria-label={`Case ${index + 1}${selected ? ", sélectionnée" : ""}`} aria-pressed={selected} onClick={() => toggleCell(index)} disabled={!selected && selectedCells.length >= pickCount}><i/>{selected && <span className="sr-only">Sélectionnée</span>}</button>;
+        })}
+      </div>
+      <button type="button" className="launch-button" disabled={selectedCells.length !== pickCount} onClick={runAnalysis}><span className="launch-glow"/><Calculator size={17}/>{completedAt ? "RECALCULER LA PROBABILITÉ" : "CALCULER LA PROBABILITÉ"}</button>
       {completedAt !== null && <section className="pw-mines-result" aria-live="polite">
         <div className="pw-mines-result-head"><div><span className="pw-v4-kicker">RÉSULTAT MINES</span><h2>Grille 5 × 5</h2></div><strong className="pw-mines-count">{safeCells} cases sans mine · {mineCount} mines</strong></div>
-        <div className="pw-mines-board-live" role="img" aria-label="Plateau Mines 5 par 5. Toutes les cases sont affichées de manière identique, sans classement prédictif.">
-          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
+        <div className="pw-mines-board-live" role="img" aria-label="Grille des cases sélectionnées par l’utilisateur. Aucune case n’est déclarée sûre.">
+          {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className={`pw-mines-tile${selectedCells.includes(index) ? " is-reference" : ""}`} aria-hidden="true"><i/></span>)}
         </div>
-        <div className="pw-mines-result-meta"><span>Probabilité théorique que {pickCount} choix soient tous sûrs <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sûres</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Probabilité théorique que les {pickCount} cases choisies soient toutes sûres <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sans mine</strong></span></div>
         <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatTimeInZone(launchedAt, timeZone)}</strong></span><span>Traitement terminé <strong>{formatTimeInZone(completedAt, timeZone)}</strong></span></div>
         <div className="pw-mines-result-meta"><span>Identifiant unique <strong>{analysisId ?? "—"}</strong></span></div>
         <div className="pw-mines-result-meta"><span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistrée" : saveState === "error" ? "À vérifier" : "—"}</strong></span></div>
