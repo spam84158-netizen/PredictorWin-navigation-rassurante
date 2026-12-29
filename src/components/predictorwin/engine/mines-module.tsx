@@ -16,6 +16,7 @@ function formatClock(value: number | null): string {
 export function MinesModule({ game }: { game: GameDef }) {
   const data = useGameData(game.id);
   const [mineCount, setMineCount] = useState(3);
+  const [launchedAt, setLaunchedAt] = useState<number | null>(null);
   const [completedAt, setCompletedAt] = useState<number | null>(null);
   const [analysisId, setAnalysisId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -28,6 +29,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     const id = crypto.randomUUID();
     const probability = minesAllSafeProbability(mineCount, pickCount);
     setAnalysisId(id);
+    setLaunchedAt(launchedAt);
     setCompletedAt(calculatedAt);
     setSaveState("saving");
     setSaveError(null);
@@ -70,7 +72,8 @@ export function MinesModule({ game }: { game: GameDef }) {
           {Array.from({length: GRID_SIZE}, (_, index) => <span key={index} className="pw-mines-tile" aria-hidden="true"><i/></span>)}
         </div>
         <div className="pw-mines-result-meta"><span>Probabilité théorique que {pickCount} choix soient tous sûrs <strong>{(safeProbability * 100).toFixed(2).replace(".", ",")} %</strong></span><span>Base uniforme <strong>{safeCells} / 25 cases sûres</strong></span></div>
-        <div className="pw-mines-result-meta"><span>Calcul effectué <strong>{formatClock(completedAt)}</strong></span><span>Identifiant <strong>{analysisId ?? "—"}</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Analyse lancée <strong>{formatClock(launchedAt)}</strong></span><span>Traitement terminé <strong>{formatClock(completedAt)}</strong></span></div>
+        <div className="pw-mines-result-meta"><span>Identifiant unique <strong>{analysisId ?? "—"}</strong></span></div>
         <div className="pw-mines-result-meta"><span>Historique <strong>{saveState === "saving" ? "Enregistrement…" : saveState === "saved" ? "Enregistrée" : saveState === "error" ? "À vérifier" : "—"}</strong></span></div>
         {saveError && <p className="pw-mines-reference-note" role="status">{saveError}</p>}
         <div className="pw-mines-result-meta"><span>Classement individuel <strong>Non disponible</strong></span><span>Mines configurées <strong>{mineCount}</strong></span></div>
