@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Clock3, Play, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { waitForAnalysisDuration } from "@/lib/engine/timing";
+import { minesCellProbability } from "@/lib/engine/ladder";
 import { AnalysisPipeline, GameIdentityStrip, type PipelineStage } from "./analysis-shell";
 
 const GRID_SIDE = 5;
@@ -44,7 +45,8 @@ export function MinesModule({ game }: { game: GameDef }) {
   };
 
   const busy = stage !== "idle" && stage !== "done";
-  const safeProbability = ((GRID_SIZE - mineCount) / GRID_SIZE) * 100;
+  const cellOdds = minesCellProbability(GRID_SIZE, mineCount, 0);
+  const safeProbability = cellOdds.safeProbability * 100;
 
   return (
     <main className="engine-page pw-v4-page pw-accent-mines">
