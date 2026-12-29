@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bomb, Gem, Play, RefreshCw } from "lucide-react";
 import type { GameDef } from "@/lib/engine/games";
 import { AnalysisPipeline, GameIdentityStrip, type PipelineStage } from "./analysis-shell";
+import { waitForAnalysisDuration } from "@/lib/engine/timing";
 
 const GRID_SIZE = 25;
 const RECOMMENDED_COUNT = 3;
@@ -30,7 +31,7 @@ export function MinesModule({ game }: { game: GameDef }) {
     setStage("data");
     await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
     setStage("compute");
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 850));
+    await waitForAnalysisDuration(started);
     setRecommended(chooseCells());
     setStage("done");
   };
