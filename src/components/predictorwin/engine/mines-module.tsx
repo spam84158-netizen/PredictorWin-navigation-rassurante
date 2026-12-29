@@ -152,7 +152,7 @@ export function MinesModule({ game }: { game: GameDef }) {
         <div className="pw-v4-panel-head">
           <span className="pw-v4-kicker">MINES CLASSIC · PLATEAU 5 × 5</span>
           <h2>Configurer votre analyse</h2>
-          <p>Choisissez le nombre de pièges et le nombre de cases à sélectionner. Lancez ensuite l’analyse pour afficher la grille.</p>
+          <p>Choisissez le nombre de pièges, puis lancez l’analyse : le moteur affichera une grille avec des cases proposées en simulation.</p>
         </div>
 
         <div className="pw-mines-choice-group" role="group" aria-label="Nombre de mines">
@@ -164,12 +164,12 @@ export function MinesModule({ game }: { game: GameDef }) {
 
         {gridVisible && <>
         <div className="pw-mines-selection-head">
-          <strong>Cochez les cases de votre choix</strong>
+          <strong>Cases proposées par la simulation</strong>
           <span aria-live="polite">{selectedCells.length} case(s) sélectionnée(s)</span>
           <button type="button" className="text-link" onClick={resetSelection} disabled={saveState === "saving"}>Effacer</button>
         </div>
 
-        <div className="pw-mines-board-live pw-mines-select-board" role="group" aria-label="Grille interactive Mines 5 par 5" data-testid="mines-selection-grid">
+        <div className="pw-mines-board-live pw-mines-select-board" role="group" aria-label="Grille Mines 5 par 5 avec cases proposées par simulation" data-testid="mines-selection-grid">
           {Array.from({ length: GRID_SIZE }, (_, index) => {
             const selected = selectedCells.includes(index);
             return (
@@ -177,13 +177,13 @@ export function MinesModule({ game }: { game: GameDef }) {
                 key={index}
                 type="button"
                 className={`pw-mines-tile${selected ? " is-reference" : ""}`}
-                aria-label={`Case ${index + 1}${selected ? ", sélectionnée" : ""}`}
+                aria-label={`Case ${index + 1}${selected ? ", proposée par la simulation" : ""}`}
                 aria-pressed={selected}
                 onClick={() => toggleCell(index)}
                 disabled={saveState === "saving" || (!selected && selectedCells.length >= safeCells)}
               >
                 <span className="pw-mines-cell-number">{index + 1}</span>
-                {selected && <span className="sr-only">Sélectionnée</span>}
+                {selected && <span className="sr-only">Proposée par la simulation</span>}
               </button>
             );
           })}
@@ -196,10 +196,17 @@ export function MinesModule({ game }: { game: GameDef }) {
           disabled={saveState === "saving" || (gridVisible && selectedCells.length === 0)}
           onClick={() => {
             if (!gridVisible) {
+              const candidates = Array.from({ length: GRID_SIZE }, (_, index) => index);
+              for (let index = candidates.length - 1; index > 0; index -= 1) {
+                const swapIndex = Math.floor(Math.random() * (index + 1));
+                [candidates[index], candidates[swapIndex]] = [candidates[swapIndex], candidates[index]];
+              }
+              const suggested = candidates.slice(0, Math.min(3, safeCells)).sort((a, b) => a - b);
               setGridVisible(true);
-              setSelectedCells([]);
+              setSelectedCells(suggested);
               setPreviewProbability(null);
               setSaveState("idle");
+              setSaveError(null);
               return;
             }
             void runAnalysis();
@@ -217,8 +224,8 @@ export function MinesModule({ game }: { game: GameDef }) {
             </div>
 
             <div className="pw-mines-result-meta">
-              <span>Votre sélection <strong>{resultCells.map((cell) => cell + 1).join(" · ")}</strong></span>
-              <span>Cases sélectionnées <strong>{resultCells.length}</strong></span>
+              <span>Cases proposées par simulation <strong>{resultCells.map((cell) => cell + 1).join(" · ")}</strong></span>
+              <span>Cases proposées <strong>{resultCells.length}</strong></span>
             </div>
             <div className="pw-mines-result-meta">
               <span>Probabilité théorique pour les cases actuellement cochées <strong>{(minesAllSafeProbability(resultMineCount, resultCells.length) * 100).toFixed(2).replace(".", ",")} %</strong></span>
@@ -245,7 +252,7 @@ export function MinesModule({ game }: { game: GameDef }) {
             </div>
             {saveError && <p className="pw-mines-reference-note" role="alert">{saveError}</p>}
             <p className="pw-mines-reference-note">
-              L’heure affichée est un créneau de contrôle généré pour cette analyse, pas une prédiction du prochain tirage. Le moteur calcule la probabilité exacte que votre sélection complète soit sûre, sous l’hypothèse d’un placement uniforme des mines. Il ne prétend pas connaître les cases cachées du fournisseur.
+              Les cases affichées sont une proposition aléatoire de simulation, pas une détection des mines ni une prédiction des cases sûres. Le moteur calcule uniquement la probabilité mathématique que cette sélection soit sûre, sous l’hypothèse d’un placement uniforme des mines. L’heure affichée est un créneau de contrôle, pas une prédiction du prochain tirage.
             </p>
             <button type="button" className="pw-v4-relaunch-btn" onClick={() => {
               setGridVisible(false);
