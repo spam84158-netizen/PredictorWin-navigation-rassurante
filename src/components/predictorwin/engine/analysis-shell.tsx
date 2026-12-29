@@ -128,27 +128,69 @@ export function AnalysisPipeline({ stage }: { stage: PipelineStage; processingMs
   return <div className="pw-v4-pipeline pw-v4-pipeline-compact" role="status" aria-live="polite"><div className="pw-v4-progress-copy"><span className="pw-analysis-spinner" aria-hidden="true" /><span>Analyse en cours · traitement de 5 secondes</span></div><div className="pw-v4-progress-track" role="progressbar" aria-label="Progression de l’analyse" aria-valuemin={0} aria-valuemax={100}><span /></div></div>;
 }
 
-export function TemporalResultCard({ game, temporal, resultHeadline, multiplierValue, multiplierLabel = "Code", onRelaunch, relaunchDisabled = false }: {
-  game: GameDef; temporal: TemporalAssessment; resultHeadline: string; resultDetail?: string;
-  multiplierValue: string; multiplierLabel?: string; dataUsed?: string; qualityScore?: number;
-  qualityLabel?: string; processingMs?: number; simulation?: boolean; onRelaunch?: () => void;
-  relaunchDisabled?: boolean; children?: ReactNode;
+export function TemporalResultCard({
+  game,
+  temporal,
+  resultHeadline,
+  resultDetail,
+  multiplierValue,
+  multiplierLabel = "Cote",
+  dataUsed,
+  qualityScore,
+  qualityLabel,
+  onRelaunch,
+  relaunchDisabled = false,
+  children,
+}: {
+  game: GameDef;
+  temporal: TemporalAssessment;
+  resultHeadline: string;
+  resultDetail?: string;
+  multiplierValue: string;
+  multiplierLabel?: string;
+  dataUsed?: string;
+  qualityScore?: number;
+  qualityLabel?: string;
+  onRelaunch?: () => void;
+  relaunchDisabled?: boolean;
+  children?: ReactNode;
 }) {
   const profile = gameProfile(game.id);
   const clock = temporal.proposedClock;
   const launchClock = temporal.launchedClock;
   return (
     <section className={`pw-v4-result pw-v4-result-compact ${profile.accentClass}`} aria-live="polite">
-      <div className="pw-v4-result-head"><span className="pw-v4-kicker">{game.name.toUpperCase()}</span></div>
-      <div className="pw-v4-fields-grid pw-v4-clock-grid">
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure estimée</small><strong className="pw-v4-mono">{clock?.hour ?? "Non calculable"}</strong></div>
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute estimée</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde estimée</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
-        <div className="pw-v4-field-tile pw-v4-time-tile"><small>Analyse lancée à</small><strong className="pw-v4-mono">{launchClock?.formatted ?? "—"}</strong></div>
-      </div>
-      <p className="prediction-disclaimer">{temporal.reason}</p>
-      {game.id !== "mines" && <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || resultHeadline}</strong></div>}
-      {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer</button>}
+      <header className="pw-v4-result-head">
+        <div>
+          <span className="pw-v4-kicker">RÉSULTAT · {game.name.toUpperCase()}</span>
+          <h2>{resultHeadline}</h2>
+          {resultDetail && <p className="pw-v4-result-detail">{resultDetail}</p>}
+        </div>
+        <div className="pw-v4-head-badges">
+          <span className={`pw-v4-status-badge is-${temporal.status}`}>{temporal.label}</span>
+          {qualityLabel && <span className="pw-v4-quality-badge">{qualityLabel}{qualityScore != null ? ` · ${Math.round(qualityScore)} %` : ""}</span>}
+        </div>
+      </header>
+
+      <section className="pw-v4-result-section" aria-label="Informations temporelles">
+        <h3><Clock3 size={15} /> Repères temporels</h3>
+        <div className="pw-v4-fields-grid pw-v4-clock-grid">
+          <div className="pw-v4-field-tile pw-v4-time-tile"><small>Heure estimée</small><strong className="pw-v4-mono">{clock?.hour ?? "Indisponible"}</strong></div>
+          <div className="pw-v4-field-tile pw-v4-time-tile"><small>Minute estimée</small><strong className="pw-v4-mono">{clock?.minute ?? "—"}</strong></div>
+          <div className="pw-v4-field-tile pw-v4-time-tile"><small>Seconde estimée</small><strong className="pw-v4-mono">{clock?.second ?? "—"}</strong></div>
+        </div>
+        <p className="pw-v4-reference-time"><span>Analyse lancée à</span><strong className="pw-v4-mono">{launchClock.formatted}</strong></p>
+        <p className="prediction-disclaimer">{temporal.reason}</p>
+      </section>
+
+      <section className="pw-v4-result-section" aria-label="Cote et paramètre de jeu">
+        <h3><Target size={15} /> Paramètre de jeu</h3>
+        <div className="pw-v4-result-code"><span>{multiplierLabel}</span><strong className="pw-v4-mono">{multiplierValue || "—"}</strong></div>
+      </section>
+
+      {dataUsed && <p className="pw-v4-data-source"><Database size={13} /> Données utilisées : {dataUsed}</p>}
+      {children && <section className="pw-v4-result-section pw-v4-result-extra"><h3><Activity size={15} /> Détails de l’analyse</h3>{children}</section>}
+      {onRelaunch && <button type="button" className="pw-v4-relaunch-btn" onClick={onRelaunch} disabled={relaunchDisabled}><RefreshCw size={14} /> Relancer l’analyse</button>}
     </section>
   );
 }
