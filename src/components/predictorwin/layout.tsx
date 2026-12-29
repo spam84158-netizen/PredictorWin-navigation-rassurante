@@ -60,7 +60,6 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         </nav>}
         <div className="header-actions">
           <ThemeToggle />
-          {!minimal && <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="mobile-toggle" aria-label="Plus de paramètres"><MoreVertical size={19}/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
           {!minimal && <DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Plus de paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => window.location.assign("/heure")}><Clock3 size={16}/> Heure</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
           {!minimal && (user ? (
             <Link className="header-login is-user" to={admin ? "/admin" : "/espace"}>
