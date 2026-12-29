@@ -12,7 +12,7 @@ import {
   type CrashReport,
 } from "@/lib/engine/crash";
 import type { GameDef } from "@/lib/engine/games";
-import { assessCrashTemporal, type TemporalAssessment } from "@/lib/engine/timing";
+import { assessCrashTemporal, waitForAnalysisDuration, type TemporalAssessment } from "@/lib/engine/timing";
 import { useGameData } from "@/hooks/use-game-data";
 import {
   AnalysisPipeline,
@@ -116,6 +116,7 @@ export function CrashModule({ game }: { game: GameDef }) {
         }
       : assessedTemporal;
 
+    await waitForAnalysisDuration(launchedAt);
     const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
     const processingMs = Math.max(fresh.processingMs, t1 - t0);
 
