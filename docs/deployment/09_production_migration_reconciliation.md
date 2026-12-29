@@ -4,7 +4,7 @@
 
 ## Historique enregistré en production
 
-Les 18 versions ci-dessous sont retournées par l'historique Supabase. Elles sont déjà enregistrées en production et ne doivent pas être rejouées.
+Les 19 versions ci-dessous sont retournées par l'historique Supabase. Elles sont déjà enregistrées en production et ne doivent pas être rejouées.
 
 | Version | Nom enregistré en production |
 |---|---|
@@ -26,6 +26,7 @@ Les 18 versions ci-dessous sont retournées par l'historique Supabase. Elles son
 | 20261229200947 | fix_game_access_referral_auth_scope |
 | 20261229201808 | proof_decision_notifications |
 | 20261229201843 | lock_user_proof_notifications |
+| 20261229201943 | restrict_anonymous_proof_review |
 
 ## Fichiers de migration actuellement versionnés
 
@@ -39,6 +40,7 @@ Les 18 versions ci-dessous sont retournées par l'historique Supabase. Elles son
 - `supabase/migrations/20261229200947_fix_game_access_referral_auth_scope.sql`
 - `supabase/migrations/20261229201808_proof_decision_notifications.sql`
 - `supabase/migrations/20261229201843_lock_user_proof_notifications.sql`
+- `supabase/migrations/20261229201943_restrict_anonymous_proof_review.sql`
 
 ## Écarts à ne pas masquer
 
@@ -56,10 +58,10 @@ Le dépôt ne contient pas le SQL source des onze versions de production suivant
 - 20261229184428 — predictorwin_admin_proofs_table_grants
 - 20261229184815 — predictorwin_admin_notification_media
 
-Correction : la liste comporte **11 versions** de production dont le SQL source est absent du dépôt. Le dépôt contient maintenant dix fichiers de migration, dont sept correspondent exactement à une version de production. Les trois fichiers historiques suivants sont non alignés : `202612280001_approval_gate.sql` n'a pas de version correspondante dans l'historique de production ; `202612291832_admin_notifications_insert.sql` ne correspond pas exactement à `20261229183059` ; `202612291840_private_proof_storage.sql` ne correspond pas exactement à `20261229183436`.
+Correction : la liste comporte **11 versions** de production dont le SQL source est absent du dépôt. Le dépôt contient maintenant onze fichiers de migration, dont huit correspondent exactement à une version de production. Les trois fichiers historiques suivants sont non alignés : `202612280001_approval_gate.sql` n'a pas de version correspondante dans l'historique de production ; `202612291832_admin_notifications_insert.sql` ne correspond pas exactement à `20261229183059` ; `202612291840_private_proof_storage.sql` ne correspond pas exactement à `20261229183436`.
 
 ## Règle de sécurité
 
 Ce registre est un relevé de l'historique, pas une migration SQL exécutable. Aucun historique de production n'a été supprimé, réinitialisé ou rejoué. Ne pas fabriquer le contenu des migrations manquantes à partir de leur nom. Pour reconstituer les sources manquantes, comparer les définitions actuelles du schéma, fonctions, triggers, politiques RLS, buckets et grants avec les changements Git historiques disponibles, puis produire des migrations de convergence idempotentes et les valider sur une base de test avant toute application en production.
 
-Les migrations `20261229200915` et `20261229200947` sont versionnées sous leurs versions exactes et ont déjà été appliquées en production. Les migrations `20261229201808` et `20261229201843` ajoutent les notifications privées liées aux décisions de preuve et restreignent leur modification côté client ; elles ont également été appliquées en production.
+Les migrations `20261229200915` et `20261229200947` sont versionnées sous leurs versions exactes et ont déjà été appliquées en production. Les migrations `20261229201808` et `20261229201843` ajoutent les notifications privées liées aux décisions de preuve et restreignent leur modification côté client ; `20261229201943` retire également l'exécution anonyme de la fonction de modération. Elles ont été appliquées en production.
