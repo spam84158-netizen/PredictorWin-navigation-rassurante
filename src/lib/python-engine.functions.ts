@@ -51,3 +51,43 @@ export const analyzeCrashWithPython = createServerFn({ method: "POST" })
     };
     return { available: true as const, result };
   });
+
+
+export const analyzeMinesWithPython = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({
+    mineCount: z.number().int().min(1).max(24),
+    pickCount: z.number().int().min(0).max(25),
+  }))
+  .handler(async ({ data }) => {
+    const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\\/+$/, "");
+    const token = process.env["PYTHON_ENGINE_TOKEN"]?.trim();
+    if (!baseUrl || !token) {
+      return { available: false as const, reason: "Moteur Python non configuré côté serveur." };
+    }
+    let response: Response;
+    try {
+      response = await fetch(`${baseUrl}/api/v1/analyze/mines`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(2500),
+        cache: "no-store",
+      });
+    } catch {
+      return { available: false as const, reason: "Moteur Python momentanément injoignable." };
+    }
+    if (!response.ok) {
+      return { available: false as const, reason: `Réponse Python Engine : HTTP ${response.status}.` };
+    }
+    const result = await response.json() as {
+      mineCount?: number;
+      pickCount?: number;
+      safeProbability?: number;
+      predictsCells?: boolean;
+    };
+    return { available: true as const, result };
+  });
