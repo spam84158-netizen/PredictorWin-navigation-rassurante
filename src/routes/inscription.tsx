@@ -117,7 +117,7 @@ function Inscription() {
         </div>
 
         <div className="partner-layout">
-          <Reveal as="section" className="partner-card" id="partner-links">
+          <Reveal as="section" className="partner-card">
             <div className="partner-card-head">
               <PlatformLogo name="1Win" size="lg" />
               <div>
