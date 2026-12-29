@@ -321,6 +321,7 @@ export function TowersModule({ game }: { game: GameDef }) {
           multiplierValue={`${fmt(result.main.payoutMultiplier)}×`}
           multiplierLabel="Multiplicateur objectif"
           processingMs={result.processingMs}
+          completedAt={result.completedAt}
           onRelaunch={() => void runAnalysis()}
           relaunchDisabled={busy}
         >
