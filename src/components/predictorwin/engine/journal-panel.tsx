@@ -1,4 +1,4 @@
-import { BookOpenCheck, Play } from "lucide-react";
+import { BookOpenCheck, Play, ShieldAlert } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { analyzeJournal, type JournalReport } from "@/lib/engine/journal";
