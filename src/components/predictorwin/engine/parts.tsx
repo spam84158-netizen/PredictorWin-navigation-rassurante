@@ -96,7 +96,7 @@ export function StatusBar({
       <div className="status-cell">
         <span className="status-label">Dernière donnée reçue</span>
         <strong className="mono">{lastDataAt ? formatClock(lastDataAt) : "—"}</strong>
-        <small>{lastDataAt ? formatDateTime(lastDataAt).slice(0, 10) : "Aucun tour horodaté"}</small>
+        <small>{lastDataAt ? formatDateTime(lastDataAt).slice(0, 10) : ""}</small>
       </div>
       <div className="status-cell">
         <span className="status-label">Dernier calcul</span>
@@ -288,7 +288,7 @@ export function RoundsPanel({
           type="button"
           className="chip-button is-danger"
           disabled={busy || simulation || rounds.length === 0}
-          onClick={() => void run(onClear, "Historique vidé")}
+          onClick={() => void run(onClear, "Données effacées")}
         >
           <Trash2 size={14} /> Vider mes tours
         </button>
@@ -329,7 +329,7 @@ export function RoundsPanel({
       ) : (
         <>
           <div className="rounds-list" aria-label="Vos derniers tours">
-            {rounds.length === 0 && <span className="rounds-empty">Aucun tour saisi pour l’instant.</span>}
+            
             {rounds
               .slice(-40)
               .reverse()
