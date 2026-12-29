@@ -198,9 +198,9 @@ function Inscription() {
           <span className="section-kicker">DERNIÈRE ÉTAPE</span>
           <h2>Vous avez terminé sur la plateforme partenaire ?</h2>
           <p>Revenez ici et appuyez sur le bouton pour envoyer une seule photo ou vidéo de votre parcours.</p>
-          <Link className="primary-button" to="/preuve">
+          <button className="primary-button" type="button" onClick={() => { setShowProofUpload(true); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
             C’est fait <ArrowUpRight size={18} />
-          </Link>
+          </button>
         </section>
       </main>
     </Layout>
