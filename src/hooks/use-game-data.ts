@@ -96,7 +96,7 @@ export function useGameData(game: GameId) {
     for (const run of localRuns) {
       try {
         await saveM.mutateAsync({
-          data: { game: run.game, sampleSize: run.sampleSize, summary: run.summary },
+          data: { game, sampleSize: run.sampleSize, summary: run.summary },
         });
         setLocalRuns((prev) =>
           prev.filter((item) => item.summary["analysisId"] !== run.summary["analysisId"]),
