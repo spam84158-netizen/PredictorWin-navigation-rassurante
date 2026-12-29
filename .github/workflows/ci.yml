@@ -16,9 +16,11 @@ jobs:
           bun-version: "1.3.5"
       - name: Installer les dépendances verrouillées
         run: bun install --frozen-lockfile
+      # TanStack Router met à jour routeTree.gen.ts pendant le build.
+      # Le build doit donc précéder TypeScript pour inclure les routes ajoutées.
+      - name: Compiler le serveur Node et générer les routes
+        run: bun run build
       - name: Vérifier TypeScript
         run: bun run typecheck
       - name: Exécuter les tests
         run: bun run test --maxWorkers=2
-      - name: Compiler le serveur Node
-        run: bun run build
