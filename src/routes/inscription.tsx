@@ -39,7 +39,7 @@ async function copyText(text: string) {
 }
 
 function Inscription() {
-  const { user, loading } = useAccount();
+  const { user } = useAccount();
   const readOnboarding = useServerFn(getOnboarding);
   const onboarding = useQuery({ queryKey: ["onboarding", user?.id], queryFn: () => readOnboarding(), enabled: Boolean(user), refetchInterval: 20000 });
   const [copied, setCopied] = useState("");
