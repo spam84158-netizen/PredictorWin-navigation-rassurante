@@ -2,18 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/direct-middleware";
 
+// Le parrainage n'est plus une condition d'accès à la formation.
 export const getReferralStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await (context.supabase as any).rpc("predictorwin_referral_status");
-    if (error || !data) throw new Error("Votre progression de parrainage ne peut pas être chargée.");
-    return {
-      code: String(data.referral_code ?? ""),
-      count: Number(data.referral_count ?? 0),
-      required: 5,
-      unlocked: Number(data.referral_count ?? 0) >= 5,
-    };
-  });
+  .handler(async () => ({ code: "", count: 0, required: 0, unlocked: true }));
 
 export const claimReferralCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
