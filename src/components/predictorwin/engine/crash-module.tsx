@@ -175,6 +175,7 @@ export function CrashModule({ game }: { game: GameDef }) {
           analysisId={output.analysisId}
           temporal={output.temporal}
           resultHeadline={output.report.n > 0 || output.simulation ? `Analyse terminée · ${game.name}` : "Historique requis"}
+          resultDetail={output.report.n === 0 && !output.simulation ? `Aucun tour réel disponible. Modèle de référence utilisé : ${fmt((game.rtp ?? 0.97) * 100, 1)} %. ${game.rtpNote}.` : `${output.report.n} tours analysés. ${game.rtpNote}.`}
           multiplierValue={output.report.n > 0 || output.simulation ? `${fmt(output.cotes.target)}×` : "—"}
           multiplierLabel="Multiplicateur cible"
           processingMs={output.processingMs}
