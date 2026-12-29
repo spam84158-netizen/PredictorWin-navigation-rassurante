@@ -59,7 +59,7 @@ export function Layout({ children, minimal = false }: { children: ReactNode; min
         </nav>}
         <div className="header-actions">
           {!minimal && <DropdownMenu>
-            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Menu principal et paramètres"><MoreVertical size={20}/></button></DropdownMenuTrigger>
+            <DropdownMenuTrigger asChild><button type="button" className="header-more-button" aria-label="Ouvrir le menu principal" aria-haspopup="menu" title="Menu" style={{ width: 44, height: 44, minWidth: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><MoreVertical size={22}/></button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="predictor-header-menu">
               <div className="header-menu-preferences"><span>Apparence</span><ThemeToggle /></div>
               <DropdownMenuItem className="header-menu-mobile-item" onSelect={() => window.location.assign("/jeux")}>Catalogue des jeux</DropdownMenuItem>
