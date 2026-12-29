@@ -2,18 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Users, LockKeyhole } from "lucide-react";
+import { Users, LockKeyhole, ArrowUpRight, BookOpen, Check, Clock3, ShieldCheck, Ticket } from "lucide-react";
 import { useAccount } from "@/hooks/use-account";
 import { getReferralStatus } from "@/lib/referral.functions";
 import { SignInControl } from "@/components/predictorwin/auth-controls";
-import {
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  Clock3,
-  ShieldCheck,
-  Ticket,
-} from "lucide-react";
 import { Layout } from "@/components/predictorwin/layout";
 import { pageHead, formatDuration } from "@/lib/predictorwin";
 import { welcomeVideo } from "@/lib/video";
@@ -48,7 +40,7 @@ function Formation() {
     <Layout>
       <main className="content-page">
         <div className="breadcrumb">
-          <Link to="/inscription">Partenaires</Link>
+          <Link to="/espace">Mon espace</Link>
           <span>/</span>Guide de démarrage
         </div>
         <div className="page-title">
@@ -143,7 +135,7 @@ function Formation() {
             <h2>Avant d’utiliser votre lien partenaire</h2>
             <ol>
               <li>Ouvrez 1win et déconnectez uniquement une session 1win déjà ouverte sur cet appareil.</li>
-              <li>Revenez dans PredictorWin, ouvrez « Espace partenaire », puis choisissez le lien officiel.</li>
+              <li>Revenez dans PredictorWin, ouvrez « Liens et codes », puis choisissez le lien officiel.</li>
               <li>Pendant l’inscription, copiez le code promotionnel affiché dans PredictorWin.</li>
               <li>Suivez les étapes demandées par le partenaire et consultez ses conditions avant tout dépôt.</li>
               <li>Préparez une photo ou une vidéo montrant le formulaire avec le code, l’étape de recharge si elle est demandée, puis votre profil et votre identifiant partenaire.</li>
