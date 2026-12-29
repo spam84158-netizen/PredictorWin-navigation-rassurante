@@ -18,8 +18,8 @@ export const analyzeCrashWithPython = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(crashInput)
   .handler(async ({ data }) => {
-    const baseUrl = process.env.PYTHON_ENGINE_URL?.trim().replace(/\/+$/, "");
-    const token = process.env.PYTHON_ENGINE_TOKEN?.trim();
+    const baseUrl = process.env["PYTHON_ENGINE_URL"]?.trim().replace(/\/+$/, "");
+    const token = process.env["PYTHON_ENGINE_TOKEN"]?.trim();
     if (!baseUrl || !token) {
       return { available: false as const, reason: "Moteur Python non configuré côté serveur." };
     }
