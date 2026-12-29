@@ -58,6 +58,16 @@ function GuidePage() {
           </div>
         </section>
 
+        <section className="pw-guide-read-card" aria-label="Lire le guide sans vidéo">
+          <span className="pw-guide-read-visual" aria-hidden="true"><FileImage size={30} /><i /><i /><i /></span>
+          <div className="pw-guide-read-copy">
+            <span className="pw-guide-eyebrow">VOUS PRÉFÉREZ LIRE ?</span>
+            <h2>Suivez les étapes à votre rythme.</h2>
+            <p>La version écrite reprend les actions dans l’ordre. Aucun besoin de lancer la vidéo.</p>
+          </div>
+          <a href="#pw-guide-steps-title" className="pw-guide-primary">Lire les étapes <ArrowRight size={17} /></a>
+        </section>
+
         <section className="pw-guide-video-section" aria-labelledby="pw-guide-video-title">
           <div className="pw-guide-section-heading">
             <div><span className="pw-guide-eyebrow">À REGARDER AVANT DE COMMENCER</span><h2 id="pw-guide-video-title">Le guide vidéo</h2></div>
